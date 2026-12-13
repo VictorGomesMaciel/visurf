@@ -1,0 +1,4 @@
+# fica só no computador (não vai pro site)
+*.zip
+Fotos de Praias/
+.claude/

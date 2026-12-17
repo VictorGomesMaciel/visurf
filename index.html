@@ -277,6 +277,7 @@
           <button data-h="chuva"><i>🌧️</i>Chuva</button>
           <button data-h="solChuva"><i>🌦️</i>Sol + chuva</button>
           <button data-h="entardecer"><i>🌅</i>Pôr do sol</button>
+          <button data-h="dourado"><i>🌇</i>Fim de tarde</button>
           <button data-h="amanhecer"><i>🌄</i>Amanhecer</button>
         </div>
         <div class="sec">Tamanho do mar</div>
@@ -292,7 +293,7 @@
           <button data-agua="azul"><i>🔵</i>Azul</button>
           <button id="btnCristal">💎 Cristalina</button>
         </div>
-        <p class="mDica">💎 Com a água <b>cristalina</b> dá pra ver o fundo: cardumes, arraias, tartarugas e estrelas-do-mar.</p>
+        <p class="mDica">💎 Com a água <b>cristalina</b> (o padrão) dá pra ver o fundo: peixes coloridos, cardumes, arraias, tartarugas e estrelas-do-mar.</p>
       </section>
       <section data-pag="visual" hidden>
         <div class="sec">Câmera <small>tecla C troca</small></div>
@@ -310,9 +311,11 @@
       <section data-pag="ajuda" hidden>
         <div class="sec">Ajuda na água</div>
         <div class="horarios"><button id="btnCoach" class="largo">🤝 Coach: desligado</button></div>
+        <div class="horarios"><button id="btnSentar" class="largo">🪑 Esperar sentado: ligado</button></div>
         <div class="sec">Controles</div>
         <ul class="mControles">
         <li><b>Remando:</b> <kbd>←</kbd> <kbd>→</kbd> giram a prancha (dá a volta toda) · <kbd>↑</kbd> rema pra onde o bico aponta · <kbd>↓</kbd> freia · <kbd>↑</kbd> + <kbd>Espaço</kbd> = remada forte · <kbd>J</kbd> = <b>joelhinho</b> (passa por baixo da onda/espuma) · vá até o <b>pico 🎯</b>; quando a onda chega o Will vira pra praia sozinho · fique no <b>outside</b> (no inside a onda quebra na cabeça) · o marcador <b>PRÓXIMA</b> mostra o pico da onda de trás</li>
+        <li><b>Sentado na prancha</b> (opção aqui em cima): <kbd>↑</kbd> ou <kbd>Espaço</kbd> deita pra remar · parado, <kbd>↓</kbd> senta de novo · sentado dá pra girar com <kbd>←</kbd> <kbd>→</kbd></li>
         <li><kbd>Espaço</kbd> no ritmo pra pegar a onda (barra na faixa verde) e de novo pra ficar de pé</li>
         <li><b>Na onda, a seta APONTA pra onde o Will vai:</b> a seta <b>do lado da onda</b> = subir quase reto pra crista · a outra = descer de bico · solte = ele volta pro meio da parede (<b>direita</b>: <kbd>→</kbd> sobe · <b>esquerda</b>: <kbd>←</kbd> sobe) · <kbd>↑</kbd> bombear (ganha velocidade) · <kbd>↓</kbd> frear · na câmera <b>Atrás do Will</b>, <kbd>←</kbd>/<kbd>→</kbd> apontam pra esquerda/direita da prancha, como num carro · <b>pico em A</b>: segure <kbd>←</kbd> ou <kbd>→</kbd> ao levantar pra escolher o lado</li>
         <li><b>Batida:</b> suba <b>de frente</b> até a crista e vire pra baixo <b>lá em cima</b> (ou só encoste na crista): a prancha pivota na rabeta, sai do lip e joga o leque · mais alta, mais reta e mais rápida = mais pontos · perto da espuma = <b>batida no lip</b> · <kbd>↓</kbd> na hora = <b>rabetando</b> · <b>Rasgada:</b> comece a virar pra baixo <b>no meio da parede</b> = arco largo na borda, sem perder velocidade · <kbd>↑</kbd> junto da seta = <b>borda cravada</b> (curva mais forte e mais spray) · <b>Cavada:</b> lá embaixo, vire pra cima · <b>Cutback:</b> seta de subir + <kbd>↓</kbd> = ele vira de volta até a espuma e rebate</li>
@@ -483,12 +486,15 @@ const HORARIOS = {
   entardecer: { nome: "🌅 Pôr do sol", elev: 2.2, azim: 242, turb: 9, ray: 3, mie: 0.009, exp: 0.55, fog: 0x8c7f8e, fogD: 0.0005, sol: 0xff9a55, solI: 1.5, hemiC: 0x8f86b8, hemiS: 0x3a2c22, hemiI: 0.55,
     ceuH: 0xf0a06a, ceuZ: 0x4d5a98, solCor: 0xffb070, fundo: 0x0a3340, raso: 0x1c6670, sss: 0x45b8a0, noite: 1, env: 0.55, nuvem: 0xffb08a, quente: 1,
     nuvens: 0.55, teto: 0, chuva: 0, arco: 0, vento: 0.2, brilho: 1, sat: 1.12 },
+  dourado: { nome: "🌇 Fim de tarde", elev: 8, azim: 238, turb: 3, ray: 2.0, mie: 0.002, mieG: 0.95, exp: 0.52, fog: 0xc79a78, fogD: 0.0005, sol: 0xffb978, solI: 2.4, hemiC: 0xb9b8d6, hemiS: 0x5c4630, hemiI: 0.7,
+    ceuH: 0xf7c28e, ceuZ: 0x6b8cc4, solCor: 0xffc98a, fundo: 0x0b3d48, raso: 0x23867f, sss: 0x5ccdb0, noite: 0.15, env: 0.7, nuvem: 0xffd9b8, quente: 0.75,
+    nuvens: 0.7, teto: 0, chuva: 0, arco: 0, vento: 0.2, brilho: 1.5, sat: 1.16 },
   amanhecer: { nome: "🌄 Amanhecer", elev: 4.5, azim: 115, turb: 5, ray: 2.2, mie: 0.006, exp: 0.56, fog: 0xcbbcb8, fogD: 0.0007, sol: 0xffc79a, solI: 1.6, hemiC: 0xc9c6e0, hemiS: 0x5a4a3a, hemiI: 0.65,
     ceuH: 0xf6caa8, ceuZ: 0x7f9cc8, solCor: 0xffd3a2, fundo: 0x0b3e46, raso: 0x2a8a88, sss: 0x58d0b8, noite: 0.3, env: 0.6, nuvem: 0xffd8c4, quente: 0.6,
     nuvens: 0.45, teto: 0, chuva: 0, arco: 0, vento: 0.12, brilho: 1, sat: 1.1 },
 };
 let horario = "tarde", climaAtual = HORARIOS.tarde, escolhaClima = "aleatorio";
-const sortearClima = () => { const k = Object.keys(HORARIOS); return k[Math.floor(Math.random() * k.length)]; };
+const sortearClima = () => { if (Math.random() < 0.3) return "dourado"; const k = Object.keys(HORARIOS); return k[Math.floor(Math.random() * k.length)]; };   // o fim de tarde dourado sai mais vezes
 const ceuCena = new Sky(); ceuCena.scale.setScalar(30000); scene.add(ceuCena);
 const ceuEnv = new Sky(); ceuEnv.scale.setScalar(30000);
 const cenaCeu = new THREE.Scene(); cenaCeu.add(ceuEnv);
@@ -501,7 +507,8 @@ const luzHemi = new THREE.HemisphereLight(0xd6e9ff, 0x6f6146, 0.8); scene.add(lu
 const U_NOITE = { value: 0 };                         // acende janelas, navios e postes no pôr do sol
 const materiaisAgua = [], nuvens = [], aoMudarHorario = [];
 // COR DA ÁGUA (escolha do jogador): verde = Santos de verdade · azul = mar de revista · cristalina = transparente (vê a areia e os peixes)
-let corAgua = localStorage.getItem("visurf3d-agua") === "azul" ? "azul" : "verde", cristal = localStorage.getItem("visurf3d-cristal") === "1";
+let corAgua = localStorage.getItem("visurf3d-agua") === "azul" ? "azul" : "verde", cristal = localStorage.getItem("visurf3d-cristal") !== "0";
+if (!localStorage.getItem("visurf3d-cristal-v2")) { localStorage.setItem("visurf3d-cristal-v2", "1"); cristal = true; }   // a água cristalina (verde ou azul) virou o padrão do jogo
 const _cF = new THREE.Color(), _cR = new THREE.Color(), _cS = new THREE.Color();
 function coresAgua(h) {
   _cF.set(h.fundo); _cR.set(h.raso); _cS.set(h.sss);
@@ -516,7 +523,7 @@ function aplicarHorario(nome) {
   SOL.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - h.elev), THREE.MathUtils.degToRad(h.azim));
   for (const s of [ceuCena, ceuEnv]) {
     const u = s.material.uniforms;
-    u.turbidity.value = h.turb; u.rayleigh.value = h.ray; u.mieCoefficient.value = h.mie; u.mieDirectionalG.value = 0.87; u.sunPosition.value.copy(SOL);
+    u.turbidity.value = h.turb; u.rayleigh.value = h.ray; u.mieCoefficient.value = h.mie; u.mieDirectionalG.value = h.mieG ?? 0.87; u.sunPosition.value.copy(SOL);
   }
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(cenaCeu); scene.environment = envRT.texture; scene.environmentIntensity = h.env;
@@ -1463,16 +1470,19 @@ function geoPedra() {
   decor.add(troncos, folhas);
 }
 /* =================== CÉU: nuvens, teto de nuvens, brilho do sol, arco-íris e chuva =================== */
-function texturaNuvemReal() {                              // cúmulo: topo claro, base mais escura (sombra), bordas macias
+function texturaNuvemReal() {                              // cúmulo FOFO: várias "couves-flor" empilhadas, topo iluminado, base chata e mais escura
   const [c, g] = canvas(512, 256);
-  for (let i = 0; i < 70; i++) {
-    const x = rnd(70, 442), yb = 165 - Math.exp(-(((x - 256) / 120) ** 2)) * rnd(40, 110), y = rnd(yb, 175), r = rnd(22, 62);
-    const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, "rgba(255,255,255,.7)"); gr.addColorStop(0.6, "rgba(255,255,255,.35)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  const base = 182, picos = [rnd(150, 210), rnd(240, 290), rnd(310, 370)];
+  for (let i = 0; i < 140; i++) {
+    const pk = picos[i % 3], x = clamp(pk + rnd(-1, 1) * rnd(20, 120), 50, 462);
+    const alt = Math.exp(-(((x - 256) / 150) ** 2)) * rnd(55, 125) * (i % 3 === 1 ? 1.15 : 0.85);
+    const r = rnd(18, 48), y = Math.min(base - r * 0.55, base - alt + rnd(0, alt * 0.9));
+    const gr = g.createRadialGradient(x - r * 0.25, y - r * 0.3, 0, x, y, r);   // cada bola tem seu lado de cima claro
+    gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(0.55, "rgba(246,246,248,.75)"); gr.addColorStop(0.85, "rgba(225,228,234,.3)"); gr.addColorStop(1, "rgba(220,224,230,0)");
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   }
   g.globalCompositeOperation = "source-atop";
-  const sombra = g.createLinearGradient(0, 70, 0, 200); sombra.addColorStop(0, "rgba(255,255,255,0)"); sombra.addColorStop(1, "rgba(110,122,135,.55)");
+  const sombra = g.createLinearGradient(0, 60, 0, base + 10); sombra.addColorStop(0, "rgba(255,255,255,0)"); sombra.addColorStop(0.55, "rgba(200,206,216,.2)"); sombra.addColorStop(1, "rgba(105,115,132,.6)");
   g.fillStyle = sombra; g.fillRect(0, 0, 512, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -1538,7 +1548,7 @@ function atualizarCeu(dt) {
   const c = camera.position, h = climaAtual;
   tetoNuvens.material.uniforms.uTempo.value = tempo; tetoNuvens.position.x = c.x; tetoNuvens.position.z = c.z;
   bandaHorizonte.position.set(c.x, 0, c.z);
-  brilhoSol.position.copy(c).addScaledVector(SOL, 5000); brilhoSol.material.opacity = 0.32 * h.brilho * clamp(SOL.y * 6 + 0.3, 0, 1);
+  brilhoSol.position.copy(c).addScaledVector(SOL, 5000); brilhoSol.material.opacity = 0.32 * Math.min(h.brilho, 1) * (h.quente > 0.7 ? 0.45 : 1) * clamp(SOL.y * 6 + 0.3, 0, 1);
   if (arcoIris.visible) {
     const anti = V3(-SOL.x, 0, -SOL.z).normalize(), D = 3000;
     arcoIris.position.copy(c).addScaledVector(anti, D); arcoIris.position.y = c.y - D * Math.tan(Math.asin(clamp(SOL.y, -1, 1))) + RAIO_ARCO * 0.525;
@@ -2256,15 +2266,18 @@ const FORMAS = {
     contorno: [[-1, .3], [-.96, .6], [-.8, .82], [-.4, .97], [0, 1], [.4, .97], [.7, .85], [.88, .62], [.97, .3], [1, 0]], vel: 0.55, giro: 0.45, remada: 0.8, dica: "Fácil de remar e de pegar onda." },
   longboard: { nome: "Longboard", emoji: "🛶", pes: [8.6, 10.0], padrao: 9.2, W: 0.58, T: 0.075, rocker: [0.02, 0.09], rabeta: "squash",
     contorno: [[-1, .55], [-.95, .7], [-.75, .86], [-.35, .98], [0, 1], [.4, .98], [.7, .9], [.88, .74], [.97, .42], [1, 0]], vel: 0.45, giro: 0.2, remada: 1, dica: "Remada de sobra, desliza clássico. Curva devagar." },
+  mid: { nome: "Mid", emoji: "🌗", pes: [6.8, 8.4], padrao: 7.5, W: 0.52, T: 0.07, rocker: [0.04, 0.11], rabeta: "pin",
+    contorno: [[-1, .12], [-.95, .42], [-.8, .7], [-.45, .93], [-.08, 1], [.3, .93], [.6, .73], [.82, .45], [.95, .17], [1, 0]], vel: 0.75, giro: 0.55, remada: 0.75, dica: "Meio-termo: rema fácil e ainda faz curva boa." },
   gun: { nome: "Gun", emoji: "🗡️", pes: [6.8, 8.0], padrao: 7.2, W: 0.47, T: 0.066, rocker: [0.05, 0.12], rabeta: "pin",
     contorno: [[-1, 0], [-.95, .28], [-.8, .62], [-.45, .93], [-.05, 1], [.35, .92], [.65, .7], [.85, .42], [.96, .15], [1, 0]], vel: 1, giro: 0.4, remada: 0.75, dica: "Feita pra onda grande: segura a velocidade." },
 };
 const QUILHAS = { mono: { nome: "Monoquilha", n: 1, giro: -0.12, vel: 0.05 }, bi: { nome: "Biquilha", n: 2, giro: 0.05, vel: 0.06 }, tri: { nome: "Triquilha", n: 3, giro: 0, vel: 0 }, quad: { nome: "Quadriquilha", n: 4, giro: -0.03, vel: 0.08 } };
-const ESTAMPAS = { lisa: "Lisa", zebra: "Zebra", faixas: "Faixas", degrade: "Degradê", chamas: "Chamas", xadrez: "Xadrez", ondas: "Ondas", respingos: "Respingos", brasil: "Brasil" };
+const ESTAMPAS = { lisa: "Lisa", zebra: "Zebra", faixas: "Faixas", degrade: "Degradê", chamas: "Chamas", xadrez: "Xadrez", ondas: "Ondas", respingos: "Respingos", brasil: "Brasil", degrade3: "Degradê 3 cores" };
 const PRANCHA_PADRAO = { forma: "pranchinha", pes: 6.0, quilhas: "tri", estampa: "faixas", cor1: "#fbf8f1", cor2: "#0a8fb8", corLogo: "#0b4f6a", logo: "WILL PRO TUBE RIDER", img: null };
 let cfgPrancha = (() => { try { return { ...PRANCHA_PADRAO, ...JSON.parse(localStorage.getItem("visurf3d-prancha") || "{}") }; } catch { return { ...PRANCHA_PADRAO }; } })();
 if (!FORMAS[cfgPrancha.forma]) cfgPrancha.forma = "pranchinha";
-function salvarPrancha() { try { localStorage.setItem("visurf3d-prancha", JSON.stringify(cfgPrancha)); } catch { cfgPrancha.img = null; localStorage.setItem("visurf3d-prancha", JSON.stringify(cfgPrancha)); } }
+function salvarPrancha() { const ch = "visurf3d-prancha-p-" + JOG.id;   // uma prancha por personagem
+  try { localStorage.setItem(ch, JSON.stringify(cfgPrancha)); } catch { cfgPrancha.img = null; localStorage.setItem(ch, JSON.stringify(cfgPrancha)); } }
 const pesTxt = p => { const f = Math.floor(p + 1e-6), pol = Math.round((p - f) * 12); return pol === 12 ? `${f + 1}'0"` : `${f}'${pol}"`; };
 // a física da prancha: formato + tamanho + quilhas
 const FIS = { vel: 1, giro: 1, remada: 1, L: 1.83, rabetaX: -0.88 };
@@ -2282,9 +2295,11 @@ function aplicarFisica() {
   FIS.velOnda = esc => FIS.velBase * (F === "fish" ? 1 + 0.12 * (1 - esc) : F === "gun" ? 1 + 0.1 * esc - 0.06 : F === "longboard" ? 1 - 0.08 * esc : 1);
 }
 // geometria de verdade: contorno, borda (rail), espessura e rocker de cada formato
+const temBordaPrancha = c => !!(c.corBorda || c.estampa === "degrade3");
 function geoPranchaCfg(c) {
   const F = FORMAS[c.forma], L = c.pes * 0.3048, W = F.W * (0.92 + 0.08 * c.pes / F.padrao), T = F.T * (0.94 + 0.06 * c.pes / F.padrao);
-  const NU = 90, NA = 28, pos = [], uv = [], idx = [];
+  const NU = 90, NA = 28, pos = [], uv = [], idx = [], cor = [];
+  const bd = new THREE.Color(c.corBorda || "#15171f"), temBorda = temBordaPrancha(c);
   const hw = u => { const P = F.contorno; let i = 0; while (i < P.length - 2 && u > P[i + 1][0]) i++; const t = (u - P[i][0]) / (P[i + 1][0] - P[i][0]); const s = t * t * (3 - 2 * t); return lerp(P[i][1], P[i + 1][1], lerp(t, s, 0.5)) * W / 2; };
   for (let i = 0; i <= NU; i++) {
     const u = -1 + 2 * i / NU, x = u * L / 2, w = Math.max(hw(u), 0.004);
@@ -2297,11 +2312,13 @@ function geoPranchaCfg(c) {
       let xx = x;
       if (F.rabeta === "andorinha" && u < -0.86) xx += (1 - Math.abs(z) / w) * 0.13 * L * (1 - (u + 1) / 0.14);   // rabeta de andorinha (V)
       pos.push(xx, y, z); uv.push(xx / L + 0.5, 0.5 - z / W);
+      const b = temBorda ? 1 - THREE.MathUtils.smoothstep(Math.abs(sa), 0.55, 0.72) : 0;          // borda (rail) pintada em toda a volta
+      cor.push(lerp(1, bd.r, b), lerp(1, bd.g, b), lerp(1, bd.b, b));
     }
   }
   for (let i = 0; i < NU; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + NA + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
   const g = new THREE.BufferGeometry(); g.setIndex(idx);
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(cor, 3));
   g.computeVertexNormals(); return g;
 }
 const imgLogoCache = {};
@@ -2311,6 +2328,9 @@ function texturaPrancha(c, aoCarregar) {
   const e = c.estampa;
   if (e === "zebra") { g.fillStyle = B; for (let i = -2; i < 22; i++) { const x = i * 52; g.beginPath(); g.moveTo(x, 0); for (let y = 0; y <= 256; y += 16) g.lineTo(x + 14 * Math.sin(y * 0.045 + i) + y * 0.12, y); for (let y = 256; y >= 0; y -= 16) g.lineTo(x + 22 + 10 * Math.sin(y * 0.05 + i * 1.7) + y * 0.12, y); g.fill(); } }
   else if (e === "faixas") { g.fillStyle = B; g.fillRect(0, 0, 1024, 34); g.fillRect(0, 222, 1024, 34); g.fillRect(0, 40, 1024, 6); g.fillRect(0, 210, 1024, 6); }
+  else if (e === "degrade3") {   // bico na cor 1, meio na cor 3, rabeta na cor 2 (x=0 é a rabeta) + borda escura
+    const gr = g.createLinearGradient(0, 0, 1024, 0); gr.addColorStop(0.08, B); gr.addColorStop(0.36, B); gr.addColorStop(0.55, c.cor3 || "#4fa62a"); gr.addColorStop(0.68, c.cor3 || "#4fa62a"); gr.addColorStop(0.86, A);
+    g.fillStyle = gr; g.fillRect(0, 0, 1024, 256); g.fillStyle = c.corBorda || "#12141c"; g.fillRect(0, 0, 1024, 13); g.fillRect(0, 243, 1024, 13); }
   else if (e === "degrade") { const gr = g.createLinearGradient(0, 0, 1024, 0); gr.addColorStop(0, B); gr.addColorStop(0.75, A); g.fillStyle = gr; g.fillRect(0, 0, 1024, 256); }
   else if (e === "chamas") { g.fillStyle = B; g.beginPath(); g.moveTo(0, 0); for (let k = 0; k <= 8; k++) { const y = k * 32; g.lineTo(k % 2 ? 330 + 60 * Math.sin(k * 2.3) : 180, y); } g.lineTo(0, 256); g.fill();
     g.fillStyle = "rgba(255,210,60,.8)"; g.beginPath(); g.moveTo(0, 40); for (let k = 1; k <= 6; k++) g.lineTo(k % 2 ? 220 + 40 * Math.sin(k) : 110, 40 + k * 29); g.lineTo(0, 216); g.fill(); }
@@ -2337,7 +2357,7 @@ const geoQuilha = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo
 function montarPrancha(grupo, c = cfgPrancha) {
   for (const o of [...grupo.children]) { grupo.remove(o); o.geometry?.dispose(); if (o.material?.map) o.material.map.dispose(); o.material?.dispose(); }
   const F = FORMAS[c.forma], L = c.pes * 0.3048, geo = geoPranchaCfg(c);
-  const mat = new THREE.MeshPhysicalMaterial({ map: texturaPrancha(c), roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.1 });
+  const mat = new THREE.MeshPhysicalMaterial({ map: texturaPrancha(c), roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.1, vertexColors: temBordaPrancha(c) });
   grupo.add(new THREE.Mesh(geo, mat));
   const matQ = new THREE.MeshStandardMaterial({ color: new THREE.Color(c.cor2).multiplyScalar(0.55), roughness: 0.35 });
   const n = (QUILHAS[c.quilhas] || QUILHAS.tri).n, xr = -L / 2, yb = -F.T * 0.3;
@@ -2491,6 +2511,7 @@ function criarCoach() {
 }
 const coach = criarCoach(); scene.add(coach); coach.visible = false;
 let coachLigado = localStorage.getItem("visurf3d-coach") === "1";
+let sentarOn = localStorage.getItem("visurf3d-sentar") !== "0";   // esperar a onda SENTADO na prancha (deita quando mandar remar)
 function atualizarCoach(dt) {
   const u = coach.userData;
   if (!coachLigado || estado === "menu") { coach.visible = false; return; }
@@ -2577,7 +2598,7 @@ function equilibrio(dt) {
   const dInc = clamp(inc - eq.incAnt, -0.3, 0.3); eq.incAnt = inc;
   if (ativo) eq.lam -= dInc * 0.35;                                       // a prancha virou: o corpo fica pra trás (inércia)
   const acel = ativo ? clamp((sf.sp - eq.spAnt) / dt, -12, 12) : 0; eq.spAnt = ativo ? sf.sp : 0;
-  eq.lamT = ativo ? clamp(0.25 * inc + 0.55 * (e.lead || 0) + (e.ergue || 0), -1.1, 1.1) : 0;            // o corpo deita JUNTO com a prancha (só um pouco menos: angulação do tornozelo)
+  eq.lamT = ativo ? clamp(0.3 * inc + 0.45 * (e.lead || 0) + (e.ergue || 0), -0.6, 0.6) : 0;            // o corpo deita JUNTO com a prancha (só um pouco menos: angulação do tornozelo)
   eq.muT = ativo ? e.mu : 0;
   const tauT = ativo ? clamp((0.75 * inc + (e.tau || 0)) * KP.tw, -1.3, 1.3) : 0;   // na batida/cutback os ombros chicoteiam mais
   if (ativo) {                                                            // a água nunca é lisa: balanço LENTO (nada de tremer)
@@ -2588,12 +2609,13 @@ function equilibrio(dt) {
   eq.lamV += ((eq.lamT - eq.lam) * 49 - eq.lamV * 9.5) * dt;              // ω = 7 rad/s, amortecido: passa um pouquinho do ponto e assenta
   eq.muV += ((eq.muT - eq.mu) * 36 - eq.muV * 8.5 + acel * 0.5) * dt;
   eq.tauV += ((tauT - eq.tau) * 36 - eq.tauV * 7.5) * dt;
-  eq.lam = clamp(eq.lam + eq.lamV * dt, -1.25, 1.25); eq.mu = clamp(eq.mu + eq.muV * dt, -0.7, 0.7); eq.tau += eq.tauV * dt;
+  eq.lam = clamp(eq.lam + eq.lamV * dt, -0.75, 0.75);   // nunca deita o corpo de lado na água (o resto da curva é a prancha na borda) eq.mu = clamp(eq.mu + eq.muV * dt, -0.7, 0.7); eq.tau += eq.tauV * dt;
   const er = Math.abs(eq.lam - eq.lamT) + 0.1 * Math.abs(eq.lamV) + 0.6 * Math.abs(eq.mu - eq.muT);
   eq.erro = lerp(eq.erro, er, 1 - Math.exp(-10 * dt));
   return ativo ? Math.abs(eq.lam - eq.lamT) : 0;
 }
 function empurrao(lado, frente) { eq.lamV += lado; eq.muV += frente; }
+const _upTr = V3(), _nTr = V3(), _dTr = V3(), _qTr = new THREE.Quaternion();
 function calcularPose(t) {
   const d = pose.deitado, ag = pose.agacha, inc = pose.inclina, bo = pose.bomba;
   // em pé (base x = frente da prancha, z = peito)
@@ -2604,12 +2626,12 @@ function calcularPose(t) {
   const tb = pose.tubo || 0;                                              // postura de tubo: compacto, quadril baixo, peito pra frente e cabeça olhando a saída
   // postura de atleta: quadril BAIXO, joelhos dobrados, peito projetado por cima dos pés (nada de ficar em pé "esticado")
   const sp = V3(-0.03 * ag, 0.83 - ag * 0.36 - tb * 0.09, 0.03 + ag * 0.1 + inc * 0.12 + tb * 0.04);
-  const sPeito = V3(0.07 + ag * 0.1 + tb * 0.24, 0.47 - ag * 0.12 - tb * 0.1, 0.12 + ag * 0.2 + inc * 0.24 + tb * 0.05).normalize().multiplyScalar(COMP.coluna).add(sp);
+  const sPeito = V3(0.07 + ag * 0.1 + tb * 0.24, 0.47 - ag * 0.12 - tb * 0.1, 0.12 + ag * 0.17 + clamp(inc, -0.6, 0.6) * 0.14 + tb * 0.05).normalize().multiplyScalar(COMP.coluna).add(sp);
   // braços SOLTOS e baixos: o da frente aponta pra onde ele vai (guia a curva), o de trás fica baixo atrás equilibrando
   const sMaoF = V3(0.66 - ag * 0.08 + gp * 0.1 + gn * 0.08, 0.68 - ag * 0.2 + gp * 0.22 - gn * 0.14 + pb * 0.12 + vida, 0.4 + ag * 0.12 + inc * 0.26 + gn * 0.14);
   const sMaoT = V3(-0.42 + ag * 0.14 + gn * 0.3 - gp * 0.1, 0.6 - ag * 0.3 - gp * 0.22 + gn * 0.26 + pb * 0.1 - vida, 0.3 + ag * 0.16 + inc * 0.1 - gp * 0.06);
-  const abre = Math.min(1, Math.abs(inc) * 1.3) * (1 - d);                  // curva forte: braços abrem um pouco (sem virar um "T" duro)
-  sMaoF.x += 0.12 * abre; sMaoF.y += 0.05 * abre; sMaoF.z -= 0.04 * abre; sMaoT.x -= 0.16 * abre; sMaoT.y += 0.06 * abre; sMaoT.z -= 0.04 * abre;
+  const abre = Math.min(1, Math.abs(inc) * 1.6) * (1 - d);                  // curva forte: braços abrem um pouco (sem virar um "T" duro)
+  sMaoF.x += 0.2 * abre; sMaoF.y += 0.1 * abre; sMaoF.z -= 0.04 * abre; sMaoT.x -= 0.26 * abre; sMaoT.y += 0.12 * abre; sMaoT.z -= 0.04 * abre;   // braços abertos equilibrando
   const kw = KP.on * (1 - d) * (1 - tb);
   if (kw > 0.01) {                                                        // surfando: as mãos vêm das poses-chave (com mola), na altura do quadril de agora
     const dy = -(ag - 0.55) * 0.36;
@@ -2625,17 +2647,31 @@ function calcularPose(t) {
   const dp = V3(-0.2, 0.15, 0);
   const dPeito = V3(1, 0.24, 0).normalize().multiplyScalar(COMP.coluna).add(dp);
   const fase = pose.remada;
+  // BRAÇADA DE CRAWL: entra lá na frente, puxa fundo por baixo da prancha até o quadril (58% do ciclo) e volta por cima com o cotovelo alto
   const bracada = (f, z) => {
-    const s = Math.sin(f), c = Math.cos(f);
-    return V3(0.2 + 0.42 * c, s > 0 ? -0.04 - 0.3 * s : 0.06 - 0.14 * s, z);   // s>0: puxando por baixo d'água · s<0: voltando por cima
+    const u = ((f / 6.2832) % 1 + 1) % 1, lado = Math.sign(z);
+    if (u < 0.58) { const k = u / 0.58, e = k * k * (3 - 2 * k), sk = Math.sin(Math.PI * k);
+      return V3(lerp(0.74, -0.2, e), -0.05 - 0.38 * sk, lado * (0.37 - 0.13 * sk)); }
+    const k = (u - 0.58) / 0.42, e = k * k * (3 - 2 * k), sk = Math.sin(Math.PI * k);
+    return V3(lerp(-0.2, 0.74, e), 0.03 + 0.32 * sk, lado * (0.37 + 0.12 * sk));
   };
   const dMaoF = bracada(fase, -0.34), dMaoT = bracada(fase + Math.PI, 0.34);
   P.pelvis.lerpVectors(sp, dp, d); P.peito.lerpVectors(sPeito, dPeito, d);
-  P.frente.lerpVectors(V3(0.12, -0.05, 1).normalize(), V3(0, -1, 0), d).normalize();
+  P.frente.lerpVectors(V3(0.12, -0.05, 1).normalize(), V3(0, -1, 0.22 * Math.sin(fase + 0.6) * Math.min(1, Math.abs(sf.vRema || 0) + 0.3)), d).normalize();   // o tronco rola de um lado pro outro a cada braçada
   P.peF.lerpVectors(V3(0.39, 0.05, 0.02), V3(-1.04, 0.1, -0.07), d); P.peT.lerpVectors(V3(-0.42, 0.05, 0.02), V3(-1.04, 0.1, 0.07), d);
   P.maoF.lerpVectors(sMaoF, dMaoF, d); P.maoT.lerpVectors(sMaoT, dMaoT, d);
   P.dirPeF.lerpVectors(V3(0.35, 0, 1), V3(-1, 0.25, 0), d).normalize(); P.dirPeT.lerpVectors(V3(0.15, 0, 1), V3(-1, 0.25, 0), d).normalize();
   P.olhar.lerpVectors(V3(0.85, -0.05 - ag * 0.1 + KP.on * KP.oy, 0.45 + inc * 0.3), V3(1, 0.06, 0), d).normalize();
+  const st = pose.senta || 0;
+  if (st > 0.001) {                                                       // SENTADO na prancha, pernas na água, esperando a série
+    const bal = Math.sin(t * 0.9) * 0.03, olha = 0.35 * Math.sin(t * 0.25), pd = Math.sin(t * 1.3) * 0.06;
+    P.pelvis.lerp(_aux3.set(-0.22, 0.13, 0), st); P.peito.lerp(_aux3.set(0.1 + bal, 1, 0).normalize().multiplyScalar(COMP.coluna).add(P.pelvis), st);
+    P.frente.lerp(_aux3.set(1, 0, 0.1 * Math.sin(t * 0.4)), st).normalize();
+    P.peF.lerp(_aux3.set(0.12, -0.4 + pd, -0.3), st); P.peT.lerp(_aux3.set(0.12, -0.4 + Math.sin(t * 1.3 + 2) * 0.06, 0.3), st);
+    P.maoF.lerp(_aux3.set(0.1, 0.16, -0.2), st); P.maoT.lerp(_aux3.set(0.1, 0.16, 0.2), st);
+    P.dirPeF.lerp(_aux3.set(0.2, -1, 0).normalize(), st).normalize(); P.dirPeT.lerp(_aux3.set(0.2, -1, 0).normalize(), st).normalize();
+    P.olhar.lerp(_aux3.set(1, 0.05, olha).normalize(), st).normalize();
+  }
   if (prIni && d < 0.5) for (const v of [P.peF, P.peT, P.dirPeF, P.dirPeT]) v.applyQuaternion(qRelPr);   // pés no deck da prancha (que gira sozinha)
   const wEq = (1 - d) * (estado === "surfando" || estado === "fim" ? 1 : 0.5);
   if (wEq > 0.01) {
@@ -2648,6 +2684,28 @@ function calcularPose(t) {
     const E = clamp(eq.erro * 1.6, 0, 1) * wEq, lado = clamp((eq.lam - eq.lamT) * 1.2, -0.5, 0.5) * wEq;   // braços de equilíbrio
     P.maoF.x += 0.1 * E; P.maoF.y += 0.16 * E; P.maoF.z -= lado * 0.6;
     P.maoT.x -= 0.12 * E; P.maoT.y += 0.18 * E; P.maoT.z -= lado * 0.6;
+  }
+  const vo = pose.voa || 0;
+  if (vo > 0.01) {                                                        // VACA: corpo solto no ar, braços e pernas abanando
+    const a1 = Math.sin(t * 9.5), a2 = Math.sin(t * 8.1 + 1.3), a3 = Math.sin(t * 7.3 + 2.1);
+    P.pelvis.lerp(_aux3.set(0, 0.55, 0), vo); P.peito.lerp(_aux3.set(0.08 * a3, 0.55 + COMP.coluna, 0.12), vo);
+    P.maoF.lerp(_aux3.set(0.62 + 0.15 * a1, 1.05 + 0.3 * a2, 0.3 + 0.2 * a3), vo);
+    P.maoT.lerp(_aux3.set(-0.6 - 0.15 * a2, 1.0 + 0.3 * a1, 0.25 - 0.2 * a3), vo);
+    P.peF.lerp(_aux3.set(0.32 + 0.12 * a2, 0.05 + 0.22 * Math.max(a1, 0), 0.18 + 0.15 * a3), vo);
+    P.peT.lerp(_aux3.set(-0.36 - 0.1 * a1, 0.08 + 0.25 * Math.max(a2, 0), -0.1 + 0.15 * a1), vo);
+    P.frente.lerp(_aux3.set(0.2 * a3, 0.1, 1), vo).normalize(); P.olhar.lerp(_aux3.set(0.3 * a1, 0.5, 1), vo).normalize();
+  }
+  // TRONCO NUNCA DEITA: de pé na prancha, por mais que a curva, o agachamento e o equilíbrio somem, a coluna fica no máximo ~50° inclinada
+  // (medido contra o CHÃO de verdade: a inclinação do corpo inteiro na prancha também conta)
+  if (d < 0.5 && !(pose.voa > 0.3)) {
+    _upTr.set(0, 1, 0).applyQuaternion(_qTr.copy(surfista.quaternion).invert());          // o "pra cima" do mundo, visto de dentro do corpo
+    _nTr.subVectors(P.peito, P.pelvis); const Lc = _nTr.length() || 1; _nTr.divideScalar(Lc);
+    const yW = _nTr.dot(_upTr), MIN = 0.66;
+    if (yW < MIN) {
+      _nTr.addScaledVector(_upTr, -yW); if (_nTr.lengthSq() < 1e-6) _nTr.set(1, 0, 0); _nTr.normalize().multiplyScalar(Math.sqrt(1 - MIN * MIN)).addScaledVector(_upTr, MIN);
+      _dTr.copy(P.pelvis).addScaledVector(_nTr, Lc).sub(P.peito); P.peito.add(_dTr);
+      P.maoF.addScaledVector(_dTr, 0.6); P.maoT.addScaledVector(_dTr, 0.6);                // os braços acompanham o tronco
+    }
   }
   // JOELHINHO: braços esticados empurram o bico pra baixo, o joelho de trás crava na rabeta e a outra perna sobe esticada
   const jw = estado === "remando" ? pose.joelho : 0;
@@ -2713,37 +2771,48 @@ function aplicarPose(t) {
 /* =================== A GALERA (Panela): só eles na água. O jogador escolhe quem ele é =================== */
 // visual provisório de cada um (sem fotos ainda): pele, cabelo, roupa e prancha dá pra ajustar aqui
 const GALERA = [
-  { id: "will",    nome: "Will",    chama: ["Will", "Will", "Lendário Will"], tipo: "m", pele: "dark",  tom: 0.93, cabelo: "Hair_Buzzed",       corCab: 0x1d140e, barba: true, cachos: true,
+  { id: "will",    nome: "Will",    magro: 0, chama: ["Will", "Will", "Lendário Will"], tipo: "m", pele: "dark",  tom: 0.93, cabelo: "Hair_Buzzed",       corCab: 0x1d140e, barba: true, cachos: true,
     top: "lycra", manga: "curta", corTop: 0x111114, corBaixo: 0x1d3f8a, corBaixo2: 0xffffff, baixo: "bermuda", forma: "pranchinha", corPr: 0xf6f1e6 },
-  { id: "victor",  nome: "Vitão",   chama: ["Vitão", "Vitão", "Botão", "Vitão nosso monstro"], tipo: "m", pele: "light", tom: 0.95, cabelo: "Hair_SimpleParted", corCab: 0x3b2616,
-    top: "lycra", manga: "curta", corTop: 0x1d3f8a, corBaixo: 0x14171c, corBaixo2: 0xf07a1a, baixo: "bermuda", forma: "pranchinha", corPr: 0xffffff },
-  { id: "gnovaes", nome: "Gnovaes", chama: ["Gnovaes", "coach", "Gabriel"], tipo: "m", pele: "dark", tom: 0.86, cabelo: "Hair_Buzzed", corCab: 0x0e0e0e,
-    top: "nada", corTop: 0, corBaixo: 0x0a7c3e, corBaixo2: 0xf2c200, baixo: "bermuda", forma: "pranchinha", corPr: 0xe8e8e8 },
-  { id: "gian",    nome: "Gian",    chama: ["Gian", "Gian", "big rider"], tipo: "m", pele: "light", tom: 1.0, cabelo: "Hair_SimpleParted", corCab: 0x6b4a2b,
-    top: "lycra", manga: "curta", corTop: 0xc8202a, corBaixo: 0x222222, corBaixo2: 0xffffff, baixo: "bermuda", forma: "fish", corPr: 0xffd23a },
-  { id: "monique", nome: "Mo",      chama: ["Mo", "Monique", "Mo"], tipo: "f", pele: "light", tom: 0.95, cabelo: "Hair_Long", corCab: 0x1a120c,
-    top: "lycra", manga: "longa", corTop: 0x40306a, corBaixo: 0x40306a, corBaixo2: 0x40306a, baixo: "biquini", forma: "funboard", corPr: 0xff9a5a },
-  { id: "carla",   nome: "Carla",   chama: ["Carlota", "Carla", "Carlota"], tipo: "f", pele: "light", tom: 1.0, cabelo: "Hair_Buns", corCab: 0x3b2616,
-    top: "biquini", corTop: 0xff4f8b, corBaixo: 0xff4f8b, corBaixo2: 0xff4f8b, baixo: "biquini", forma: "fish", corPr: 0xf6c6e0 },
-  { id: "matheus", nome: "Matheus", chama: ["Matheus", "doutor", "Matheus"], tipo: "m", pele: "light", tom: 0.97, cabelo: "Hair_Buzzed", corCab: 0x3b2616,
-    top: "lycra", manga: "curta", corTop: 0xeeeeea, corBaixo: 0x1d3f8a, corBaixo2: 0x9fd8ff, baixo: "bermuda", forma: "pranchinha", corPr: 0x9fd8ff },
-  { id: "vanessa", nome: "Van",     chama: ["Van", "Vanessa", "Van"], tipo: "f", pele: "dark", tom: 0.85, cabelo: "Hair_Long", corCab: 0x0e0e0e,
-    top: "lycra", manga: "longa", corTop: 0x0f6b4f, corBaixo: 0x0f6b4f, corBaixo2: 0x0f6b4f, baixo: "biquini", forma: "funboard", corPr: 0x7dffb2 },
-  { id: "breno",   nome: "Breno",   chama: ["Breninho", "Breno", "guerreiro"], tipo: "m", pele: "dark", tom: 0.78, cabelo: "Hair_Buzzed", corCab: 0x0e0e0e,
-    top: "nada", corTop: 0, corBaixo: 0xf07a1a, corBaixo2: 0xffffff, baixo: "bermuda", forma: "pranchinha", corPr: 0xffffff },
-  { id: "amanda",  nome: "Amanda",  chama: ["Amanda", "mini craque", "Amanda"], tipo: "f", pele: "light", tom: 0.92, cabelo: "Hair_Long", corCab: 0xc9a46a,
-    top: "biquini", corTop: 0x0f6b4f, corBaixo: 0x0f6b4f, corBaixo2: 0x0f6b4f, baixo: "biquini", forma: "funboard", corPr: 0x9fd8ff },
-  { id: "paulo",   nome: "Paulo",   chama: ["Paulo", "Paulo", "panelers"], tipo: "m", pele: "light", tom: 0.92, cabelo: "Hair_SimpleParted", corCab: 0x1a120c,
-    top: "lycra", manga: "curta", corTop: 0x2a8a3a, corBaixo: 0xeeeeea, corBaixo2: 0x1d6fd8, baixo: "bermuda", forma: "longboard", corPr: 0xf2e2b0 },
+  { id: "victor",  nome: "Vitão",   chama: ["Vitão", "Vitão", "Botão", "Vitão nosso monstro"], tipo: "m", pele: "light", tom: 0.93, cabelo: "Hair_SimpleParted", corCab: 0x24170e, barba: true, corBarba: 0x3a2a1e, magro: 0.75, barriga: 0.45,   // pelas fotos: cabelo castanho-escuro, barba por fazer, mais encorpado, curte verde-oliva
+    top: "lycra", manga: "curta", corTop: 0xf4f4f2, faixaTricolor: true, numero: 13, nomeCamisa: "VITÃO", corBaixo: 0x121214, corBaixo2: 0x26262a, baixo: "bermuda", forma: "mid", corPr: 0x8fbf3a,
+    prancha: { forma: "mid", pes: 7.5, quilhas: "tri", estampa: "degrade3", cor1: "#e6e21c", cor3: "#4fa62a", cor2: "#1f5fb8", corLogo: "#1b2340", logo: "VITÃO", img: null } },   // prancha das fotos: mid 7'6" degradê amarelo-verde-azul, borda preta; camisa do São Paulo número 13 e shorts preto (pedido do Vitão)
+  { id: "gnovaes", nome: "Gnovaes", chama: ["Gnovaes", "coach", "Gabriel"], tipo: "m", pele: "light", tom: 0.78, cabelo: "Hair_SimpleParted", corCab: 0x1a120c, barba: true, corBarba: 0x1e1510,   // pelas fotos: moreno bronzeado, cabelo curto escuro, barba, roupa de borracha preta, bermuda verde-oliva, prancha azul
+    top: "lycra", manga: "longa", corTop: 0x141518, corBaixo: 0x4f5e45, corBaixo2: 0x3c4834, baixo: "bermuda", forma: "pranchinha", corPr: 0x1f6fe0 },
+  { id: "gian",    nome: "Gian",    chama: ["Gian", "Gian", "big rider"], tipo: "m", pele: "light", tom: 0.95, cabelo: "Hair_Long", corCab: 0x2e2016, barba: true, corBarba: 0x2a1d14, magro: 0.6, barriga: 1,   // pelas fotos: cabelo comprido escuro, barbudo, mais encorpado; lycra preta com camiseta verde de competição, prancha branca
+    top: "lycra", manga: "longa", corTop: 0x5fae4a, corManga: 0x16171a, corBaixo: 0x16171a, corBaixo2: 0x2a2c30, baixo: "bermuda", forma: "pranchinha", corPr: 0xf4f4f0 },
+  { id: "monique", nome: "Mo",      chama: ["Mo", "Monique", "Mo"], tipo: "f", pele: "light", tom: 0.93, cabelo: "Hair_SimpleParted", cabelo2: "Hair_BuzzedFemale", corCab: 0x4a2e1c, oculos: 0x2b2522, altura: 0.92,   // pelas fotos: cabelo curtinho castanho, óculos redondos escuros, regata preta
+    top: "lycra", manga: "regata", corTop: 0x161616, corBaixo: 0x161616, corBaixo2: 0x161616, baixo: "bermuda", forma: "funboard", corPr: 0xff9a5a },
+  { id: "carla",   nome: "Carla",   chama: ["Carlota", "Carla", "Carlota"], tipo: "f", pele: "light", tom: 0.96, cabelo: "Hair_Long", corCab: 0xc9a062,   // pelas fotos: loira de cabelo comprido, maiô lilás, prancha branca
+    top: "biquini", corTop: 0xc28fd6, corBaixo: 0xc28fd6, corBaixo2: 0xc28fd6, baixo: "biquini", forma: "funboard", corPr: 0xf4f4f0 },
+  { id: "matheus", nome: "Matheus", chama: ["Matheus", "doutor", "Matheus"], tipo: "m", pele: "light", tom: 0.98, cabelo: "Hair_Buzzed", corCab: 0xc9a46a, barba: true, corBarba: 0xb08a55,   // pela foto: cabelo raspadinho loiro, cavanhaque loiro, azul-marinho com azul-claro
+    top: "lycra", manga: "curta", corTop: 0x1f3566, corBaixo: 0x1f3566, corBaixo2: 0x8fc3ea, baixo: "bermuda", forma: "pranchinha", corPr: 0x9fd8ff },
+  { id: "vanessa", nome: "Van",     chama: ["Van", "Vanessa", "Van"], tipo: "f", pele: "light", tom: 0.9, cabelo: "Hair_Long", corCab: 0xb0844c,   // pelas fotos: bronzeada, cabelo comprido loiro-mel, curte vermelho
+    top: "biquini", corTop: 0xd8341f, corBaixo: 0xd8341f, corBaixo2: 0xd8341f, baixo: "biquini", forma: "funboard", corPr: 0x7dffb2 },
+  { id: "breno",   nome: "Breno",   chama: ["Breninho", "Breno", "guerreiro"], tipo: "m", pele: "light", tom: 0.8, cabelo: "Hair_SimpleParted", corCab: 0x120d0a, barba: true, altura: 1.09,   // pelas fotos: alto,: moreno de sol, cabelo curto escuro, barba, lycra preta de manga longa
+    top: "lycra", manga: "longa", corTop: 0x15171b, corBaixo: 0x15171b, corBaixo2: 0x3a3f48, baixo: "bermuda", forma: "pranchinha", corPr: 0xffffff },
+  { id: "amanda",  nome: "Amanda",  chama: ["Amanda", "mini craque", "Amanda"], tipo: "f", pele: "light", tom: 0.95, cabelo: "Hair_Buns", corCab: 0x8a6440, altura: 0.92,   // pelas fotos: baixinha, cabelo castanho-claro preso, roupa de borracha verde-água
+    top: "lycra", manga: "longa", corTop: 0x8fd3c4, corBaixo: 0x1c1f22, corBaixo2: 0x1c1f22, baixo: "biquini", forma: "funboard", corPr: 0x9fd8ff },
+  { id: "paulo",   nome: "Paulo",   chama: ["Paulo", "Paulo", "panelers"], tipo: "m", pele: "light", tom: 0.9, cabelo: "Hair_Buzzed", corCab: 0x24170e, cachos: true, barba: true,   // pelas fotos: cabelo cacheado escuro, barba por fazer, roupa de borracha preta
+    top: "lycra", manga: "longa", corTop: 0x141518, corBaixo: 0x141518, corBaixo2: 0xc8202a, baixo: "bermuda", forma: "longboard", corPr: 0xf2e2b0 },
   // visual provisório (pelas fotinhas do grupo): ajustar quando chegarem as fotos
-  { id: "enzo",    nome: "Enzo",    chama: ["Enzo", "Enzo", "admin"], tipo: "m", pele: "light", tom: 0.9, cabelo: "Hair_SimpleParted", corCab: 0x2a1c12,
-    top: "nada", corTop: 0, corBaixo: 0x2b2f36, corBaixo2: 0x9fd8ff, baixo: "bermuda", forma: "pranchinha", corPr: 0xf6f1e6 },
-  { id: "karina",  nome: "Karina",  chama: ["Karina", "Ka", "Karina"], tipo: "f", pele: "light", tom: 0.93, cabelo: "Hair_Long", corCab: 0xd2a75e,
-    top: "biquini", corTop: 0x2fa84f, corBaixo: 0x2fa84f, corBaixo2: 0x2fa84f, baixo: "biquini", forma: "funboard", corPr: 0xffd75a },
-  { id: "marcella", nome: "Marcella", semFoto: true, chama: ["Marcella", "Marcellinha", "Marcella"], tipo: "f", pele: "light", tom: 0.96, cabelo: "Hair_Buns", corCab: 0x3b2616,
-    top: "lycra", manga: "longa", corTop: 0x1d6fd8, corBaixo: 0x1d6fd8, corBaixo2: 0x1d6fd8, baixo: "biquini", forma: "funboard", corPr: 0xbfe6ff },
+  { id: "enzo",    nome: "Enzo",    chama: ["Enzo", "Enzo", "admin"], tipo: "m", pele: "light", tom: 0.95, cabelo: "Hair_Long", corCab: 0x7a5636, altura: 1.04,   // pelas fotos: cabelo castanho na altura do ombro, bigode e barba rala, camiseta preta
+    top: "lycra", manga: "curta", corTop: 0x151515, corBaixo: 0x1c1c1e, corBaixo2: 0x3a3a3e, baixo: "bermuda", forma: "pranchinha", corPr: 0xf6f1e6 },
+  { id: "karina",  nome: "Karina",  chama: ["Karina", "Ka", "Karina"], tipo: "f", pele: "light", tom: 0.91, cabelo: "Hair_Long", corCab: 0x9a6a3a,   // pelas fotos: cabelo comprido castanho-mel, pele bronzeada; lycra rosa (pedido do Vitão)
+   
+    top: "lycra", manga: "longa", corTop: 0xf06aa8, corBaixo: 0xf06aa8, corBaixo2: 0xf06aa8, baixo: "biquini", forma: "funboard", corPr: 0xffd75a },
+  { id: "marcella", nome: "Marcella", semFoto: true, chama: ["Marcella", "Marcellinha", "Marcella"], tipo: "f", pele: "light", tom: 0.86, cabelo: "Hair_Long", corCab: 0x1a110c,   // pelas fotos: bronzeada, cabelo comprido escuro e ondulado, biquíni amarelo-mostarda
+    top: "biquini", corTop: 0xd9b25a, corBaixo: 0xd9b25a, corBaixo2: 0xd9b25a, baixo: "biquini", forma: "funboard", corPr: 0xbfe6ff },
 ];
 const JOG = GALERA.find(p => p.id === localStorage.getItem("visurf3d-surfista")) || GALERA[0];
+// cada um da galera tem a SUA prancha guardada (trocar de personagem troca a prancha);
+// quem tem prancha das fotos (o Vitão) começa com ela; os outros, com a que já estava na Oficina — menos a do Vitão
+{
+  let base = null; try { base = JSON.parse(localStorage.getItem("visurf3d-prancha-p-" + JOG.id) || "null"); } catch {}
+  if (!base) { const velha = cfgPrancha, eraDoVitao = velha.estampa === "degrade3" && (velha.logo || "").includes("VIT");
+    base = JOG.prancha || (eraDoVitao ? {} : velha); }
+  cfgPrancha = { ...PRANCHA_PADRAO, ...base }; if (!FORMAS[cfgPrancha.forma]) cfgPrancha.forma = "pranchinha";
+  montarPrancha(surfista.userData.pranchaG); aplicarFisica();
+}
 const NPCS_GALERA = GALERA.filter(p => p !== JOG);          // na água: SEMPRE só a galera (menos quem você é)
 function escolherSurfista(id) { localStorage.setItem("visurf3d-surfista", id); location.reload(); }
 // textos do jogo falam do "Will": troca pelo nome (e pelo gênero) de quem está jogando
@@ -2838,7 +2907,7 @@ function vestirWill(mat, malha) {
   mat.customProgramCacheKey = () => "will-roupa";
   mat.needsUpdate = true;
 }
-function cachosWill(cabecaOsso, malha) {
+function cachosWill(cabecaOsso, malha, pontasLoiras = true, cor = null, volume = 1) {
   // cabelo cacheado: centenas de cachinhos escuros com as pontas clareadas no topo, presos ao osso da cabeça
   const pos = malha.geometry.attributes.position, v = V3(), box = new THREE.Box3();
   for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(malha.matrixWorld); if (v.y > 1.63 && Math.abs(v.x) < 0.085) box.expandByPoint(v); }
@@ -2850,8 +2919,8 @@ function cachosWill(cabecaOsso, malha) {
       const frente = d.z, limite = lerp(-0.55, 0.42, THREE.MathUtils.smoothstep(frente, -0.35, 0.75));   // testa e rosto livres, nuca coberta
       if (d.y < Math.max(limite, yMin)) continue;
       if (Math.abs(d.x) > 0.8 && d.y < 0.05 && frente > -0.3) continue;                 // orelhas de fora
-      const loiro = raio > 1.05 && d.y > 0.35 && rnd() < 0.55;
-      lista.push({ p: C.clone().addScaledVector(d, R * (raio + rnd(-0.03, 0.03))), s: rnd(tam * 0.7, tam * 1.3), cor: loiro ? (rnd() < 0.5 ? 0x9c7a4e : 0x7f6040) : (rnd() < 0.5 ? 0x1f140d : 0x2b1c12) });
+      const loiro = pontasLoiras && raio > 1.05 && d.y > 0.35 && rnd() < 0.55;
+      lista.push({ p: C.clone().addScaledVector(d, R * (raio * volume + rnd(-0.03, 0.03))), s: rnd(tam * 0.7, tam * 1.3) * (0.5 + 0.5 * volume), cor: loiro ? (rnd() < 0.5 ? 0x9c7a4e : 0x7f6040) : cor != null ? new THREE.Color(cor).multiplyScalar(rnd(0.75, 1.1)).getHex() : (rnd() < 0.5 ? 0x1f140d : 0x2b1c12) });
     }
   };
   camada(1100, 1.0, -1, 0.0135); camada(650, 1.07, 0.0, 0.014); camada(260, 1.13, 0.3, 0.013);
@@ -2902,14 +2971,14 @@ async function carregarWill() {
   surfista.children.forEach((o, i) => { if (i >= u.nPrancha && o !== u.leash) o.visible = false; });
   surfista.add(raiz); WILL.raiz = raiz; WILL.ok = true;
 }
-const ARQ_CABELO = { Hair_Long: "modelos/npc/Hair_Long.gltf", Hair_Buns: "modelos/npc/Hair_Buns.gltf", Hair_SimpleParted: "modelos/npc/Hair_SimpleParted.gltf",
+const ARQ_CABELO = { Hair_Long: "modelos/npc/Hair_Long.gltf", Hair_Buns: "modelos/npc/Hair_Buns.gltf", Hair_SimpleParted: "modelos/npc/Hair_SimpleParted.gltf", Hair_BuzzedFemale: "modelos/npc/Hair_BuzzedFemale.gltf",
   Hair_Buzzed: "modelos/will/Hair_Buzzed.gltf", Hair_Beard: "modelos/will/Hair_Beard.gltf", Eyebrows_Female: "modelos/npc/Eyebrows_Female.gltf" };
 const ARQ_PELE = { m: { dark: "modelos/will/T_Superhero_Male_Dark.jpg", light: "modelos/npc/T_Superhero_Male_Light.jpg" },
                    f: { dark: "modelos/npc/T_Superhero_Female_Dark_BaseColor.jpg", light: "modelos/npc/T_Superhero_Female_Light_BaseColor.jpg" } };
 // cabelo, barba e sobrancelha usam o esqueleto do corpo (O = ossos do corpo, pai = onde a malha do corpo está)
 function vestirCabelos(L, cenas, O, pai, corpo, clonar) {
-  const lista = [[L.cabelo, L.corCab]];
-  if (L.barba) lista.push(["Hair_Beard", 0x3b2a1f]);
+  const lista = [[L.cabelo, L.corCab]]; if (L.cabelo2) lista.push([L.cabelo2, L.corCab]);   // 2 camadas: raspadinho cobre a nuca, o curto dá volume em cima
+  if (L.barba) lista.push(["Hair_Beard", L.corBarba ?? 0x3b2a1f]);
   if (L.tipo === "f") lista.push(["Eyebrows_Female", 0x2a1c14]);
   for (const [nome, cor] of lista) {
     const c = clonar(cenas[nome]), malhas = []; c.traverse(o => { if (o.isSkinnedMesh) malhas.push(o); });
@@ -2920,18 +2989,100 @@ function vestirCabelos(L, cenas, O, pai, corpo, clonar) {
       m.material = m.material.clone(); m.material.color.set(cor); m.material.roughness = 0.8; m.frustumCulled = false;
     }
   }
-  if (L.cachos) cachosWill(O.Head, corpo);
+  if (L.cachos) cachosWill(O.Head, corpo, false, L.corCachos ?? null, L.volCachos ?? 1);
+  pai.traverse(o => { if (o.isMesh && /^Eyebrows/.test(o.name) && !o.userData.corOk) { o.material = o.material.clone(); o.material.color.set(L.corBarba ?? (L.tipo === "f" ? 0x2a1c14 : 0x24170f)); o.userData.corOk = true; } });
+  if (L.oculos) oculosNPC(O.Head, corpo, L.oculos);
+  if (L.numero) numeroCostas(O, corpo, L);
+}
+function numeroCostas(O, malha, L) {
+  // nome e número nas costas (como camisa de time): um adesivo preso no osso do meio da coluna
+  const osso = O.spine_02 || O.spine_03; if (!osso || !O.pelvis || !O.neck_01) return;
+  const yP = O.pelvis.getWorldPosition(V3()).y, yN = O.neck_01.getWorldPosition(V3()).y, yPe = yP + 0.6 * (yN - yP);
+  const pos = malha.geometry.attributes.position, v = V3();
+  let zMin = Infinity, zS = 0, nS = 0;
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(malha.matrixWorld);
+    if (Math.abs(v.y - yPe - 0.03) < 0.09 && Math.abs(v.x) < 0.12) { if (Math.abs(v.x) < 0.05 && v.z < zMin) zMin = v.z; zS += v.z; nS++; } }
+  if (!isFinite(zMin)) return;
+  const zT = nS ? zS / nS : zMin + 0.1, mg = L.magro ?? 1;
+  const zCostas = zMin + (zT - zMin) * 0.22 * mg;               // acompanha o corpo "desinflado"
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 352; const c = cv.getContext("2d");
+  c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+  if (L.nomeCamisa) { c.font = "900 50px Arial Black, Arial, sans-serif"; c.fillStyle = "#0b0b0b"; c.fillText(L.nomeCamisa, 128, 60, 240); }
+  c.font = "900 210px Arial Black, Arial, sans-serif";
+  c.lineWidth = 22; c.strokeStyle = "#ffffff"; c.strokeText(String(L.numero), 128, 222);
+  c.lineWidth = 10; c.strokeStyle = "#c8102e"; c.strokeText(String(L.numero), 128, 222);
+  c.fillStyle = "#0b0b0b"; c.fillText(String(L.numero), 128, 222);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+  const H = 0.29, W = H * 256 / 352;
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  pl.position.set(0, yPe + 0.036, zCostas - 0.012); pl.rotation.y = Math.PI; pl.frustumCulled = false; pl.renderOrder = 2;
+  const preso = new THREE.Group(); preso.matrixAutoUpdate = false;
+  preso.matrix.copy(osso.matrixWorld).invert(); preso.add(pl); osso.add(preso);
+}
+function oculosNPC(cabecaOsso, malha, cor) {
+  // óculos redondos: acha o rosto pelos vértices da cabeça (frente = +z) e prende no osso da cabeça
+  const pos = malha.geometry.attributes.position, v = V3(), box = new THREE.Box3(), yH = cabecaOsso.getWorldPosition(V3()).y;
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(malha.matrixWorld); if (v.y > yH - 0.01 && Math.abs(v.x) < 0.1) box.expandByPoint(v); }
+  const yOlho = box.min.y + (box.max.y - box.min.y) * 0.46, zF = box.max.z, mat = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.4, metalness: 0.2 });
+  const g = new THREE.Group(), r = 0.0185, dx = 0.031;
+  for (const sx of [-1, 1]) {
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0026, 6, 20), mat); aro.position.set(sx * dx, 0, 0); g.add(aro);
+    const lente = new THREE.Mesh(new THREE.CircleGeometry(r, 16), new THREE.MeshStandardMaterial({ color: 0xbfd8e0, transparent: true, opacity: 0.18, roughness: 0.05 }));
+    lente.position.set(sx * dx, 0, -0.001); g.add(lente);
+    const haste = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.004, 0.105), mat); haste.position.set(sx * (dx + r + 0.004), 0.004, -0.05); g.add(haste);
+  }
+  const ponte = new THREE.Mesh(new THREE.BoxGeometry(dx * 2 - r * 2 + 0.004, 0.003, 0.003), mat); ponte.position.set(0, 0.006, 0); g.add(ponte);
+  g.position.set(0, yOlho, zF - 0.012);
+  const preso = new THREE.Group(); preso.matrixAutoUpdate = false;
+  preso.matrix.copy(cabecaOsso.matrixWorld).invert(); preso.add(g); cabecaOsso.add(preso);
+  g.traverse(o => o.frustumCulled = false);
+}
+// "lixa" o corpo de super-herói: suaviza a malha (Taubin) no tronco, braços e pernas — some o músculo esculpido —
+// e guarda o deslocamento (aSuave) e a normal nova (aNS) pro shader usar. Cabeça, mãos e pés ficam como estão.
+function lixarCorpo(corpo, bind, M) {
+  const g = corpo.geometry, n = bind.length / 3, idx = g.index;
+  if (!idx) { g.setAttribute("aSuave", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("aNS", g.attributes.normal.clone()); return; }
+  const mapa = new Map(), rep = new Int32Array(n), P = []; let k = 0;
+  for (let i = 0; i < n; i++) { const ch = Math.round(bind[i*3]*2e4) + "," + Math.round(bind[i*3+1]*2e4) + "," + Math.round(bind[i*3+2]*2e4);
+    let id = mapa.get(ch); if (id === undefined) { id = k++; mapa.set(ch, id); P.push(bind[i*3], bind[i*3+1], bind[i*3+2]); } rep[i] = id; }
+  const pos = new Float32Array(P), orig = pos.slice(), viz = Array.from({ length: k }, () => new Set());
+  const ia = idx.array, nt = ia.length / 3;
+  for (let t = 0; t < nt; t++) { const a = rep[ia[t*3]], b = rep[ia[t*3+1]], c = rep[ia[t*3+2]]; viz[a].add(b).add(c); viz[b].add(a).add(c); viz[c].add(a).add(b); }
+  const vz = viz.map(st => Int32Array.from(st)), ss = THREE.MathUtils.smoothstep;
+  let yMin = Infinity; for (let i = 0; i < k; i++) yMin = Math.min(yMin, pos[i*3+1]);
+  const w = new Float32Array(k);
+  for (let i = 0; i < k; i++) { const x = Math.abs(pos[i*3]), y = pos[i*3+1];
+    w[i] = (1 - ss(y, M.yN - 0.03, M.yN + 0.03)) * (1 - ss(x, M.xMao - 0.11, M.xMao - 0.05)) * ss(y - yMin, 0.07, 0.15); }
+  const tmp = new Float32Array(k * 3);
+  const passo = lam => { for (let i = 0; i < k; i++) { const v = vz[i]; if (!w[i] || !v.length) { tmp[i*3] = pos[i*3]; tmp[i*3+1] = pos[i*3+1]; tmp[i*3+2] = pos[i*3+2]; continue; }
+      let sx = 0, sy = 0, sz = 0; for (const j of v) { sx += pos[j*3]; sy += pos[j*3+1]; sz += pos[j*3+2]; }
+      const f = w[i] * lam / v.length; tmp[i*3] = pos[i*3] + f * (sx - v.length * pos[i*3]); tmp[i*3+1] = pos[i*3+1] + f * (sy - v.length * pos[i*3+1]); tmp[i*3+2] = pos[i*3+2] + f * (sz - v.length * pos[i*3+2]); }
+    pos.set(tmp); };
+  for (let it = 0; it < 45; it++) { passo(0.6); passo(-0.63); }
+  // normais da malha lixada
+  const nS = new Float32Array(k * 3), A = V3(), B = V3(), C = V3(), e1 = V3(), e2 = V3();
+  for (let t = 0; t < nt; t++) { const a = rep[ia[t*3]], b = rep[ia[t*3+1]], c = rep[ia[t*3+2]];
+    A.fromArray(pos, a*3); B.fromArray(pos, b*3); C.fromArray(pos, c*3); e1.subVectors(B, A); e2.subVectors(C, A); e1.cross(e2);
+    for (const q of [a, b, c]) { nS[q*3] += e1.x; nS[q*3+1] += e1.y; nS[q*3+2] += e1.z; } }
+  const nm = new THREE.Matrix3().getNormalMatrix(corpo.matrixWorld), no = g.attributes.normal, d = new Float32Array(n * 3), ns = new Float32Array(n * 3), v1 = V3(), v2 = V3();
+  for (let i = 0; i < n; i++) { const r = rep[i];
+    d[i*3] = pos[r*3] - orig[r*3]; d[i*3+1] = pos[r*3+1] - orig[r*3+1]; d[i*3+2] = pos[r*3+2] - orig[r*3+2];
+    v1.fromBufferAttribute(no, i).applyMatrix3(nm).normalize(); v2.fromArray(nS, r*3).normalize();
+    if (v2.dot(v1) < 0) v2.negate();
+    v1.lerp(v2, w[r]).normalize(); ns[i*3] = v1.x; ns[i*3+1] = v1.y; ns[i*3+2] = v1.z; }
+  g.setAttribute("aSuave", new THREE.BufferAttribute(d, 3)); g.setAttribute("aNS", new THREE.BufferAttribute(ns, 3));
 }
 async function carregarJogador() {                         // qualquer um da galera (o Will tem o visual próprio dele)
   if (JOG.id === "will") return carregarWill();
   const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
   const ld = new GLTFLoader(), L = JOG;
-  const nomes = [L.cabelo]; if (L.barba) nomes.push("Hair_Beard"); if (L.tipo === "f") nomes.push("Eyebrows_Female");
+  const nomes = [L.cabelo]; if (L.cabelo2) nomes.push(L.cabelo2); if (L.barba) nomes.push("Hair_Beard"); if (L.tipo === "f") nomes.push("Eyebrows_Female");
   const corpoArq = L.tipo === "f" ? "modelos/npc/Superhero_Female_FullBody.gltf" : "modelos/will/Superhero_Male_FullBody.gltf";
   const gl = await Promise.all([corpoArq, ...nomes.map(n => ARQ_CABELO[n])].map(u => ld.loadAsync(u)));
   const cenas = {}; nomes.forEach((n, i) => cenas[n] = gl[i + 1].scene);
   const T = medirTipo(gl[0].scene), raiz = T.cena;
   WILL.ossos = T.O; WILL.bindQ = T.B; WILL.comp = T.C;
+  if (L.altura) surfista.scale.setScalar(L.altura);          // gente alta (boneco e prancha crescem juntos)
   let corpo = null; raiz.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.name === T.corpo) corpo = o; } });
   const tx = new THREE.TextureLoader().load(ARQ_PELE[L.tipo][L.pele]); tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace;
   corpo.material = corpo.material.clone(); corpo.material.map = tx; vestirNPC(corpo.material, T.M, L);
@@ -2974,7 +3125,7 @@ function dobrar(b, filho, alvoDir) {                       // menor rotação qu
   setQM(b, q.multiply(qM(b, new THREE.Quaternion())));
 }
 function poseModelo() {
-  poseRig({ g: surfista, O: WILL.ossos, C: WILL.comp, B: WILL.bindQ }, P, pose.deitado);
+  poseRig({ g: surfista, O: WILL.ossos, C: WILL.comp, B: WILL.bindQ }, P, pose.deitado * (1 - (pose.senta || 0)));
   // leash: tornozelo de trás até a rabeta
   const lp = surfista.userData.leash.geometry.attributes.position, tz = posM(WILL.ossos.foot_r);
   lp.setXYZ(0, tz.x, tz.y, tz.z); lp.setXYZ(1, (tz.x + FIS.rabetaX) / 2, 0.02, (tz.z + 0.05) / 2); lp.setXYZ(2, FIS.rabetaX, 0.04, 0.05); lp.needsUpdate = true;
@@ -3185,7 +3336,7 @@ function comecar(treino = false) {
   if (!treino) { notasSessao.length = 0; ondasPegas = 0; bateriaAtual = 0; atualizarPlacar(); }   // nova bateria
   Object.assign(sf, { x: -80, z: Z_QUEBRA - 4, rumo: 0, pv: 0, v: 0.7, th: 0, sp: 0, perdeu: false, manobras: [], registro: [], tempoSurf: 0, distSurf: 0, topo: false, fundo: false, noTubo: false, tuboT: 0, cavadas: 0, batidas: 0, cutbacks: 0, cut: false, camDir: 1, ult: {}, ar: null, empurrado: false, acimaT: 0, floater: null, beta: 0, phi: 0, phiVis: 0, aLat: 0 });
   pose.grab = 0;
-  surfista.visible = true; surfista.rotation.set(0, 0, 0); pose.deitado = 1;
+  surfista.visible = true; surfista.rotation.set(0, 0, 0); pose.deitado = 1; sf.sentado = sentarOn; pose.senta = sf.sentado ? 1 : 0;
   estado = "remando"; $("remada").hidden = false; $("acao").textContent = "REMAR";
   proxima = null; serie = null; sf.sprint = 0; netAvisar(); proximaOnda();
   dica("");
@@ -3268,6 +3419,7 @@ function acao() {
   if (pausado) { pausar(false); return; }
   if (estado === "menu") comecar(false);
   else if (estado === "remando") {
+    sf.sentado = false;                                     // sentado: Espaço deita e já começa a remar
     if (tec.sobe || tec.desce || tec.bomba || tec.freia) sf.sprint = Math.min(1.6, (sf.sprint || 0) + 0.45);   // Espaço + seta: remada forte pra chegar no pico
     else sf.pv = Math.min(PV_MAX, sf.pv + 1.4);                                                                 // só Espaço: remada pra pegar a onda
     sf.remadaFase += 1;
@@ -3304,10 +3456,44 @@ function sairDaOnda() {                                   // "kick out": sai por
   fimDaOnda(false, juncao ? "Saída limpa antes da junção! 🤙" : "Saiu da onda 🤙");
   surfista.visible = true;
 }
+// REMADA NA ÁGUA: a mão que entra joga respingo, a que sai pinga, e a prancha abre um "V" de espuma e deixa rastro
+const _mR = V3(), _vR = V3();
+function remadaNaAgua(dt, vAnda) {
+  const deitado = pose.deitado > 0.8 && !(pose.senta > 0.2) && !(sf.duck > 0), forca = clamp(Math.abs(sf.vRema || 0) / 1.6 + (sf.pv || 0) / 3, 0, 1.4);
+  for (const [lado, des] of [[-1, 0], [1, Math.PI]]) {
+    const u = (((pose.remada + des) / 6.2832) % 1 + 1) % 1, k = lado < 0 ? "uF" : "uT", ant = sf[k] ?? u; sf[k] = u;
+    if (!deitado || forca < 0.15) continue;
+    if (ant > 0.9 && u < 0.1) {                                                       // a mão entra na água lá na frente
+      surfista.localToWorld(_mR.set(0.72, 0.05, lado * 0.37));
+      for (let i = 0; i < Math.round(10 * forca); i++) emitir(_mR.x, sf.y + 0.05, _mR.z, rnd(-0.6, 0.6), rnd(0.6, 1.8) * forca, rnd(-0.6, 0.6), 0.5, rnd(0.03, 0.08));
+      BRANCO.soltar(_mR.x, sf.y + 0.02, _mR.z, 0, 0, 0, rnd(0.06, 0.1) * (0.6 + forca * 0.4), rnd(0.7, 1.1), 0, 0.35, 1.5, 1);
+    }
+    if (ant < 0.58 && u >= 0.58) {                                                    // a mão sai da água perto do quadril: pinga
+      surfista.localToWorld(_mR.set(-0.2, 0.05, lado * 0.33));
+      _vR.set(0, 0, lado).applyQuaternion(surfista.quaternion);
+      for (let i = 0; i < Math.round(8 * forca); i++) emitir(_mR.x, sf.y + 0.12, _mR.z, _vR.x * rnd(0.3, 1) + rnd(-0.3, 0.3), rnd(1, 2.2) * forca, _vR.z * rnd(0.3, 1) + rnd(-0.3, 0.3), 0.4, rnd(0.025, 0.06));
+      BRANCO.soltar(_mR.x, sf.y + 0.02, _mR.z, 0, 0, 0, rnd(0.05, 0.08), rnd(0.7, 1.1), 0, 0.3, 1.5, 1);
+    }
+  }
+  if (!deitado || vAnda < 0.35) return;
+  sf.acRastro = (sf.acRastro || 0) + dt * vAnda * 14;                                // o bico abre a água em "V" e a rabeta deixa o rastro
+  const nariz = -FIS.rabetaX * 0.85;
+  while (sf.acRastro >= 1) { sf.acRastro--;
+    const lado = Math.random() < 0.5 ? -1 : 1;
+    surfista.localToWorld(_mR.set(nariz * rnd(0.55, 0.9), 0.02, lado * rnd(0.2, 0.27)));
+    _vR.set(-vAnda * 0.1, 0, lado * (0.12 + 0.12 * vAnda)).applyQuaternion(surfista.quaternion);
+    BRANCO.soltar(_mR.x, sf.y + 0.01, _mR.z, _vR.x, 0, _vR.z, rnd(0.025, 0.045), rnd(0.8, 1.3), 0, 0.22, 1.3, 1);
+    if (Math.random() < 0.5) { surfista.localToWorld(_mR.set(FIS.rabetaX * 0.9, 0.02, rnd(-0.12, 0.12)));
+      BRANCO.soltar(_mR.x, sf.y + 0.01, _mR.z, 0, 0, 0, rnd(0.03, 0.05), rnd(0.9, 1.4), 0, 0.2, 1.3, 1); }
+  }
+}
 function caixote(txt) {
   if (estado === "caixote") return;
   $("medidorAr").hidden = true;
-  splash(1.3, 0.1, 1.3); estado = "caixote"; sf.tCaixote = 2.4; soltarPrancha(1); msg(""); toast(txt, "#ff8080"); $("remada").hidden = true; $("tuboBarra").hidden = true;
+  const vVoo = estado === "surfando" || estado === "aereo" ? Math.max(sf.sp || 0, 3) : 2;   // VACA: o surfista é arremessado pra frente com a velocidade que tinha
+  const thV = estado === "surfando" ? sf.th : 0, fV = clamp(vVoo / 9, 0.4, 1.3);
+  sf.voo = { vx: Math.cos(thV) * onda.dir * vVoo * 0.55, vy: 2.6 + 2.6 * fV, vz: 3 + (onda.vel || 4) * 0.45 - Math.sin(thV) * vVoo * 0.2, y: surfista.position.y + 0.45, gx: rnd(2.2, 3.6) * fV * (Math.random() < 0.5 ? -1 : 1), gz: rnd(1, 2) * fV, t: 0 };   // sai da parede pra frente (pra praia), girando devagar no ar
+  splash(1.3, 0.1, 1.3); estado = "caixote"; sf.tCaixote = 2.4; soltarPrancha(1.1 + 0.35 * fV); msg(""); toast(txt, "#ff8080"); $("remada").hidden = true; $("tuboBarra").hidden = true;
   sairDoTubo(false);
   for (let k = 0; k < 200; k++) emitir(sf.x, sf.y + 0.5, sf.z, rnd(-3, 3), rnd(2, 8), rnd(-1, 4), 2);
 }
@@ -3335,8 +3521,8 @@ function fimDaOnda(completa, titulo, caiu = false) {
 function voltarARemar() {
   estado = "remando"; surfista.visible = true; msg("");
   Object.assign(sf, { floater: null, beta: 0, phi: 0, phiVis: 0, aLat: 0, pv: 0, perdeu: true, sprint: 0, rumo: Math.PI, vRema: 0, manobras: [], registro: [], tempoSurf: 0, distSurf: 0, topo: false, fundo: false, noTubo: false, tuboT: 0,
-    cavadas: 0, batidas: 0, cutbacks: 0, cut: false, ult: {}, ar: null, empurrado: false, acimaT: 0, costas: false, giroCarve: 0, avisoOmbro: false, avisoEspuma: false });
-  sf.z = Math.min(sf.z, 150); pose.grab = 0;
+    cavadas: 0, batidas: 0, cutbacks: 0, cut: false, ult: {}, ar: null, empurrado: false, acimaT: 0, costas: false, giroCarve: 0, avisoOmbro: false, avisoEspuma: false, sentado: sentarOn });
+  sf.z = Math.min(sf.z, 150); pose.grab = 0; pose.voa = 0; sf.voo = null;
   $("remada").hidden = false; $("acao").textContent = "REMAR";
   $("remadaTxt").textContent = "⬆️ Reme de volta pro outside (↑)";
 }
@@ -3372,6 +3558,9 @@ $("btnTreino").addEventListener("click", () => comecar(true));
 $("btnConfig").addEventListener("click", () => configAberta ? fecharConfig() : abrirConfig());
 $("btnFechar").addEventListener("click", fecharConfig); $("btnFecharX").addEventListener("click", fecharConfig);
 $("aulaOk").addEventListener("click", fecharAula);
+function atualizarBotaoSentar() { $("btnSentar").textContent = sentarOn ? "🪑 Esperar sentado: LIGADO" : "🪑 Esperar sentado: desligado"; $("btnSentar").classList.toggle("ativo", sentarOn); }
+atualizarBotaoSentar();
+$("btnSentar").addEventListener("click", () => { sentarOn = !sentarOn; localStorage.setItem("visurf3d-sentar", sentarOn ? "1" : "0"); if (!sentarOn) sf.sentado = false; atualizarBotaoSentar(); });
 $("btnCoach").addEventListener("click", () => { coachLigado = !coachLigado; localStorage.setItem("visurf3d-coach", coachLigado ? "1" : "0"); atualizarBotaoCoach(); });
 atualizarBotaoCoach();
 $("pausa").addEventListener("pointerdown", () => pausar(false));
@@ -3439,6 +3628,16 @@ function hudManobra() {
   el.hidden = !m;
 }
 const tSobe = () => ehDireita() ? tec.desce : tec.sobe, tDesce = () => ehDireita() ? tec.sobe : tec.desce;
+// o CORPO busca ficar em pé contra a gravidade: numa parede quase vertical, seguir só a borda deitaria o boneco na água.
+// devolve a inclinação (em volta do bico) mais perto da pedida que ainda deixa o tronco com no máximo ~50° deitado
+const _fB = V3(), _nB = V3(), _cB = V3();
+function rolCorpoEmPe(F, N, r) {
+  _fB.copy(F).normalize(); _cB.crossVectors(_fB, N).normalize(); _nB.crossVectors(_cB, _fB).normalize();   // mesmo jeito que orientar() monta a base
+  const a = _nB.y, b = _cB.y, yDe = x => a * Math.cos(x) + b * Math.sin(x);              // y do "pra cima" do corpo depois de girar x em volta do bico
+  const r0 = Math.atan2(b, a), lim = Math.min(0.64, Math.hypot(a, b) - 0.04);           // r0 = o mais em pé possível
+  for (let k = 0; k < 10 && yDe(r) < lim; k++) r += (r0 - r) * 0.35;
+  return r;
+}
 function orientar(F, N, inclinacao, dt, rapidez = 12) {
   vZ.crossVectors(F, N).normalize(); N.crossVectors(vZ, F).normalize();
   mBase.makeBasis(F, N, vZ); qAlvo.setFromRotationMatrix(mBase);
@@ -3513,7 +3712,7 @@ function proximaOnda() {
 const DUCK_T = 1.25;
 function joelhinho() {
   if (estado !== "remando" || sf.duck > 0 || (sf.duckEspera || 0) > tempo) return;
-  sf.duck = DUCK_T; sf.duckEspera = tempo + DUCK_T + 0.25; sf.duckSaiu = false;
+  sf.duck = DUCK_T; sf.duckEspera = tempo + DUCK_T + 0.25; sf.duckSaiu = false; sf.sentado = false;
   splash(0.45, 0.45, 0.35); setTimeout(bloop, 220); PEIXES.mergulho(sf.x, sf.z, sf.rumo);   // embaixo d´água: peixes, arraia... e às vezes um tubarão
   for (let k = 0; k < 25; k++) emitir(sf.x + rnd(-0.5, 0.5), sf.y + 0.1, sf.z + rnd(-0.8, 0.8), rnd(-0.8, 0.8), rnd(0.8, 2), rnd(-0.5, 0.5), 0.5);
 }
@@ -3563,7 +3762,7 @@ function curvaBorda(wAlvo, dt, comTecla) {
   const vel = Math.max(sf.sp, 2.5), Rmin = 1.15 * FIS.L / FIS.giro;
   sf.phi = sf.phi || 0; sf.beta = sf.beta || 0;
   const phiAlvo = clamp(Math.atan(wAlvo * vel / gN), -PHI_MAX, PHI_MAX);
-  sf.phi += (phiAlvo - sf.phi) * (1 - Math.exp(-(comTecla ? 6.5 : 10) * dt));   // passar o peso de uma borda pra outra leva um instante
+  sf.phi += (phiAlvo - sf.phi) * (1 - Math.exp(-(comTecla ? 9 : 10) * dt));   // passar o peso de uma borda pra outra leva um instante
   const aPede = gN * Math.tan(sf.phi) * FIS.giro;
   const morde = 0.35 + 0.65 * smoothstepJS(1.5, 6, sf.sp);           // devagar, a borda quase não segura
   const agua = 1 - 0.6 * smoothstepJS(0.78, 1.0, sf.v);               // perto da crista tem pouca água sob a rabeta
@@ -3690,16 +3889,20 @@ function chaoDoAr(x, dz) {
 function atualizarSurfista(dt) {
   if (estado !== "surfando") { soltarEncaixe(); KP.on = Math.max(0, KP.on - 4 * dt); KP.tw = lerp(KP.tw, 1, 1 - Math.exp(-6 * dt)); KP.oy *= Math.exp(-6 * dt); pose.mao = lerp(pose.mao, 0, 1 - Math.exp(-8 * dt)); pose.tubo = lerp(pose.tubo || 0, 0, 1 - Math.exp(-6 * dt)); sf.rabeta = 0; sf.rabetou = false; sf.beta = 0; sf.phi = 0; sf.phiVis = 0; sf.aLat = 0; }
   if (estado !== "remando") { marcador.visible = false; marcadorProx.visible = false; }
+  if (estado !== "remando") sf.sentado = false;
+  pose.senta = lerp(pose.senta || 0, sf.sentado ? 1 : 0, 1 - Math.exp(-4 * dt));
   pose.deitado = lerp(pose.deitado, (estado === "remando" || estado === "pegando" || estado === "tomando") ? 1 : 0, 1 - Math.exp(-(estado === "surfando" ? 9 : 4) * dt));
   if (estado === "remando") {
     sf.pv = Math.max(0, sf.pv - sf.pv * 0.7 * dt - 0.1 * dt);   // ritmo: toques rápidos = barra alta · toques calmos = barra média
     const D = onda.dir, d = sf.z - onda.z;
     // REMADA DE VERDADE: ← → giram a prancha (360°) · ↑ rema pra onde o bico aponta · ↓ segura/freia
     const giro = (tec.sobe ? 1 : 0) - (tec.desce ? 1 : 0);        // ← gira pra esquerda da tela · → pra direita
+    if (sf.sentado && tec.bomba) sf.sentado = false;              // ↑: deita e rema
+    else if (!sf.sentado && sentarOn && tec.freia && !tec.bomba && !(sf.duck > 0) && Math.abs(sf.vRema || 0) < 0.25 && sf.pv < 0.3) sf.sentado = true;   // parado, ↓: senta de novo
     sf.sprint = Math.max(0, (sf.sprint || 0) - 1.1 * dt);
     const forte = 1 + sf.sprint;                                  // Espaço + seta deixa a remada até 2,6x mais rápida
     sf.rumo = sf.rumo || 0;
-    if (giro) sf.rumo += giro * (2.3 - Math.min(1, Math.abs(sf.vRema || 0) / 4) * 0.8) * dt;   // parado gira mais rápido
+    if (giro) sf.rumo += giro * (2.3 - Math.min(1, Math.abs(sf.vRema || 0) / 4) * 0.8) * (sf.sentado ? 0.6 : 1) * dt;   // sentado gira com as pernas, mais devagar   // parado gira mais rápido
     else if (!sf.perdeu && d > 0 && d < 34) {                     // a onda vem chegando: o Will vira o bico pra praia sozinho
       let dr0 = -sf.rumo; dr0 = Math.atan2(Math.sin(dr0), Math.cos(dr0));
       sf.rumo += dr0 * (1 - Math.exp(-THREE.MathUtils.smoothstep(d, 34, 14) * 3.5 * dt));
@@ -3709,8 +3912,8 @@ function atualizarSurfista(dt) {
     // voltando pro outside: lá no raso a remada rende mais (água calma entre as séries), senão demoraria demais
     const longeDoFundo = cR < -0.2 ? clamp((sf.z - onda.zQuebra - 8) / 18, 0, 2.2) * -cR : 0;
     const alvoV = tec.bomba ? Math.min(1.7 * (1 + 0.45 * sf.sprint) * (1 + 0.25 * longeDoFundo) * FIS.remada, longeDoFundo > 0 ? 3.6 : 2.9) : tec.freia ? -0.4 : 0;   // remada ~1,7 m/s · sprint ~2,5 m/s (um pouco acima da real, pra não cansar)
-    sf.vRema = lerp(sf.vRema || 0, alvoV, 1 - Math.exp(-(alvoV ? 3 : 1.6) * dt));   // a prancha desliza um pouco depois da remada
-    const vAnda = sf.vRema + sf.pv * 0.26; sf.vAnda = vAnda;                         // remar pra pegar a onda leva o Will pra frente (pro inside!)
+    sf.vRema = lerp(sf.vRema || 0, alvoV * (1 - pose.senta), 1 - Math.exp(-(alvoV ? 3 : 1.6) * dt));   // sentado não rema (deitando, a remada entra aos poucos)   // a prancha desliza um pouco depois da remada
+    const vAnda = sf.vRema * (0.8 + 0.4 * Math.abs(Math.sin(pose.remada * 1.0 + 0.4))) + sf.pv * 0.26; sf.vAnda = vAnda;   // cada braçada dá um empurrão (a prancha "pulsa")                         // remar pra pegar a onda leva o Will pra frente (pro inside!)
     sf.x = clamp(sf.x + sR * vAnda * dt, X0 + 45, X1 - 35);
     sf.z = clamp(sf.z + cR * vAnda * dt, -45, 150);
     superficie(sf.x, sf.z - onda.z);
@@ -3726,9 +3929,10 @@ function atualizarSurfista(dt) {
       if (t > 0.72 && !sf.duckSaiu) { sf.duckSaiu = true; splash(0.4, 0.35, 0.4); for (let k = 0; k < 40; k++) emitir(sf.x, sf.y + 0.1, sf.z, rnd(-1, 1), rnd(1, 3), rnd(-1.5, 0.5), 0.8); }   // volta à tona
       sf.vRema = Math.max(sf.vRema || 0, 0.9);                                     // o mergulho ainda leva o Will pra frente
     } else { sf.duckSaiu = false; pose.joelho = 0; }
-    surfista.position.set(sf.x, sf.y + 0.09 - 1.05 * fundo, sf.z);
-    vF.set(Math.sin(sf.rumo), SP.ty * Math.max(0, Math.cos(sf.rumo)) + bico, Math.cos(sf.rumo)).normalize(); vN.set(0, 1, 0); orientar(vF, vN, 0, dt, sf.duck > 0 ? 12 : 6);
+    surfista.position.set(sf.x, sf.y + 0.09 - 1.05 * fundo - 0.1 * pose.senta, sf.z);   // sentado a rabeta afunda e o bico sobe
+    vF.set(Math.sin(sf.rumo), SP.ty * Math.max(0, Math.cos(sf.rumo)) + bico + 0.22 * pose.senta, Math.cos(sf.rumo)).normalize(); vN.set(0, 1, 0); orientar(vF, vN, 0, dt, sf.duck > 0 ? 12 : 6);
     pose.remada += dt * (2 + 5 * Math.min(1.5, Math.max(sf.pv / 3, (tec.bomba || giro) ? 0.6 + sf.sprint * 0.6 : 0)));
+    remadaNaAgua(dt, vAnda);
     // onde o Will está em relação ao pico e à arrebentação
     const relP = onda.aFrame ? (onda.quebrou ? relFrente(sf.x) : Math.abs(sf.x - onda.xQuebra)) : onda.quebrou ? (sf.x - onda.bx) * D : (sf.x - onda.xQuebra) * D;
     const inside = sf.z > onda.zQuebra + 1, fundoDemais = sf.z < onda.zQuebra - 14;
@@ -3750,6 +3954,7 @@ function atualizarSurfista(dt) {
       $("remadaTxt").textContent = d > 14 ? `🌊 ${onda.tipo.nome} · ${nomeLado()} ${seta} · ${pico} · ${zona}`
         : sf.pv < rMin ? (sf.pv < 0.5 ? "REMA AGORA! 🏄 (Espaço no ritmo)" : "REMA MAIS! 💪") : naFaixa ? "ISSO! SEGURA ESSE RITMO 👌" : "CALMA! TÁ REMANDO DEMAIS 😬";
     }
+    if (sf.sentado) $("remadaTxt").textContent = "🪑 Sentado · ↑ ou Espaço deita pra remar · " + $("remadaTxt").textContent.replace(/^🪑 Sentado · ↑ ou Espaço deita pra remar · /, "");
     if (coachLigado && !sf.perdeu) {                      // o coach empurra o Will na medida certa
       $("remadaTxt").textContent = d > 14 ? `🤝 Coach vai te empurrar · ${Math.abs(onda.xQuebra - sf.x) < 5 ? "pico AQUI 🎯" : "vá pro pico " + (onda.xQuebra > sf.x ? "➡" : "⬅")}` : "🤝 SEGURA QUE ELE VAI EMPURRAR!";
       if (d < 7 && !sf.empurrado) { sf.empurrado = true; coach.userData.empurrao = 1; toast("Coach: VAI, WILL! 💪", "#ffc21a"); }
@@ -3848,7 +4053,7 @@ function atualizarSurfista(dt) {
     const camPrancha = modoCam === "perto" || modoCam === "pov";             // atrás do Will: a seta gira a prancha (esq./dir. dela)
     const sentido = camPrancha ? giro : giro * (Math.cos(sf.th) >= 0 ? 1 : -1);   // na câmera da linha: a seta aponta pra parede (sobe) ou pra areia (desce)
     sf.bordaIn = sf.bordaIn || 0;
-    if (sentido) { const troca = sentido * sf.bordaIn < 0; sf.bordaIn = clamp(sf.bordaIn + sentido * (troca ? 4.5 : 1.6) * dt, -1.3, 1.3); }   // trocar de borda é rápido · afundar a borda leva tempo
+    if (sentido) { const troca = sentido * sf.bordaIn < 0; sf.bordaIn = clamp(sf.bordaIn + sentido * (troca ? 6 : 2.6) * dt, -1.3, 1.3); }   // trocar de borda é rápido · afundar a borda leva tempo
     else sf.bordaIn *= Math.exp(-4.5 * dt);
     const praParede = sentido * Math.cos(sf.th) > 0, praBaixo = sentido * Math.cos(sf.th) < 0;
     sf.w = sf.w || 0; sf.tSuave = Math.max(0, (sf.tSuave || 0) - dt);
@@ -3900,7 +4105,7 @@ function atualizarSurfista(dt) {
       if (kLip > 0 && Math.sin(sf.th) > 0 && !praParede) wAlvo -= sentCos * 1.5 * kLip;
       // no PÉ da onda a parede acaba: a prancha aplaina na água (não afunda de bico)
       // (a base da onda é côncava: chegando nela, o bico vai levantando sozinho, mas a cavada forte é com você)
-      if (sf.v < 0.25 && Math.sin(sf.th) < 0.12 && !praBaixo) wAlvo += sentCos * 3.2 * smoothstepJS(0.25, 0.02, sf.v) * clamp(0.12 - Math.sin(sf.th), 0, 1);
+      if (sf.v < 0.3 && Math.sin(sf.th) < 0.12 && !praBaixo) wAlvo += sentCos * 4.6 * smoothstepJS(0.3, 0.02, sf.v) * clamp(0.12 - Math.sin(sf.th), 0, 1);   // a base côncava puxa o bico de volta pra parede (a cavada flui)
       // SOLTOU A SETA: a prancha volta a correr a onda (linha no meio da parede), em vez de ir reto pra areia e perder a onda.
       // Segurando a seta, quem manda é você; soltou, ela segue a parede.
       if (!sentido && sentCos > 0 && !sf.costas) {
@@ -3914,7 +4119,7 @@ function atualizarSurfista(dt) {
       if (snap && sf.sp > 0.75 * vTrimOnda()) for (let k = 0; k < 5; k++) emitir(sf.x - vF.x * 0.8, sf.y + 0.3, sf.z - 0.4, rnd(-1.5, 1.5) - vF.x * 3, rnd(4, 8), rnd(-2.5, -0.5), 1.6);   // leque de água do snap
       // BORDA ENTERRADA: deitou mais do que a velocidade segura (devagar e com borda demais) = a borda afunda e você cai
       const sobra = Math.abs(phiDem) - Math.abs(sf.phiVis);
-      if (sentido && Math.abs(sf.bordaIn) > 0.9 && sobra > 0.25 && sf.v < 0.85 && sf.sp > 1.5) {
+      if (sentido && Math.abs(sf.bordaIn) > 0.9 && sobra > 0.35 && sf.v < 0.85 && sf.sp > 1.5) {
         sf.enterra = (sf.enterra || 0) + dt; empurrao(rnd(-0.6, 0.6), 0);
         for (let k = 0; k < 3; k++) emitir(sf.x, sf.y + 0.1, sf.z - 0.2, rnd(-1.5, 1.5), rnd(1, 3), rnd(-1, 1), 0.9);
       } else sf.enterra = Math.max(0, (sf.enterra || 0) - 2 * dt);
@@ -3934,14 +4139,14 @@ function atualizarSurfista(dt) {
     }
     const sinA = Math.sin(FA.ang), rel = (sf.x - onda.bx) * onda.dir, voltando = Math.cos(sf.th) < -0.2;
     const escF = (onda.esc + larguraOnda(onda.esc)) / 2;
-    const forca = clamp((FA.len / escF - 1.5) / 5, 0, 1) * (0.85 + 0.15 * onda.esc) * (sf.v < 0 ? Math.max(0, 1 + sf.v * 2.5) : 1);              // onda grande empurra; onda morrendo (ombro) não empurra
+    const forca = clamp((FA.len / escF - 1.5) / 5, 0, 1) * (0.85 + 0.15 * onda.esc) * (sf.v < 0 ? Math.max(0, 1 + sf.v * 1.2) : 1);              // onda grande empurra; onda morrendo (ombro) não empurra
     let grav = -9.8 * sinA * Math.sin(sf.th);
-    if (grav < 0) grav *= 0.4;                                     // subindo: a água que sobe a parede carrega a prancha junto (chega no lip ainda rápido)
+    if (grav < 0) grav *= 0.4; else grav *= 1.6;                      // descendo a parede a prancha ACELERA de verdade (é daí que sai a velocidade da cavada)                                     // subindo: a água que sobe a parede carrega a prancha junto (chega no lip ainda rápido)
     if (sf.v >= 0.995 && grav < 0) grav *= 0.15;                // já está no topo (não sobe mais): quase não perde velocidade
     // FÍSICA DO SURFE: a água subindo a parede sustenta a velocidade de "trim" (a onda empurra quem está no lugar certo);
     // a gravidade troca velocidade por altura: subir pra batida custa velocidade, descer devolve. Assim a manobra tem flow.
     const vTrim = vTrimOnda() * (0.3 + 0.7 * forca);
-    let acc = grav + 0.85 * (vTrim - sf.sp);
+    let acc = grav + (sf.sp > vTrim ? 0.3 : 0.7) * (vTrim - sf.sp);   // a velocidade que ganhou descendo dura (a onda não "segura" ela de volta na hora)
     acc -= 0.012 * (sf.aLat || 0) ** 2 / Math.max(sf.sp, 3);                  // curva forte segura um pouco a prancha (arrasto da borda)
     acc -= (sf.sp > 5 ? 5 : 2) * Math.abs(Math.sin(sf.beta || 0));            // derrapando de lado a prancha freia
     if (sf.costas) acc += 0.8 * Math.max(forca, 0.45);           // borda cravada no carve: a prancha conserva a velocidade
@@ -3951,13 +4156,15 @@ function atualizarSurfista(dt) {
     if (tec.bomba && (sf.v > 0.15 || sf.noTubo)) acc += (sf.noTubo ? 3.5 : 2.6) * Math.max(forca, 0.15) * folga;   // no tubo: peso no pé da frente   // bombar rende menos quando já está rápido
     if (sf.sp > vMax) acc -= (sf.sp - vMax) * 2.2;                // a água segura: arrasto cresce rápido acima do limite
     if (tec.freia && !querCut) acc -= sf.noTubo ? 2.2 : 3.5;                   // mão na parede / peso na rabeta
-    if (sf.v < 0) acc -= 0.4 - sf.v * 1.5;
+    if (sf.v < 0) acc -= 0.15 - sf.v * 0.5;                          // passou do pé da onda: a água plana freia, mas de leve
     if (!sf.batida && sf.v >= 0.97 && sf.th > 0 && Math.cos(sf.th) > 0 && sf.sp < 4.5) sf.th -= 2.4 * (1 - sf.sp / 4.5) * dt;   // estolou lá em cima: o bico cai de volta pra onda                   // na água plana, na frente da onda: sem empurrão, vai perdendo velocidade
     // passou da vertical lá em cima (voltando de costas): a crista não segura ninguém, o arco fecha e ele DESCE de volta (nada de deslizar pela crista)
     if (!sf.batida && !sf.rebate && sf.v >= 0.93 && Math.sin(sf.th) > 0 && Math.cos(sf.th) < 0) sf.th += (1.2 + 2.8 * smoothstepJS(0.93, 1.0, sf.v)) * dt;
     sf.sp = clamp(sf.sp + acc * dt, 0, 24);
     sf.x += sf.sp * Math.cos(sf.th) * dt * onda.dir;
     sf.v += sf.sp * Math.sin(sf.th) * dt / (FA.len / Math.sqrt(escF));   // na onda pequena a parede é curta: normaliza (de leve) pra não ficar arisco demais
+    if (sf.v < 0) sf.v += onda.vel * 0.55 * dt / (FA.len / Math.sqrt(escF));   // a onda vem andando: quem passou do pé é alcançado por ela (não fica parado lá embaixo)
+    if (sf.v < -0.6) sf.v = lerp(sf.v, -0.6, 1 - Math.exp(-3 * dt));
     if (sf.v < -5) sf.v = -5;
     // dentro do barril o teto é o lip girando: o Will fica no meio da parede (não anda de ponta-cabeça no teto)
     if (onda.quebrou && onda.esc >= ESC_TUBO && rel < ZONA_TUBO && rel > -1 && FA.c > 0.85 && sf.v > 0.74) { sf.v = lerp(sf.v, 0.74, 1 - Math.exp(-4 * dt)); if (sf.th > 0) sf.th *= 1 - 1.5 * dt; }
@@ -4049,7 +4256,7 @@ function atualizarSurfista(dt) {
     for (let k = 0; k < 6 && Math.abs(rolPr) > 0.05; k++) { _nAux.copy(vN).applyAxisAngle(vF, -rolPr); if (_nAux.y >= 0.38) break; rolPr *= 0.78; }
     surfista.position.set(sf.x, sf.y + (sf.lift || 0), sf.z - 0.35 * (sf.lift || 0)).addScaledVector(vN, 0.06 + 0.2 * Math.abs(Math.sin(rolPr)));   // deitada na borda: só o trilho de dentro entra na água (antes afundava a prancha inteira)      // e a borda de dentro afunda na água · na batida a prancha sai um pouco do lip
     orientarPrancha(vF, vN, -rolPr, dt, sf.batida ? 26 : 18);                 // prancha: rápida, borda inteira
-    orientar(vF, vN, -rolPr * 0.55, dt, sf.batida ? 12 : sf.tSuave > 0 ? 4 : 6.5);   // corpo: mais lento e inclina menos (o resto é perna)
+    orientar(vF, vN, rolCorpoEmPe(vF, vN, -rolPr * 0.6), dt, sf.batida ? 12 : sf.tSuave > 0 ? 4 : 7);   // corpo: deita quase junto com a prancha (curva de verdade é o corpo inteiro inclinado)
     encaixarPrancha();
     // o CORPO vai antes da prancha: ao segurar a seta, ombros e quadril já se jogam pro lado da curva; a prancha vem atrás
     const incDem = sf.batida ? -rolPr : -clamp(sf.bordaIn * PHI_MAX * 0.82, -PHI_MAX, PHI_MAX), lead = clamp(incDem + rolPr, -0.9, 0.9);
@@ -4075,7 +4282,7 @@ function atualizarSurfista(dt) {
       KP.on = Math.min(1, KP.on + 4 * dt);
       KP.agAlvo = atualizarKP(dt, fase, k, ws);
     }
-    let alvoMola = sf.noTubo ? (tec.bomba ? 0.92 : 1.08) : tec.freia ? 0.95 : sobLip ? 0.85 : KP.agAlvo + curvaG * 0.2 + pose.mao * 0.15;   // no tubo: agachado fundo · debaixo do lip já vai abaixando   // base mais baixa: postura de atleta
+    let alvoMola = sf.noTubo ? (tec.bomba ? 0.92 : 1.08) : tec.freia ? 0.95 : sobLip ? 0.85 : KP.agAlvo + curvaG * 0.18 + pose.mao * 0.15;   // curva forte: desce o quadril (agacha fundo)   // no tubo: agachado fundo · debaixo do lip já vai abaixando   // base mais baixa: postura de atleta
     // LEQUE NA BORDA: na curva forte a borda de fora da rabeta corta a água e joga uma cortina de spray
     const forcaLeque = curvaG * sf.sp * (sf.crava ? 1.7 : 1);                // borda cravada: cortina bem maior
     if (forcaLeque > 3.5 && sf.v > 0.05) {
@@ -4089,14 +4296,14 @@ function atualizarSurfista(dt) {
     // LEQUE DAS QUILHAS: a borda e as quilhas arrancam uma cortina de água da onda (quanto mais força na curva e mais velocidade, maior)
     { const fLat = Math.abs(sf.aLat || 0), skid = Math.abs(sf.beta || 0);
       const F = fLat * clamp(sf.sp / 8, 0.3, 1.6) * (sf.crava ? 1.35 : 1) + skid * sf.sp * 6;
-      if (F > 4 && sf.v > 0.03 && !sf.batida) {
-        sf.acLeque = (sf.acLeque || 0) + dt * Math.min(F * 26, 1500);
+      if (F > 2.5 && sf.v > 0.03 && !sf.batida) {
+        sf.acLeque = (sf.acLeque || 0) + dt * Math.min(F * 48, 2600);                     // cortina cheia: muita água saindo da borda
         const lado = Math.sign(giroAnim || sf.aLat || 1), fora = _foraL.set(0, 0, lado).applyQuaternion(surfista.quaternion);
         while (sf.acLeque >= 1) { sf.acLeque--;
           const p = surfista.localToWorld(_pL.set(FIS.rabetaX * rnd(0.15, 0.95), 0.03, lado * rnd(0.12, 0.26)));
-          const s = rnd(0.25, 0.8) * sf.sp * (0.45 + Math.min(F / 35, 1)), up = rnd(1.2, 4) + F * 0.08;
+          const s = rnd(0.3, 0.95) * sf.sp * (0.5 + Math.min(F / 30, 1.2)), up = rnd(1.6, 5) + F * 0.11;
           LEQUE.soltar(p.x, p.y, p.z, fora.x * s + vN.x * up + vF.x * sf.sp * 0.15, fora.y * s + vN.y * up + 1.2,
-                       fora.z * s + vN.z * up + vF.z * sf.sp * 0.15 + onda.vel * 0.5, rnd(0.1, 0.26), rnd(0.45, 1.0));
+                       fora.z * s + vN.z * up + vF.z * sf.sp * 0.15 + onda.vel * 0.5, rnd(0.13, 0.34), rnd(0.5, 1.15));
         }
       }
       // RASTRO na parede: a prancha deixa uma linha branca por onde passou
@@ -4123,7 +4330,24 @@ function atualizarSurfista(dt) {
     return;
   }
   if (estado === "aereo") { atualizarAereo(dt); return; }
+  if (estado === "caixote" && sf.voo) {                                            // VOANDO: arremessado da prancha, braços e pernas soltos, girando
+    const o = sf.voo; o.t += dt; o.vy -= 9.8 * dt;
+    sf.x += o.vx * dt; sf.z += o.vz * dt; o.y += o.vy * dt;
+    surfista.rotateX(dt * o.gx * 0.6); surfista.rotateZ(dt * o.gz);
+    _pv.set(0, 0.75, 0).applyQuaternion(surfista.quaternion);
+    surfista.position.set(sf.x, o.y + 0.75, sf.z).sub(_pv);
+    pose.voa = lerp(pose.voa || 0, 1, 1 - Math.exp(-14 * dt));
+    superficie(sf.x, sf.z - onda.z); const yA = SP.y;
+    if ((o.y < yA + 0.05 && o.vy < 0) || o.t > 2) {                               // BATEU NA ÁGUA: explosão de espuma e afunda
+      sf.y = yA; sf.voo = null; sf.tCaixote = 2.4;
+      splash(1.6, 0.08, 1.1);
+      for (let k = 0; k < 160; k++) emitir(sf.x + rnd(-0.5, 0.5), yA + 0.1, sf.z + rnd(-0.5, 0.5), rnd(-3.5, 3.5) + o.vx * 0.3, rnd(2, 7.5), rnd(-3, 3) + o.vz * 0.3, 1.6);
+      if (typeof LEQUE !== "undefined") for (let k = 0; k < 40; k++) LEQUE.soltar(sf.x, yA + 0.1, sf.z, rnd(-2.5, 2.5), rnd(2, 6), rnd(-2.5, 2.5), rnd(0.15, 0.35), rnd(0.5, 1));
+    }
+    return;
+  }
   if (estado === "caixote") {
+    pose.voa = lerp(pose.voa || 0, 0.45, 1 - Math.exp(-3 * dt));                  // debaixo d´água: ainda meio solto, rolando no rolo
     sf.tCaixote -= dt; const tc = 2.4 - sf.tCaixote;
     sf.z += (1.2 + 4.5 * Math.exp(-tc * 0.9)) * dt;                              // a espuma arrasta o Will pra praia
     superficie(sf.x, sf.z - onda.z);
@@ -4298,12 +4522,12 @@ const PEIXES = (() => {
   }
   function tri(pts, k) { const g = new THREE.BufferGeometry(); g.setAttribute("position", F32(pts)); g.computeVertexNormals(); g.setAttribute("color", F32(pts.map(() => k))); return g; }
   // corpo de peixe: fuso que afina pro rabo, costas escuras e barriga clara (a cor da espécie vem por instância)
-  function geoCorpo(listras) {
+  function geoCorpo(listras, altura = 0.36) {                 // altura maior = peixe "de recife" (alto e achatado, tipo cirurgião e peixe-anjo)
     const g = new THREE.SphereGeometry(0.5, 22, 12), p = g.attributes.position, cor = [];
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), afina = x < 0 ? 1 + x * 1.25 : 1 - x * x * 0.7;
-      const y = p.getY(i) * 0.36 * afina, z = p.getZ(i) * 0.17 * afina; p.setXYZ(i, x, y, z);
-      const alto = clamp(y / 0.17, -1, 1);
+      const y = p.getY(i) * altura * afina, z = p.getZ(i) * 0.17 * afina; p.setXYZ(i, x, y, z);
+      const alto = clamp(y / (altura * 0.47), -1, 1);
       let k = alto > 0 ? 1 - 0.5 * alto : 1 + 0.35 * -alto;                    // contra-sombreamento
       if (listras && Math.sin(x * 24 + 1) > 0.4 && alto > -0.5) k *= 0.25;     // listras verticais
       cor.push(k, k, k);
@@ -4315,16 +4539,25 @@ const PEIXES = (() => {
   const matP = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.4, side: THREE.DoubleSide });
   // espécies do litoral: sardinha, manjuba, salema (listrada), sargentinho (listrado), xaréu, cirurgião-azul e uns robalos grandões
   const ESP = [ { cor: 0xb9cad6, tam: 0.24, n: 40 }, { cor: 0xe2e9ee, tam: 0.16, n: 32 }, { cor: 0xe8d27a, tam: 0.32, n: 14, listras: true },
-    { cor: 0xf2d43a, tam: 0.2, n: 14, listras: true }, { cor: 0x7fb0b8, tam: 0.46, n: 10 }, { cor: 0x3f7fe0, tam: 0.26, n: 9 }, { cor: 0x9aa4ab, tam: 0.75, n: 5 } ];
-  const nL = ESP.filter(e => !e.listras).reduce((s, e) => s + e.n, 0), nR = ESP.filter(e => e.listras).reduce((s, e) => s + e.n, 0);
-  const corpoL = new THREE.InstancedMesh(geoCorpo(false), matP, nL), corpoR = new THREE.InstancedMesh(geoCorpo(true), matP, nR), rabo = new THREE.InstancedMesh(gRabo, matP, nL + nR);
-  for (const m of [corpoL, corpoR, rabo]) { m.frustumCulled = false; grupo.add(m); }
-  const cards = ESP.map(e => ({ ...e, x: 0, y: -3, z: 0, ang: Math.random() * 6.28, vel: 0.7 + Math.random() * 0.8, fase: Math.random() * 9, pronto: false }));
-  const peixes = []; const cor = new THREE.Color(); let iL = 0, iR = 0;
+    { cor: 0xf2d43a, tam: 0.2, n: 14, listras: true }, { cor: 0x7fb0b8, tam: 0.46, n: 10 }, { cor: 0x3f7fe0, tam: 0.26, n: 9 }, { cor: 0x9aa4ab, tam: 0.75, n: 5 },
+    // COLORIDOS de recife (cores vivas, sem brilho metálico): cirurgião-azul, amarelinho, palhaço, papagaio, peixe-anjo, cioba e neon
+    { cor: 0x2f6df0, tam: 0.3, n: 8, viva: true, alto: true }, { cor: 0xffd21a, tam: 0.24, n: 10, viva: true, alto: true }, { cor: 0xff7a1a, tam: 0.16, n: 6, viva: true, listras: true },
+    { cor: 0x2fd0a4, tam: 0.42, n: 5, viva: true }, { cor: 0xc65ad8, tam: 0.26, n: 6, viva: true, alto: true, listras: true }, { cor: 0xe8343f, tam: 0.34, n: 6, viva: true },
+    { cor: 0x22d8ff, tam: 0.13, n: 18, viva: true }, { cor: 0xff4fa0, tam: 0.18, n: 8, viva: true, alto: true } ];
+  const matViva = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.05, side: THREE.DoubleSide, emissive: 0x000000 });
+  // um "jeito" de corpo por combinação (listras · alto · cor viva), cada um com sua malha instanciada e seus rabos
+  const TIPOS_P = {}; const tipoDe = e => (e.listras ? "R" : "L") + (e.alto ? "A" : "") + (e.viva ? "V" : "");
+  for (const e of ESP) { const k = tipoDe(e); (TIPOS_P[k] ??= { e, n: 0 }).n += e.n; }
+  for (const k in TIPOS_P) { const T0 = TIPOS_P[k], mat = T0.e.viva ? matViva : matP;
+    T0.corpo = new THREE.InstancedMesh(geoCorpo(!!T0.e.listras, T0.e.alto ? 0.62 : 0.36), mat, T0.n); T0.rabo = new THREE.InstancedMesh(gRabo, mat, T0.n); T0.i = 0;
+    for (const m of [T0.corpo, T0.rabo]) { m.frustumCulled = false; grupo.add(m); } }
+  const cards = ESP.map(e => ({ ...e, x: 0, y: -3, z: 0, ang: Math.random() * 6.28, vel: (e.viva ? 0.35 : 0.7) + Math.random() * (e.viva ? 0.4 : 0.8), fase: Math.random() * 9, pronto: false }));
+  const peixes = []; const cor = new THREE.Color();
   cards.forEach((c, ci) => { for (let k = 0; k < c.n; k++) {
-    const r = Math.sqrt(Math.random()) * (1 + c.n * 0.06), m = c.listras ? corpoR : corpoL, i = c.listras ? iR++ : iL++;
-    const p = { c: ci, m, i, t: peixes.length, ox: (Math.random() - 0.5) * r * 2, oy: (Math.random() - 0.5) * r * 0.5, oz: (Math.random() - 0.5) * r * 2, f: Math.random() * 6.28, s: c.tam * (0.8 + Math.random() * 0.4) };
-    peixes.push(p); cor.set(c.cor).offsetHSL(0, 0, (Math.random() - 0.5) * 0.08); m.setColorAt(i, cor); rabo.setColorAt(p.t, cor);
+    const r = Math.sqrt(Math.random()) * (1 + c.n * 0.06), T0 = TIPOS_P[tipoDe(c)], m = T0.corpo, i = T0.i++;
+    const p = { c: ci, m, i, rm: T0.rabo, t: i, ox: (Math.random() - 0.5) * r * 2, oy: (Math.random() - 0.5) * r * 0.5, oz: (Math.random() - 0.5) * r * 2, f: Math.random() * 6.28, s: c.tam * (0.8 + Math.random() * 0.4) };
+    peixes.push(p); cor.set(c.cor).offsetHSL(0, 0, (Math.random() - 0.5) * 0.08); m.setColorAt(i, cor);
+    if (c.viva) cor.offsetHSL(0.03, 0, 0.06); T0.rabo.setColorAt(i, cor);             // rabo um tom diferente (fica mais vivo)
   } });
   const _p = V3(), _r = V3(), _q = new THREE.Quaternion(), _s = V3(), _m = new THREE.Matrix4(), _e = new THREE.Euler();
   function soltar(c, cam) {                                   // cardume novo perto da câmera (nunca na praia)
@@ -4423,6 +4656,63 @@ const PEIXES = (() => {
     g.scale.setScalar(rnd(0.6, 0.85)); g.visible = false; scene.add(g);
     return { g, cauda, ativo: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, espera: 0 };
   });
+  // ---- GOLFINHOS: um grupinho passa pelo pico nadando em arcos (sai e entra na água), às vezes um dá um salto alto ----
+  const matGolf = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05, side: THREE.DoubleSide });
+  const geoGolf = (() => {
+    const g = new THREE.SphereGeometry(0.5, 28, 14), p = g.attributes.position, cr = [];
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), afina = x < 0 ? 1 + x * 1.5 : x > 0.36 ? 0.62 * (1 - (x - 0.36) / 0.14 * 0.55) : 1 - (x / 0.36) ** 2 * 0.38;   // corpo de torpedo, testa redonda e bico
+      const y = p.getY(i) * 0.32 * afina, z = p.getZ(i) * 0.27 * afina; p.setXYZ(i, x > 0.36 ? 0.36 + (x - 0.36) * 1.5 : x, y - (x > 0.36 ? (x - 0.36) * 0.1 : 0), z);
+      const barriga = THREE.MathUtils.smoothstep(-y / 0.14, -0.1, 0.55);
+      cr.push(lerp(0.045, 0.55, barriga), lerp(0.06, 0.58, barriga), lerp(0.085, 0.62, barriga));   // (cores lineares: dorso cinza-chumbo)   // cinza-azulado em cima, barriga clarinha
+    }
+    g.setAttribute("color", F32(cr)); g.computeVertexNormals();
+    return juntar([g, tri([0.06, 0.13, 0, -0.16, 0.13, 0, -0.22, 0.36, 0], 0.05),                                         // barbatana dorsal (curvada pra trás)
+      tri([0.2, -0.06, 0.09, 0.08, -0.07, 0.1, 0.02, -0.15, 0.27], 0.07), tri([0.2, -0.06, -0.09, 0.08, -0.07, -0.1, 0.02, -0.15, -0.27], 0.07)]);   // nadadeiras do peito
+  })();
+  const geoCaudaG = tri([0, 0, 0, -0.22, 0, 0.27, -0.13, 0, 0, 0, 0, 0, -0.13, 0, 0, -0.22, 0, -0.27], 0.06);   // a cauda do golfinho é DEITADA (bate pra cima e pra baixo)
+  const golfinhos = Array.from({ length: 5 }, () => {
+    const g = new THREE.Group(), cauda = new THREE.Mesh(geoCaudaG, matGolf); cauda.position.x = -0.5;
+    g.add(new THREE.Mesh(geoGolf, matGolf), cauda); g.rotation.order = "YZX"; g.scale.setScalar(rnd(1.8, 2.3)); g.visible = false; scene.add(g);
+    return { g, cauda, ativo: false, dx: 0, dz: 0, fase: 0, per: 1.2, alto: 0.7, saiu: false };
+  });
+  const GOLF = { ativo: false, x: 0, z: 0, ang: 0, vel: 4.5, t: 0, dur: 0 };
+  let tGolf = 18 + Math.random() * 20;
+  function chamarGolfinhos(cam) {
+    const [x, z, angV] = frenteCam(cam, 22, 34, 10);
+    Object.assign(GOLF, { ativo: true, x, z, ang: angV + (Math.random() < 0.5 ? 1 : -1) * rnd(1.2, 1.9), vel: rnd(4, 5.5), t: 0, dur: rnd(11, 16) });
+    const n = 2 + Math.floor(Math.random() * 4);
+    golfinhos.forEach((d, i) => { d.ativo = i < n; d.g.visible = false; d.dx = rnd(-2.5, 2.5) - i * 1.6; d.dz = (i % 2 ? 1 : -1) * rnd(0.8, 2.4); d.fase = rnd(0, 1); d.per = rnd(1.15, 1.45); d.alto = 0.55; d.saiu = false; });
+    toast("🐬 Golfinhos no pico!", "#9ad8ff");
+  }
+  function atualizarGolfinhos(dt, cam) {
+    tGolf -= dt;
+    if (tGolf <= 0) { tGolf = rnd(45, 90); if (!GOLF.ativo && (estado === "remando" || estado === "surfando")) chamarGolfinhos(cam); }
+    if (!GOLF.ativo) return;
+    GOLF.t += dt; GOLF.ang += Math.sin(GOLF.t * 0.4) * 0.12 * dt;
+    GOLF.x += Math.cos(GOLF.ang) * GOLF.vel * dt; GOLF.z += Math.sin(GOLF.ang) * GOLF.vel * dt;
+    const ca = Math.cos(GOLF.ang), sa = Math.sin(GOLF.ang);
+    let algum = false;
+    for (const d of golfinhos) {
+      if (!d.ativo) continue;
+      const fimGrupo = GOLF.t > GOLF.dur;
+      d.fase += dt / d.per;
+      if (d.fase >= 1) { d.fase -= 1; d.alto = Math.random() < 0.12 ? rnd(1.6, 2.4) : rnd(0.45, 0.8);         // às vezes um salto ALTO
+        if (fimGrupo) { d.ativo = false; d.g.visible = false; continue; } }
+      algum = true;
+      const x = GOLF.x + d.dx * ca - d.dz * sa, z = GOLF.z + d.dx * sa + d.dz * ca, yA = nivel(x, z);
+      // arco: 45% do ciclo fora d´água (sobe e cai), o resto mergulhado logo abaixo da superfície
+      const u = d.fase, fora = u < 0.45, k = fora ? u / 0.45 : (u - 0.45) / 0.55;
+      const y = fora ? yA - 0.25 + (d.alto + 0.25) * Math.sin(Math.PI * k) : yA - 0.25 - 0.6 * Math.sin(Math.PI * k);
+      const vy = fora ? (d.alto + 0.25) * Math.PI * Math.cos(Math.PI * k) / (0.45 * d.per) : -0.6 * Math.PI * Math.cos(Math.PI * k) / (0.55 * d.per);
+      if (fora && !d.saiu) { d.saiu = true; respingo(x, z, 12, 1); }
+      if (!fora && d.saiu) { d.saiu = false; respingo(x, z, 16, 1.1); if (d.alto > 1.4 && Math.hypot(x - cam.x, z - cam.z) < 40) splash(0.25, 0.7, 0.3); }
+      d.g.position.set(x, y, z); d.g.rotation.set(0, -GOLF.ang, Math.atan2(vy, GOLF.vel) * 0.85);
+      d.cauda.rotation.z = Math.sin(tempo * 9 + d.fase * 6) * 0.35;
+      d.g.visible = Math.hypot(x - cam.x, z - cam.z) < 120;
+    }
+    if (!algum) GOLF.ativo = false;
+  }
   let tSalto = 4, tTubarao = 35 + Math.random() * 20;
   const nivel = (x, z) => marOndas(x, z, tempo);
   function respingo(x, z, n, f) { const y = nivel(x, z); for (let k = 0; k < n; k++) emitir(x + rnd(-0.15, 0.15), y + 0.05, z + rnd(-0.15, 0.15), rnd(-0.6, 0.6) * f, rnd(1, 2.6) * f, rnd(-0.6, 0.6) * f, 0.4, rnd(0.04, 0.12)); }
@@ -4445,6 +4735,7 @@ const PEIXES = (() => {
     const b = perto.find(o => o !== a); if (b) falar(b, sortearDe(TUB_CALMA), "papo", 2.2);
   }
   function atualizarExtras(dt, cam, vis) {
+    atualizarGolfinhos(dt, cam);
     // tainhas
     tSalto -= dt;
     if (tSalto <= 0) { tSalto = rnd(6, 15); if (estado === "remando" || estado === "surfando") cardumePula(cam); }
@@ -4518,9 +4809,9 @@ const PEIXES = (() => {
       const yb = -c.ang + Math.sin(nada) * 0.1;
       _q.setFromEuler(_e.set(0, yb, 0)); _s.setScalar(p.s); _m.compose(_p, _q, _s); p.m.setMatrixAt(p.i, _m);
       _r.set(-0.47 * p.s * Math.cos(yb), 0, 0.47 * p.s * Math.sin(yb)).add(_p);                 // o rabo prende atrás do corpo e abana
-      _q.setFromEuler(_e.set(0, yb + Math.sin(nada) * 0.55, 0)); _m.compose(_r, _q, _s); rabo.setMatrixAt(p.t, _m);
+      _q.setFromEuler(_e.set(0, yb + Math.sin(nada) * 0.55, 0)); _m.compose(_r, _q, _s); p.rm.setMatrixAt(p.t, _m);
     }
-    corpoL.instanceMatrix.needsUpdate = corpoR.instanceMatrix.needsUpdate = rabo.instanceMatrix.needsUpdate = true;
+    for (const k in TIPOS_P) TIPOS_P[k].corpo.instanceMatrix.needsUpdate = TIPOS_P[k].rabo.instanceMatrix.needsUpdate = true;
     // arraias
     for (const a of arraias) {
       if (!a.pronto || Math.hypot(a.x - cam.x, a.z - cam.z) > 45) soltarBicho(a, cam, 5, 24);
@@ -4554,7 +4845,7 @@ const PEIXES = (() => {
       _p.set(x, fundoY(z) - 0.05, z); _q.setFromEuler(_e.set(b, g.r, b * 0.6)); _s.set(1, z > 125 ? 0 : g.h, 1); _m.compose(_p, _q, _s); algas.setMatrixAt(i, _m); });
     estrelas.instanceMatrix.needsUpdate = pedras.instanceMatrix.needsUpdate = algas.instanceMatrix.needsUpdate = true;
   }
-  return { atualizar, grupo, arraias, tartarugas, tubaroes, saltos, mergulho, cardumePula: () => cardumePula(camera.position), forcarTubarao: () => { tTubarao = 0; } };
+  return { atualizar, grupo, cards, arraias, tartarugas, tubaroes, saltos, golfinhos, chamarGolfinhos: () => chamarGolfinhos(camera.position), mergulho, cardumePula: () => cardumePula(camera.position), forcarTubarao: () => { tTubarao = 0; } };
 })();
 const _corFundoMar = new THREE.Color(0x0e4a52), _tremeV = V3();
 function estrondo(p) { if (typeof splash === "function") splash(0.6 + p, 0.02, 1.2 + p); }
@@ -4575,15 +4866,16 @@ function dinamicaCamera(dt) {
       _corFundoMar.set(cristal ? (corAgua === "azul" ? 0x2a7fb0 : 0x2b8f8a) : corAgua === "azul" ? 0x0d3f66 : 0x0e4a52);   // cristalina: dá pra ver longe debaixo d'água
       scene.fog.density = lerp(h.fogD ?? 0.0005, cristal ? 0.028 : 0.075, sub); scene.fog.color.set(h.fog ?? 0xc9d5d9).lerp(_corFundoMar, sub); dinamicaCamera.sujo = sub > 0.01; } }
   const surf = estado === "surfando";
-  const alvoFov = fovBase + (surf ? clamp((sf.sp - 7) / 8, 0, 1) * 7 : 0) + (sf.noTubo ? 4 : 0);
+  const alvoFov = fovBase + (surf ? clamp((sf.sp - 6) / 8, 0, 1) * 11 : 0) + (sf.noTubo ? 4 : 0);
   const nf = lerp(camera.fov, alvoFov, 1 - Math.exp(-2.5 * dt));
   if (Math.abs(nf - camera.fov) > 0.01) { camera.fov = nf; camera.updateProjectionMatrix(); }
-  rolCam = lerp(rolCam, surf && modoCam !== "pov" ? -(sf.giroCarve || 0) * (modoCam === "perto" ? 0.2 : 0.045) * onda.dir * clamp(sf.sp / 10, 0, 1) : 0, 1 - Math.exp(-3 * dt));   // atrás do Will: a câmera deita junto na curva
+  rolCam = lerp(rolCam, surf && modoCam !== "pov" ? -(sf.giroCarve || 0) * (modoCam === "perto" ? 0.12 : 0.045) * onda.dir * clamp(sf.sp / 10, 0, 1) : 0, 1 - Math.exp(-3 * dt));   // atrás do Will: a câmera deita junto na curva
   if (Math.abs(rolCam) > 1e-4) camera.rotateZ(rolCam);
 }
 const CAMERAS = { linha: "🌊 Câmera na linha da onda", padrao: "🎥 Câmera lateral", perto: "🏄 Câmera atrás do Will", pov: "👀 Olhos do Will" };
 let modoCam = CAMERAS[localStorage.getItem("visurf3d-cam")] ? localStorage.getItem("visurf3d-cam") : "linha";
-if (!localStorage.getItem("visurf3d-cam-v2")) { localStorage.setItem("visurf3d-cam-v2", "1"); modoCam = "linha"; }   // câmera nova vira a padrão uma vez
+if (!localStorage.getItem("visurf3d-cam-v2")) { localStorage.setItem("visurf3d-cam-v2", "1"); modoCam = "linha"; }
+if (!localStorage.getItem("visurf3d-cam-v3")) { localStorage.setItem("visurf3d-cam-v3", "1"); modoCam = "perto"; }   // câmera baixa atrás do surfista vira a padrão (uma vez)   // câmera nova vira a padrão uma vez
 function escolherCamera(m, avisar) {
   modoCam = m; localStorage.setItem("visurf3d-cam", m);
   document.querySelectorAll(".cams button").forEach(b => b.classList.toggle("ativo", b.dataset.cam === m));
@@ -4630,11 +4922,11 @@ function cameraEspecial(dt) {          // devolve true se cuidou da câmera nest
     if (estado === "surfando" || estado === "fim") { const thC = clamp(sf.th, -0.4, 0.55); _frente.set(Math.cos(thC) * onda.dir, 0, -Math.sin(thC) * 0.75).normalize(); }   // olha pra onde a onda corre (descendo, não vira pra areia)
     _camDirS.lerp(_frente, 1 - Math.exp(-(estado === "remando" ? 4 : 2.2) * dt)); if (_camDirS.lengthSq() < 1e-4) _camDirS.copy(_frente); _camDirS.normalize();
     const surfandoC = estado === "surfando" || estado === "fim";
-    dPos.copy(p).addScaledVector(_camDirS, surfandoC ? -4.0 : -4.6); dPos.y = surfandoC ? Math.max(p.y + 1.55, 1.0) : Math.max(p.y + 2.0, 1.0);   // surfando: perto, mas alto o bastante pra ver a parede
-    if (surfandoC) dPos.z += 1.0;
-    if (surfandoC) dPos.z = Math.max(dPos.z, p.z + 1.2);
+    dPos.copy(p).addScaledVector(_camDirS, surfandoC ? -3.3 : -4.6); dPos.y = surfandoC ? Math.max(p.y + 1.12, 0.9) : Math.max(p.y + 2.0, 1.0);   // surfando: baixa e colada nele, a parede fica enorme do lado   // surfando: perto, mas alto o bastante pra ver a parede
+    if (surfandoC) dPos.z += 0.7;
+    if (surfandoC) dPos.z = Math.max(dPos.z, p.z + 0.9);
     if (surfandoC && onda.quebrou) { const relC = (dPos.x - onda.bx) * onda.dir; if (relC < 4) dPos.y += Math.min(4 - relC, 5) * 0.3; }   // perto da espuma: sobe um pouco por cima dela                                            // nunca atrás da onda (descendo da batida a câmera ia pra trás do lip)                                                                     // um pouco pro lado da praia: a parede fica sempre à vista
-    dAlvo.copy(p).addScaledVector(_camDirS, 6); dAlvo.y = p.y + (surfandoC ? 0.75 : 0.9);
+    dAlvo.copy(p).addScaledVector(_camDirS, 6); dAlvo.y = p.y + (surfandoC ? 0.62 : 0.9);
     if (estado === "remando") { dPos.y = p.y + 2.2; }
     camPos.lerp(dPos, 1 - Math.exp(-(surfandoC ? 5 : 3.5) * dt)); camAlvo.lerp(dAlvo, 1 - Math.exp(-(surfandoC ? 6 : 4) * dt));
     camera.position.copy(camPos); camera.lookAt(camAlvo);
@@ -4667,7 +4959,7 @@ function cameraNoBarril() {
   camera.lookAt(camAlvo);
 }
 function cameraForaDagua() {                   // de pé na onda a câmera nunca entra dentro da água (no tubo e no joelhinho pode)
-  if (sf.noTubo || !(estado === "surfando" || estado === "aereo" || estado === "pegando" || estado === "fim")) return;
+  if (sf.noTubo || !(estado === "surfando" || estado === "aereo" || estado === "pegando" || estado === "fim" || (estado === "caixote" && sf.voo))) return;
   const c = camera.position, yS = superficie(c.x, c.z - onda.z).y + marOndas(c.x, c.z, tempo) + 0.35;
   if (c.y < yS) { c.y = yS; camPos.y = Math.max(camPos.y, yS); }
   superficie(sf.x, sf.z - onda.z);
@@ -4691,6 +4983,7 @@ function cameraSegue(dt) {
   } else if (estado === "remando") {
     dPos.set(p.x - 10, p.y + 4.2, p.z + 8); dAlvo.set(p.x + 2, p.y + 1.2, p.z - 7);
   }   // de lado: dá pra ver a onda crescendo atrás
+  else if (estado === "caixote") { dPos.set(p.x + 4.5 * onda.dir, Math.max(p.y + 2.6, 2.2), p.z + 8); dAlvo.set(p.x - 1 * onda.dir, Math.max(p.y, 0.2) + 0.4, p.z - 1); }   // vaca: de frente, do lado da praia (a espuma vem atrás dele)
   else if (estado === "pegando") { dPos.set(p.x - 6 * onda.dir, p.y + 4, p.z + 11); dAlvo.set(p.x + 2 * onda.dir, p.y + 0.8, p.z - 2); }
   else if (estado === "surfando" || estado === "fim" || estado === "aereo") {
     sf.camDir = lerp(sf.camDir ?? 1, Math.cos(sf.th) < -0.3 && estado === "surfando" ? -1 : 1, 1 - Math.exp(-1.6 * dt));
@@ -4971,7 +5264,30 @@ function posicionarNaAgua(n, yExtra, pitchExtra) {
   n.g.quaternion.setFromRotationMatrix(_mN.makeBasis(_e1, _e2, _e4));
   n.g.position.set(n.x, yc + yExtra, n.z);
 }
+// ninguém atravessa ninguém: quem está na água (sentado, remando, voltando) se afasta de quem chegou perto demais
+const DIST_SURF = 1.9;
+function separarSurfistas(dt) {
+  const k = 1 - Math.exp(-8 * dt), L = [];
+  for (const n of npcs) {
+    if (!n.g.visible) continue;
+    const livre = !n.remoto && n.est !== "surfando" && n.est !== "remandoOnda";
+    L.push(n.remoto ? { x: n.g.position.x, z: n.g.position.z, livre: false } : { x: n.x, z: n.z, livre, n });
+  }
+  const jogNaAgua = estado === "remando";
+  if (estado !== "menu") L.push({ x: sf.x, z: sf.z, livre: jogNaAgua, jog: true });
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j]; if (!a.livre && !b.livre) continue;
+    let dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
+    if (d >= DIST_SURF) continue;
+    if (d < 1e-3) { dx = 1; dz = 0; d = 1; }
+    const falta = (DIST_SURF - d) * k, ux = dx / d, uz = dz / d;
+    const pa = a.livre ? (b.livre ? 0.5 : 1) : 0, pb = b.livre ? (a.livre ? 0.5 : 1) : 0;
+    a.x -= ux * falta * pa; a.z -= uz * falta * pa; b.x += ux * falta * pb; b.z += uz * falta * pb;
+  }
+  for (const o of L) { if (!o.livre) continue; if (o.jog) { sf.x = o.x; sf.z = o.z; } else { o.n.x = o.x; o.n.z = o.z; } }
+}
 function atualizarNPCs(dt) {
+  separarSurfistas(dt);
   const D = onda.dir, chave = onda.xQuebra + ":" + onda.zSpawn;
   if (chave !== ondaNPC) { ondaNPC = chave; npcPegou = null; }
   const ref = onda.quebrou ? onda.bx : onda.xQuebra;
@@ -5052,41 +5368,79 @@ function medirTipo(cena) {                                  // ossos, pose T, me
   corpo.geometry.setAttribute("aBind", new THREE.BufferAttribute(bind, 3));
   const yP = wp("pelvis").y, yN = wp("neck_01").y, ua = wp("upperarm_l"), la = wp("lowerarm_l"), ha = wp("hand_l"), joe = wp("calf_l").y;
   const M = { yP, yN, yC: yP + 0.07, yG: yN - 0.035, yPeito: yP + 0.6 * (yN - yP), sx: Math.abs(ua.x), ay: ua.y, xCot: Math.abs(la.x), xMao: Math.abs(ha.x), yJoe: joe };
+  // eixos do tronco e do braço (pose T) pra poder "desinflar" o corpo de super-herói
+  let zt = 0, nt = 0, yb = 0, zb = 0, nb = 0;
+  for (let i = 0; i < pos.count; i++) { const x = Math.abs(bind[i * 3]), y = bind[i * 3 + 1], z = bind[i * 3 + 2];
+    if (y > yP && y < yN && x < M.sx * 0.7) { zt += z; nt++; }
+    if (x > M.sx * 1.15 && x < M.xCot) { yb += y; zb += z; nb++; } }
+  M.zT = nt ? zt / nt : 0; M.yBr = nb ? yb / nb : M.ay; M.zBr = nb ? zb / nb : 0;
+  M.wToL = new THREE.Matrix3().setFromMatrix4(corpo.matrixWorld).invert();
+  lixarCorpo(corpo, bind, M);
   return { cena, O, B, C, corpo: corpo.name, M };
 }
 function vestirNPC(mat, M, L) {
   const u = {
-    uCorTop: { value: new THREE.Color(L.corTop || 0) }, uCorB: { value: new THREE.Color(L.corBaixo) }, uCorB2: { value: new THREE.Color(L.corBaixo2) },
+    uCorTop: { value: new THREE.Color(L.corTop || 0) }, uCorManga: { value: new THREE.Color(L.corManga ?? (L.corTop || 0)) }, uCorB: { value: new THREE.Color(L.corBaixo) }, uCorB2: { value: new THREE.Color(L.corBaixo2) },
     uTom: { value: L.tom }, uLycra: { value: L.top === "lycra" ? 1 : 0 }, uBiq: { value: L.top === "biquini" ? 1 : 0 }, uBerm: { value: L.baixo === "bermuda" ? 1 : 0 },
+    uMagro: { value: L.magro ?? (L.tipo === "m" ? 1 : 0.4) }, uBarriga: { value: L.barriga || 0 }, uSuave: { value: L.magro === 0 ? 0 : 1 }, uFaixa: { value: L.faixaTricolor ? 1 : 0 }, uZT: { value: M.zT }, uYBr: { value: M.yBr }, uZBr: { value: M.zBr }, uWtoL: { value: M.wToL }, uYP: { value: M.yP }, uYN: { value: M.yN },
     uYC: { value: M.yC }, uYG: { value: M.yG }, uYB: { value: L.baixo === "bermuda" ? M.yJoe + 0.07 : M.yP - 0.075 }, uYPe: { value: M.yPeito },
-    uSX: { value: M.sx }, uAY: { value: M.ay }, uManga: { value: L.manga === "longa" ? M.xMao - 0.03 : (M.sx + M.xCot) / 2 }, uMolhado: U_MOLHADO,
+    uSX: { value: M.sx }, uAY: { value: M.ay }, uManga: { value: L.manga === "longa" ? M.xMao - 0.03 : L.manga === "regata" ? M.sx * 0.85 : (M.sx + M.xCot) / 2 }, uMolhado: U_MOLHADO,
   };
   const regioes = `
       float ax = abs(vB.x);
       float braco = smoothstep(uSX * 0.9, uSX * 1.02, ax) * step(uAY - 0.16, vB.y);
       float tronco = 1.0 - braco;
-      float lycra = uLycra * max(tronco * smoothstep(uYC - 0.012, uYC + 0.004, vB.y) * (1.0 - smoothstep(uYG - 0.008, uYG, vB.y)),
+      float yGo = uYG + 0.03 + 0.075 * smoothstep(0.045, 0.12, ax);                // a gola sobe nos ombros: lycra cobre o trapézio
+      float lycra = uLycra * max(tronco * smoothstep(uYC - 0.012, uYC + 0.004, vB.y) * (1.0 - smoothstep(yGo - 0.008, yGo, vB.y)),
                                  braco * (1.0 - smoothstep(uManga - 0.01, uManga, ax)));
       float biq = uBiq * tronco * smoothstep(uYPe - 0.075, uYPe - 0.065, vB.y) * (1.0 - smoothstep(uYPe + 0.045, uYPe + 0.055, vB.y));
       biq = max(biq, uBiq * tronco * step(abs(ax - 0.07), 0.012) * step(uYPe, vB.y) * step(vB.y, uYG + 0.03) * step(0.0, vB.z));   // alcinhas
       float baixo = smoothstep(uYB - 0.008, uYB, vB.y) * (1.0 - smoothstep(uYC, uYC + 0.012, vB.y)) * tronco * (1.0 - lycra);`;
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
-    const decl = "uniform vec3 uCorTop; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado;";
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBind; varying vec3 vB;\n" + decl)
+    const decl = "uniform vec3 uCorTop; uniform vec3 uCorManga; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado; uniform float uMagro; uniform float uBarriga; uniform float uSuave; uniform float uFaixa; uniform float uZT; uniform float uYBr; uniform float uZBr; uniform mat3 uWtoL; uniform float uYP; uniform float uYN;";
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBind; attribute vec3 aSuave; attribute vec3 aNS; varying vec3 vB;\n" + decl)
+      .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
+        objectNormal = normalize(mix(objectNormal, uWtoL * aNS, uSuave));`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
-        vB = aBind; { ${regioes} transformed += normal * (baixo * uBerm * 0.012 + baixo * 0.002 + lycra * 0.003 + biq * 0.003); }`);
+        transformed += uWtoL * (aSuave * uSuave);
+        vB = aBind; { ${regioes} transformed += normal * (baixo * uBerm * 0.012 + baixo * 0.002 + lycra * 0.003 + biq * 0.003); }
+        {   // corpo de gente normal: tira o volume de super-herói do peito, costas, ombros e braços
+          float axm = abs(vB.x);
+          float brM = smoothstep(uSX * 0.85, uSX * 1.08, axm) * step(uAY - 0.18, vB.y);
+          float trM = (1.0 - brM) * smoothstep(uYP - 0.1, uYP + 0.08, vB.y) * (1.0 - smoothstep(uYN + 0.01, uYN + 0.06, vB.y));
+          vec3 dW = vec3(0.0, (uYBr - vB.y) * 0.24, (uZBr - vB.z) * 0.24) * brM
+                  + vec3(-vB.x * 0.1 * smoothstep(0.04, 0.16, axm), 0.0, (uZT - vB.z) * 0.22) * trM;
+          transformed += uWtoL * (dW * uMagro);
+          // barriguinha: empurra pra frente e alarga a cintura entre o umbigo e o peito
+          float yR = (vB.y - uYP) / (uYN - uYP);
+          float bar = uBarriga * (1.0 - brM) * exp(-pow((yR - 0.3) / 0.2, 2.0)) * (1.0 - smoothstep(0.1, 0.2, axm));
+          float fr = smoothstep(uZT - 0.03, uZT + 0.06, vB.z);
+          transformed += uWtoL * vec3(vB.x * 0.35 * bar, 0.0, (0.06 * fr + 0.015) * bar);
+        }`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vB;\n" + decl)
       .replace("#include <map_fragment>", `#include <map_fragment>
         ${regioes}
         diffuseColor.rgb *= uTom * vec3(0.97, 0.9, 0.84);
         vec3 corB = mix(uCorB, uCorB2, uBerm * step(0.72, fract(vB.y * 8.0 + vB.x * 1.5)));     // bermuda com listras
         diffuseColor.rgb = mix(diffuseColor.rgb, corB * (1.0 - 0.35 * uMolhado), baixo);
-        diffuseColor.rgb = mix(diffuseColor.rgb, uCorTop * (1.0 - 0.3 * uMolhado), max(lycra, biq));`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(uCorTop, uCorManga, braco) * (1.0 - 0.3 * uMolhado), max(lycra, biq));
+        {   // camisa de time tricolor: faixa horizontal vermelha, branca e preta no peito
+          // na frente: vermelho em cima, filete branco, preto embaixo (como a camisa de verdade); atrás fica branca pro número
+          float fy = vB.y - uYPe;
+          float fx = uFaixa * lycra * tronco * step(-0.035, fy) * step(fy, 0.075);
+          vec3 cF = fy > 0.025 ? vec3(0.80, 0.04, 0.07) : fy > 0.008 ? vec3(0.95) : vec3(0.03);
+          // gola vermelha
+          float gola = uFaixa * lycra * tronco * smoothstep(yGo - 0.022, yGo - 0.012, vB.y) * (1.0 - smoothstep(0.075, 0.09, abs(vB.x)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, cF * (1.0 - 0.3 * uMolhado), fx);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.04, 0.07) * (1.0 - 0.3 * uMolhado), gola);
+        }   // manga pode ter outra cor (camiseta de competição por cima)`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
         float pel = (1.0 - lycra) * (1.0 - baixo) * (1.0 - biq);
         roughnessFactor = mix(roughnessFactor, mix(0.32, 0.5, 1.0 - pel), uMolhado);`);
   };
+  const mg = L.magro ?? (L.tipo === "m" ? 1 : 0.4);
+  if (mat.normalMap) mat.normalScale.multiplyScalar(0.12);    // o relevo de músculo (gomos, peitoral) some: pele e roupa lisas, de gente normal
   mat.customProgramCacheKey = () => "npc-roupa";
   mat.needsUpdate = true;
 }
@@ -5109,11 +5463,13 @@ async function carregarNPCs() {
     vestirCabelos(L, G, O, corpo.parent, corpo, c => SU.clone(c));
     n.g.add(raiz); n.corpo.visible = false;
     n.rig = { g: n.g, O, C: T.C, B: T.B }; n.look = L; n.nome = L.nome; n.id = L.id;
+    if (L.altura) n.g.scale.setScalar(L.altura);
     n.P = {}; for (const k of ["pelvis", "peito", "frente", "peF", "peT", "maoF", "maoT", "dirPeF", "dirPeT", "olhar"]) n.P[k] = V3();
     n.deit = 0; n.pPrimeiro = true;
     // prancha no estilo da pessoa
     const pr = n.g.children.find(o => o.isMesh && o !== raiz);
-    if (pr) { pr.geometry.dispose(); pr.geometry = geoPranchaCfg({ forma: L.forma, pes: FORMAS[L.forma].padrao }); pr.material.color.set(L.corPr); n.L = FORMAS[L.forma].padrao * 0.3048; }
+    if (pr && L.prancha) { const c = { ...PRANCHA_PADRAO, ...L.prancha }; pr.geometry.dispose(); pr.geometry = geoPranchaCfg(c); pr.material = pr.material.clone(); pr.material.map = texturaPrancha(c); pr.material.vertexColors = temBordaPrancha(c); pr.material.color.set(0xffffff); pr.material.needsUpdate = true; n.L = c.pes * 0.3048; }
+    else if (pr) { pr.geometry.dispose(); pr.geometry = geoPranchaCfg({ forma: L.forma, pes: FORMAS[L.forma].padrao }); pr.material.color.set(L.corPr); n.L = FORMAS[L.forma].padrao * 0.3048; }
   });
   MOD_NPC.ok = true;
 }
@@ -5671,7 +6027,7 @@ function netMeuEst() {
   if (estado === "menu") return "fora";
   if (!surfista.visible) return "furando";
   if (estado === "surfando" || estado === "aereo") return "surfando";
-  if (estado === "remando") return sf.duck > 0 ? "furando" : Math.abs(sf.vRema || 0) > 0.15 ? "voltando" : "sentado";
+  if (estado === "remando") return sf.duck > 0 ? "furando" : sf.sentado ? "sentado" : "voltando";
   if (estado === "caixote" || estado === "tomando") return "furando";
   return "voltando";
 }
@@ -5814,7 +6170,7 @@ comecar(false);                                                     // sem menu:
 atualizarPlacar();
 setTimeout(() => toast("⚙️ Configurações no canto de cima", "#bfe9ff"), 1800);
 
-window.visurf3d = { LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
+window.visurf3d = { FA, face, caixote, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
   render: () => composer.render(), abrirConfig, fecharConfig, escolherCamera, get modoCam() { return modoCam; }, linhasSerie: () => [U_SERIE_Z.value.toArray(), U_SERIE_A.value.toArray()], get ondasPegas() { return ondasPegas; }, get notas() { return notasSessao; }, get estado() { return estado; }, npcs, gaivotas, bote, falar, npcReage, PAPOS, FALAS, JOG, PEIXES, fundoMar, BRANCO, bores, GALERA, escolherSurfista, solta, caixote, tomarNaCabeca, aplicarQualidade, get qualidade() { return qualidade; }, U_MOLHADO, grade, luzSol, get emAula() { return emAula; }, set teste(v) { pausado = v; },
   pedirManobra, manobraDaVez, get rastro() { return rastro; },
   dropar(rel = 10) { const p = pausado; pausado = false; if (emAula) fecharAula(); sf.x = onda.bx + onda.dir * rel; estado = "pegando"; acao(); pausado = p; } };   // só pra testes automáticos

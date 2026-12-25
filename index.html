@@ -5,94 +5,155 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ViSurf 3D — Will Pro Tube Rider no Quebra-Mar, Santos</title>
 <meta name="description" content="Surf 3D de graça no navegador: pegue tubo, dê batida e dispute bateria com a galera no Quebra-Mar de Santos.">
-<meta name="theme-color" content="#0b1a24">
+<meta name="theme-color" content="#08161b">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website"><meta property="og:title" content="ViSurf 3D — surf no Quebra-Mar de Santos">
 <meta property="og:description" content="Pegue tubo, dê batida e dispute bateria com a galera. De graça, direto no navegador.">
 <meta property="og:url" content="https://victorgomesmaciel.github.io/visurf/"><meta property="og:image" content="https://victorgomesmaciel.github.io/visurf/fotos/capa.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏄</text></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.2.8/wdth.css">
 <style>
-  :root { color-scheme: dark; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1a24; color: #fff;
-    font-family: "Segoe UI", system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+  /* ===== IDENTIDADE: tinta do mar fundo, branco de espuma e UM destaque — o vermelho da escultura do Quebra-Mar. Verde só quando a manobra está no ponto. ===== */
+  :root { color-scheme: dark; --tinta: #08161b; --espuma: #f3f6f2; --nevoa: #f3f6f2b8; --fraco: #f3f6f28c; --linha: #f3f6f224; --leve: #f3f6f212; --verm: #dd3a26; --vermC: #ff7a64; --verde: #74e6a8; --placa: #08161bc7;
+    --texto: "Archivo Variable", "Segoe UI", system-ui, sans-serif; --mE: env(safe-area-inset-left, 0px); --mD: env(safe-area-inset-right, 0px); --mB: env(safe-area-inset-bottom, 0px); --mT: env(safe-area-inset-top, 0px); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--tinta); color: var(--espuma); font-family: var(--texto); font-size: 16px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-font-smoothing: antialiased; }
   canvas { display: block; }
-  .hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between;
-    align-items: flex-start; pointer-events: none; font-weight: 700; text-shadow: 0 2px 6px #0009; gap: 8px; }
-  .box { background: linear-gradient(180deg, #0b1f2fcc, #0b1f2f99); border: 1px solid #ffffff1f; padding: 8px 14px; border-radius: 14px; backdrop-filter: blur(6px); line-height: 1.5; }
-  .box b { color: #ffcc4d; }
-  .nome { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: #7dffb2; }
-  #local { text-align: center; font-size: .9rem; }
-  #tipoOnda { font-weight: 800; color: #7dffb2; }
-  #msg { position: fixed; top: 19%; left: 0; right: 0; text-align: center; font-size: clamp(22px, 3.2vw, 42px); padding: 0 12px;
-    font-weight: 900; text-shadow: 0 3px 14px #000c; pointer-events: none; font-style: italic; letter-spacing: .02em; }
-  #msg small { display: block; font-size: .42em; font-weight: 600; opacity: .9; margin-top: 6px; font-style: normal; }
-  .balao { position: fixed; left: 0; top: 0; transform: translate(-50%, -100%); background: #fff; color: #10202c; padding: 6px 11px 7px; border-radius: 14px;
-    font: 700 13px/1.25 'Segoe UI', sans-serif; max-width: 240px; width: max-content; box-shadow: 0 4px 16px #0006; pointer-events: none; z-index: 4; transition: opacity .35s; text-align: left; }
-  .balao::after { content: ""; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; }
-  .balao b { display: block; font-size: 11px; color: #0a8fb8; letter-spacing: .03em; }
-  .balao.bravo { background: #fff0ee; box-shadow: 0 0 0 2px #ff4d3a, 0 4px 16px #0006; font-size: 14px; }
-  .balao.bravo::after { border-top-color: #ff4d3a; } .balao.bravo b { color: #d62828; }
-  .balao.festa { background: #f2fff6; box-shadow: 0 0 0 2px #3ddc97, 0 4px 16px #0006; } .balao.festa b { color: #0f8a55; }
-  #toasts { position: fixed; top: 33%; left: 0; right: 0; text-align: center; pointer-events: none; }
-  .toast { font-size: clamp(22px, 4vw, 40px); font-weight: 900; font-style: italic; text-shadow: 0 3px 12px #000c, 0 0 24px #0006; animation: sobe 1.6s ease-out forwards; }
-  @keyframes sobe { 0% { transform: translateY(20px) scale(.7); opacity: 0 } 15% { transform: scale(1.05); opacity: 1 } 25% { transform: none } 80% { opacity: 1 } 100% { transform: translateY(-40px); opacity: 0 } }
-  #remada, #tuboBarra { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); width: min(420px, 80vw); pointer-events: none; text-align: center; font-weight: 800; text-shadow: 0 2px 6px #000a; }
-  .barra { position: relative; height: 14px; border-radius: 10px; background: #0009; overflow: hidden; margin-top: 6px; border: 2px solid #fff5; }
-  .cheio { position: absolute; inset: 0 auto 0 0; width: 0; }
-  #remadaCheio { background: linear-gradient(90deg, #22a6e0, #3ddc97); }
-  #tuboCheio { width: 100%; background: linear-gradient(90deg, #ff5c5c, #ffcc4d, #7dffb2); }
-  #remada .zona { position: absolute; top: 0; bottom: 0; background: #3ddc9738; border-left: 3px solid #3ddc97; border-right: 3px solid #3ddc97; z-index: 1; }
-  #dica { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); max-width: min(560px, 90vw); text-align: center; background: #0b1f2fcc;
-    border: 1px solid #7dffb255; border-radius: 12px; padding: 8px 14px; font-size: .92rem; pointer-events: none; }
-  #dica:empty { display: none; }
-  #proxMan { position: fixed; bottom: 34px; left: 50%; transform: translateX(-50%); padding: 7px 16px; border-radius: 999px; background: #0b1f2fcc; border: 2px solid #ffffff33;
-    font-weight: 800; font-size: 1rem; pointer-events: none; text-shadow: 0 2px 6px #000a; transition: border-color .15s, background .15s, transform .15s; white-space: nowrap; }
-  #proxMan.perf { border-color: #7dffb2; background: #0f3a2ccc; transform: translateX(-50%) scale(1.08); box-shadow: 0 0 18px #7dffb266; }
-  #proxMan.perf b { color: #7dffb2; }
-  #proxMan.ativa { border-color: #ffcc4d; color: #ffcc4d; }
-  kbd { display: inline-block; min-width: 1.4em; padding: 1px 6px; border-radius: 6px; background: #ffffff1f; border: 1px solid #ffffff55; border-bottom-width: 3px; font-family: inherit; font-weight: 800; color: #fff; }
-  .tela { position: fixed; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #04121f44, #04121fbb); }
-  .cartao { background: linear-gradient(180deg, #10304bee, #0b2236ee); border: 1px solid #ffffff22; border-radius: 22px; padding: 26px; width: min(500px, 90vw); text-align: center; box-shadow: 0 30px 80px #000a; backdrop-filter: blur(10px); }
-  .cartao h1 { margin: 0; font-size: 2.4rem; font-style: italic; letter-spacing: .01em; } .cartao h1 span { color: #ffcc4d; }
-  .cartao h2 { margin: 6px 0 10px; font-size: 1.5rem; }
-  .cartao p { color: #c4dcee; margin: 6px 0 14px; line-height: 1.55; }
-  .cartao ul { text-align: left; color: #cfe2f0; line-height: 1.6; padding-left: 20px; margin: 0 0 16px; font-size: .93rem; }
-  .cartao ul b { color: #fff; }
-  .piloto { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: #7dffb2; margin-top: 4px; }
-  .etiqueta { display: inline-block; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #04121f; background: #7dffb2; border-radius: 999px; padding: 3px 10px; }
-  .btn { display: inline-block; padding: 12px 22px; border: 0; border-radius: 12px; background: linear-gradient(180deg, #27b3ec, #1683c0); color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer; text-decoration: none; margin: 4px; box-shadow: 0 6px 18px #1683c055; }
-  .btn.ouro { background: linear-gradient(180deg, #ffd766, #f0a92a); color: #2a1a00; box-shadow: 0 6px 18px #f0a92a55; }
-  .btn.alt { background: transparent; border: 1px solid #3a6a8f; font-weight: 600; font-size: .95rem; box-shadow: none; }
-  .horarios { display: flex; gap: 8px; justify-content: center; margin: 0 0 14px; }
-  .horarios button { flex: 1; padding: 9px; border-radius: 10px; border: 2px solid #3a6a8f; background: transparent; color: #fff; font-weight: 700; cursor: pointer; }
-  .climas { flex-wrap: wrap; } .climas button { flex: 1 1 28%; font-size: .78rem; padding: 7px 4px; } .climas button[data-h="aleatorio"] { flex-basis: 100%; }
-  .horarios button.ativo { border-color: #ffcc4d; color: #ffcc4d; background: #ffcc4d14; }
-  .pontos-fim { font-size: 2.8rem; font-weight: 900; color: #ffcc4d; margin: 6px 0; font-style: italic; }
-  #touch { position: fixed; left: 0; right: 0; bottom: 16px; display: none; justify-content: space-between; align-items: flex-end; padding: 0 14px; pointer-events: none; }
-  #touch .lado { display: flex; gap: 10px; }
-  #touch .col { display: flex; flex-direction: column; gap: 10px; }
-  #touch button { pointer-events: auto; width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fff8; background: #0007; color: #fff; font-size: 1.4rem; }
-  #touch #acao { width: 110px; height: 110px; font-size: 1rem; font-weight: 900; background: #1e9bd7cc; }
-  #tuboFx { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
-    background: radial-gradient(ellipse at 60% 50%, transparent 40%, #04303acc 100%); }
-  #carregando { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; text-align: center; padding: 20px; z-index: 9; font-weight: 700; color: #cfe2f0;
-    background: radial-gradient(ellipse at 50% 35%, #1b6f8f, #0b2a3d 55%, #07151f); }
-  #carregando h1 { margin: 0; font-size: clamp(2.6rem, 9vw, 4.4rem); font-style: italic; color: #fff; letter-spacing: .01em; } #carregando h1 span { color: #ffcc4d; }
-  .trilho { width: min(260px, 60vw); height: 6px; border-radius: 6px; background: #ffffff22; overflow: hidden; }
-  .trilho i { display: block; width: 40%; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #27b3ec, #7dffb2); animation: vaivem 1.3s ease-in-out infinite alternate; }
-  @keyframes vaivem { from { transform: translateX(-60%); } to { transform: translateX(210%); } }
-  #aula { z-index: 7; background: #04121f66; }
-  #aula .cartao { border-color: #7dffb266; }
+  button, input { font-family: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--espuma); outline-offset: 2px; }
   [hidden] { display: none !important; }
-  #chat { position: fixed; left: 12px; bottom: 24px; width: min(380px, 72vw); z-index: 4; pointer-events: none; font: 600 14px/1.3 'Segoe UI', sans-serif; }
-  #chatLog { max-height: 34vh; overflow: hidden; display: flex; flex-direction: column; gap: 3px; }
-  #chatLog div { background: #04121fb3; padding: 4px 9px; border-radius: 9px; align-self: flex-start; transition: opacity .6s; text-shadow: 0 1px 2px #000; }
-  #chatLog div.velha { opacity: 0; } #chat.aberto #chatLog div.velha { opacity: .85; } #chat.aberto #chatLog { overflow-y: auto; pointer-events: auto; }
-  #chatLog b { color: #7dffb2; } #chatLog b.eu { color: #ffcc4d; } #chatLog i { font-style: normal; color: #cfe2f0; }
-  #chatForm { margin-top: 6px; pointer-events: auto; } #chatIn { width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 12px; border: 2px solid #7dffb2; background: #04121fe6; color: #fff; font: inherit; outline: none; }
-  #chatBtn { position: fixed; left: 12px; top: 46%; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff8; background: #0008; color: #fff; font-size: 1.3rem; z-index: 4; cursor: pointer; }
-  .tagNome { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 3; background: #04121fcc; color: #7dffb2; font: 800 12px 'Segoe UI', sans-serif; padding: 2px 8px; border-radius: 8px; white-space: nowrap; transition: opacity .3s; }
+  .ic { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.25em; }
+  * { scrollbar-width: thin; scrollbar-color: #f3f6f240 transparent; }
+  .largura { font-stretch: 125%; font-weight: 800; letter-spacing: -.02em; }
+  .marca { display: inline-flex; align-items: center; gap: .28em; font-stretch: 125%; font-weight: 850; letter-spacing: -.045em; line-height: 1; margin: 0; }
+  .marca svg { width: 1.05em; height: .82em; flex: none; fill: var(--verm); }
+  kbd { display: inline-block; min-width: 1.1em; padding: 1px 6px; border-radius: 4px; background: var(--espuma); color: var(--tinta); font: 700 .82em/1.45 var(--texto); text-align: center; text-shadow: none; }
+
+  /* ===== NA ÁGUA ===== */
+  .hud { position: fixed; top: calc(18px + var(--mT)); left: calc(20px + var(--mE)); right: calc(20px + var(--mD)); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 12px; z-index: 2; }
+  .hud, #painelVel, #proxMan, #remada, #tuboBarra, #qrPix, #touch, .balao, #msg, #toasts { transition: opacity .25s; }
+  body:has(.tela:not([hidden]):not(#pausa):not(#aula)) :is(.hud, #painelVel, #proxMan, #remada, #tuboBarra, #qrPix, #touch, .balao, .tagNome, #msg, #toasts, #chat, #chatBtn, #medidorAr, #dica) { opacity: 0 !important; pointer-events: none !important; visibility: hidden; }
+  .hEsq { width: min(420px, 34vw); }
+  #tipoOnda { display: block; font-size: 1.32rem; font-weight: 800; font-stretch: 112%; letter-spacing: -.02em; line-height: 1.1; text-shadow: 0 1px 2px #0009, 0 2px 14px #0008; }
+  #serie { display: block; margin-top: 2px; font-size: .78rem; opacity: .85; text-shadow: 0 1px 2px #000b, 0 1px 10px #0009; }
+  #lugar { display: block; margin-top: 4px; font-size: .84rem; font-weight: 550; text-shadow: 0 1px 2px #000b, 0 1px 10px #0009; }
+  #desafios { width: 250px; box-sizing: border-box; margin-top: 14px; background: var(--placa); border-radius: 6px; padding: 4px 12px; font-size: .82rem; font-weight: 500; backdrop-filter: blur(10px); }
+  #desafios div { display: flex; gap: 12px; justify-content: space-between; padding: 7px 0; line-height: 1.25; } #desafios div + div { border-top: 1px solid var(--linha); } #desafios em { font-style: normal; font-weight: 750; font-variant-numeric: tabular-nums; }
+  #relogioBat { position: absolute; left: 50%; transform: translateX(-50%); font-size: 2rem; font-weight: 800; font-stretch: 112%; letter-spacing: -.02em; line-height: 1; padding: 9px 18px 10px; border-radius: 6px; background: var(--placa); font-variant-numeric: tabular-nums; backdrop-filter: blur(10px); } #relogioBat.fim { background: var(--verm); }
+  #placar { width: 236px; pointer-events: auto; border-radius: 6px; background: var(--placa); backdrop-filter: blur(10px); overflow: hidden; }
+  #placar .topo { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 6px 14px; border-bottom: 1px solid var(--linha); font-size: .84rem; font-weight: 600; } #placar .topo b { font-weight: 800; font-size: 1rem; }
+  .cHud { pointer-events: auto; display: inline-grid; place-items: center; border: 0; background: none; color: var(--espuma); border-radius: 4px; font-size: 1rem; width: 36px; height: 34px; cursor: pointer; padding: 0; vertical-align: middle; } .cHud:hover { background: #f3f6f224; }
+  #placar .soma { display: flex; justify-content: space-between; align-items: flex-end; padding: 10px 14px 0; } #hBateria { font-size: 2.3rem; font-weight: 800; font-stretch: 112%; letter-spacing: -.04em; line-height: .95; font-variant-numeric: tabular-nums; }
+  .pequeno { font-size: .76rem; color: var(--nevoa); font-weight: 500; line-height: 1.3; } #placar .soma .pequeno { text-align: right; } .pequeno b { color: var(--espuma); font-weight: 750; }
+  #hNotas { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 9px 14px 12px; min-height: 18px; max-height: 40px; overflow: hidden; } #hNotas:empty::before { content: "Sua primeira nota aparece aqui"; font-size: .76rem; color: var(--nevoa); }
+  .chip { font-size: .86rem; font-weight: 550; color: var(--nevoa); font-variant-numeric: tabular-nums; } .chip.top { color: var(--espuma); font-weight: 800; box-shadow: 0 2px 0 var(--verm); } .chip.nova { animation: pisca 1.2s ease-out; }
+  @keyframes pisca { 0% { background: var(--verm); color: #fff; } 100% { background: transparent; } }
+  #bat { padding: 8px 8px 0; font-size: .9rem; } #bat .r { display: flex; justify-content: space-between; padding: 5px 7px; border-radius: 4px; font-weight: 550; } #bat .r b { font-variant-numeric: tabular-nums; font-weight: 750; } #bat .r.eu { background: var(--espuma); color: var(--tinta); font-weight: 750; } #bat .r.novo { animation: pisca 1.2s ease-out; } #bat .falta { font-size: .78rem; color: var(--nevoa); padding: 7px 7px 2px; } #bat .falta b { color: var(--espuma); }
+  #julg { border-top: 1px solid var(--linha); padding: 11px 14px 13px; transition: opacity .6s; } #julg.some { opacity: 0; } #julgTitulo { font-size: .84rem; font-weight: 700; line-height: 1.25; }
+  #juizes { display: flex; gap: 0; margin: 9px 0 8px; } .juiz { flex: 1 1 0; min-width: 0; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; } .juiz.mostra { opacity: 1; transform: none; } .juiz .band svg { width: 22px; height: 15px; border-radius: 2px; } .juiz .n { font-size: .92rem; font-weight: 750; font-variant-numeric: tabular-nums; } .juiz.descartada.mostra { opacity: .38; } .juiz.descartada .n { text-decoration: line-through; }
+  #notaFinal { font-size: 3.5rem; font-weight: 850; font-stretch: 125%; letter-spacing: -.06em; line-height: .95; font-variant-numeric: tabular-nums; opacity: 0; transform: translateY(14px); transition: opacity .3s, transform .45s cubic-bezier(.2, .9, .2, 1); } #notaFinal.mostra { opacity: 1; transform: none; }
+  #notaDesc { font-weight: 700; font-size: .86rem; min-height: 1.2em; color: var(--vermC); } #notaResumo { font-size: .8rem; line-height: 1.4; color: var(--nevoa); margin-top: 6px; } #notaResumo b { color: var(--espuma); font-weight: 650; } #notaResumo i { font-style: normal; display: block; margin-top: 4px; }
+
+  #painelVel { position: fixed; left: calc(20px + var(--mE)); bottom: calc(18px + var(--mB)); pointer-events: none; z-index: 2; text-shadow: 0 1px 2px #0008, 0 2px 18px #0009; }
+  .vel { display: flex; align-items: baseline; gap: 6px; } #hVel { font-size: 4.6rem; font-weight: 800; font-stretch: 112%; letter-spacing: -.06em; line-height: .84; font-variant-numeric: tabular-nums; } .vel small { font-size: .95rem; font-weight: 650; }
+  .nome { font-size: .95rem; font-weight: 700; margin-top: 11px; } .nivel { font-size: .82rem; font-weight: 500; margin-top: 2px; } .nivel b { font-weight: 750; }
+  .xp { height: 3px; width: 190px; background: #f3f6f247; overflow: hidden; margin: 7px 0 0; } .xp i { display: block; height: 100%; width: 0; background: var(--verm); transition: width .6s; }
+
+  #msg { position: fixed; top: 17%; left: 0; right: 0; text-align: center; font-size: clamp(26px, 3.5vw, 50px); padding: 0 14px; font-weight: 850; font-stretch: 118%; letter-spacing: -.035em; line-height: 1.05; text-shadow: 0 2px 3px #0006, 0 4px 28px #000a; pointer-events: none; text-wrap: balance; }
+  #msg small { display: table; margin: 10px auto 0; padding: .4em .8em; border-radius: 5px; background: var(--placa); text-shadow: none; font-size: .4em; font-weight: 600; font-stretch: 100%; letter-spacing: 0; line-height: 1.25; }
+  #toasts { position: fixed; top: 31%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: 8; }
+  .toast { font-size: clamp(22px, 3vw, 42px); font-weight: 850; font-stretch: 118%; letter-spacing: -.035em; line-height: 1.08; text-align: center; max-width: 88vw; text-shadow: 0 2px 3px #0007, 0 3px 26px #000b; animation: sobe 1.6s cubic-bezier(.2, .8, .2, 1) forwards; }
+  @keyframes sobe { 0% { transform: translateY(22px); opacity: 0 } 14% { transform: none; opacity: 1 } 78% { transform: none; opacity: 1 } 100% { transform: translateY(-14px); opacity: 0 } }
+  #remada, #tuboBarra { position: fixed; bottom: calc(26px + var(--mB)); left: 50%; transform: translateX(-50%); width: min(440px, 74vw); pointer-events: none; text-align: center; font-weight: 650; font-size: .96rem; line-height: 1.3; text-shadow: 0 1px 2px #000b, 0 1px 12px #000b; text-wrap: balance; }
+  .barra { position: relative; height: 8px; border-radius: 4px; background: #08161bb3; overflow: hidden; margin-top: 9px; box-shadow: 0 0 0 1px #f3f6f240; } .cheio { position: absolute; inset: 0 auto 0 0; width: 0; }
+  #remadaCheio { background: var(--espuma); } #tuboCheio { width: 100%; background: var(--verm); } #remada .zona { position: absolute; top: 0; bottom: 0; background: #74e6a88c; box-shadow: inset 2px 0 var(--verde), inset -2px 0 var(--verde); z-index: 1; }
+  #dica { position: fixed; bottom: 98px; left: 50%; transform: translateX(-50%); max-width: min(560px, 90vw); text-align: center; background: var(--placa); border-radius: 6px; padding: 9px 16px; font-size: .92rem; font-weight: 550; pointer-events: none; } #dica:empty { display: none; }
+  #proxMan { position: fixed; bottom: calc(30px + var(--mB)); left: 50%; transform: translateX(-50%); padding: 8px 16px 8px 9px; border-radius: 6px; background: var(--placa); font-weight: 700; font-size: 1.08rem; pointer-events: none; white-space: nowrap; transition: background .12s, color .12s; } #proxMan kbd { margin-right: 5px; }
+  #proxMan.perf { background: var(--verde); color: #06281a; } #proxMan.perf kbd { background: #06281a; color: var(--verde); } #proxMan.ativa { background: var(--espuma); color: var(--tinta); } #proxMan.ativa kbd { background: var(--tinta); color: var(--espuma); }
+  #medidorAr { position: fixed; right: 30px; top: 40%; text-align: center; pointer-events: none; text-shadow: 0 2px 10px #000a; } #arGraus { font-size: 2rem; font-weight: 850; font-stretch: 118%; letter-spacing: -.04em; margin-top: -2px; } #arNome { font-size: .95rem; font-weight: 700; min-height: 1.2em; }
+  #qrPix { position: fixed; right: calc(20px + var(--mD)); bottom: calc(18px + var(--mB)); width: 74px; background: #f3f6f2; color: var(--tinta); border-radius: 6px; padding: 6px 6px 5px; text-align: center; font-size: .66rem; font-weight: 700; opacity: .5; transition: opacity .25s, transform .25s; transform-origin: bottom right; cursor: pointer; z-index: 3; } #qrPix:hover { opacity: 1; transform: scale(2.1); } #qrPix svg { width: 100%; height: auto; display: block; }
+  .balao { position: fixed; left: 0; top: 0; transform: translate(-50%, -100%); background: var(--espuma); color: var(--tinta); padding: 7px 11px 8px; border-radius: 10px; font: 550 13px/1.3 var(--texto); max-width: 230px; width: max-content; box-shadow: 0 3px 14px #0005; pointer-events: none; z-index: 1; text-align: left; }
+  .balao::after { content: ""; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: var(--espuma); border-bottom: 0; } .balao b { display: block; font-size: 11.5px; font-weight: 800; } .balao.bravo { background: var(--verm); color: #fff; } .balao.bravo::after { border-top-color: var(--verm); } .balao.festa { background: #d9f7e5; } .balao.festa::after { border-top-color: #d9f7e5; }
+  .tagNome { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 1; background: var(--placa); font: 700 12px var(--texto); padding: 3px 8px; border-radius: 4px; white-space: nowrap; transition: opacity .3s; }
+  #tuboFx { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(ellipse at 60% 50%, transparent 40%, #04303acc 100%); }
+  #chat { position: fixed; left: calc(20px + var(--mE)); bottom: 175px; width: min(360px, 72vw); z-index: 4; pointer-events: none; font: 550 14px/1.35 var(--texto); } #chatLog { max-height: 34vh; overflow: hidden; display: flex; flex-direction: column; gap: 3px; } #chatLog div { background: var(--placa); padding: 5px 10px; border-radius: 6px; align-self: flex-start; transition: opacity .6s; }
+  #chatLog div.velha { opacity: 0; } #chat.aberto #chatLog div.velha { opacity: .85; } #chat.aberto #chatLog { overflow-y: auto; pointer-events: auto; } #chatLog b { font-weight: 800; } #chatLog b.eu { color: var(--vermC); } #chatLog i { font-style: normal; color: var(--nevoa); }
+  #chatForm { margin-top: 6px; pointer-events: auto; } #chatIn, #ofLogo { width: 100%; box-sizing: border-box; padding: 11px 13px; border-radius: 6px; border: 1px solid #f3f6f259; background: #08161be6; color: var(--espuma); font: 550 1rem var(--texto); outline: none; } #chatIn:focus, #ofLogo:focus { border-color: var(--espuma); }
+  #chatBtn { position: fixed; left: calc(20px + var(--mE)); top: 46%; width: 44px; height: 44px; border-radius: 6px; border: 0; background: var(--placa); color: var(--espuma); display: grid; place-items: center; font-size: 1.1rem; z-index: 4; cursor: pointer; }
+
+  /* ===== BOTÕES ===== */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 13px 22px; border: 0; border-radius: 6px; background: var(--espuma); color: var(--tinta); font-weight: 750; font-size: 1rem; cursor: pointer; text-decoration: none; transition: background .15s, color .15s, box-shadow .15s; } .btn:hover { background: #fff; } .btn:active { transform: translateY(1px); }
+  .btn.ouro { background: var(--verm); color: #fff; } .btn.ouro:hover { background: #ee4a35; } .btn.alt { background: none; color: var(--espuma); box-shadow: inset 0 0 0 1px #f3f6f259; } .btn.alt:hover { box-shadow: inset 0 0 0 1px var(--espuma); background: var(--leve); }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  /* ===== TELAS PEQUENAS (treino, pausa, apoio, oficina, resultado) ===== */
+  .tela { position: fixed; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: #08161b8f; }
+  .cartao { box-sizing: border-box; background: #0b1d23f5; border-radius: 10px; padding: 30px 32px; width: min(500px, 92vw); max-height: 94vh; overflow: auto; text-align: left; box-shadow: 0 30px 90px #000a; } .cartao h1 { margin: 0; font-size: 2.4rem; font-weight: 850; font-stretch: 118%; letter-spacing: -.045em; line-height: 1; } .cartao h2 { margin: 0 0 12px; font-size: 1.7rem; font-weight: 800; font-stretch: 112%; letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }
+  .cartao p { color: #dfe7e4; margin: 8px 0 20px; line-height: 1.55; font-weight: 450; } .cartao p b { color: #fff; } .etiqueta { display: block; font-size: .88rem; font-weight: 650; color: var(--vermC); margin-bottom: 8px; }
+  #aula { z-index: 7; background: #08161b4d; align-items: flex-end; padding-bottom: 6vh; box-sizing: border-box; } #aula .cartao { width: min(620px, 94vw); }
+  #pausa { background: #08161b80; } #pausa .cartao { background: none; box-shadow: none; text-align: center; width: auto; overflow: visible; } #pausa h1 { font-size: clamp(3rem, 9vw, 6rem); } #pausa .btn { margin-top: 6px; }
+  .valores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0 16px; } .valores button, .horarios button { border: 0; border-radius: 6px; background: #f3f6f217; color: var(--espuma); font-weight: 650; font-size: .95rem; padding: 12px 8px; cursor: pointer; transition: background .15s, box-shadow .15s; } .valores button:hover, .horarios button:hover { background: #f3f6f22e; }
+  .valores button.ativo, .horarios button.ativo { background: var(--espuma); color: var(--tinta); }
+  #apoio .cartao { width: min(400px, 92vw); } #qrApoio { background: #fff; border-radius: 6px; padding: 12px; width: 210px; box-sizing: border-box; max-width: 100%; margin: 0 auto 16px; min-height: 60px; color: #333; font-size: .8rem; } #qrApoio svg { width: 100%; height: auto; display: block; } #apoio .nota { font-size: .9rem; margin: 16px 0; } #apoio .btn { width: 100%; box-sizing: border-box; }
+  .podio { margin: 6px 0 22px; } .podio > div { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 6px; font-weight: 700; } .podio > div > span:first-child { width: 1.3em; font-size: 1.3rem; font-weight: 850; font-stretch: 118%; } .podio > div.eu { background: var(--espuma); color: var(--tinta); } .podio .ft { width: 44px; height: 44px; border-radius: 50%; background: #28444c center/cover no-repeat; } .podio .tot { margin-left: auto; font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .podio small { display: block; font-weight: 500; font-size: .82rem; opacity: .75; }
+  #oficina .cartao { width: min(620px, 94vw); padding: 24px 28px; } #ofPrevia { width: 100%; height: auto; border-radius: 6px; background: linear-gradient(#5d98a4, #1d4a55 62%, #0f2f38); display: block; cursor: grab; } .ofGrade { grid-template-columns: repeat(3, 1fr) !important; } #ofPes, input[type=range] { width: 100%; accent-color: var(--verm); }
+  .ofCores { display: flex; gap: 14px; justify-content: space-between; margin-top: 12px; font-weight: 600; font-size: .9rem; } .ofCores input { width: 46px; height: 30px; border: 0; background: none; vertical-align: middle; cursor: pointer; } #ofLogo { margin-bottom: 8px; } .ofStats { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; align-items: center; margin: 14px 0 0; font-size: .9rem; font-weight: 600; } .ofStats .barra { height: 5px; margin: 0; box-shadow: none; background: #f3f6f226; } .ofStats .barra i { display: block; height: 100%; background: var(--espuma); transition: width .25s; } .ofStats .dica { grid-column: 1 / 3; color: var(--nevoa); font-weight: 500; } #oficina .acoes { margin-top: 20px; }
+
+  /* ===== MENU: o surfista ao vivo de um lado, as opções do outro ===== */
+  #config { display: grid; grid-template-columns: 236px minmax(0, 620px) 1fr; justify-content: start; align-items: stretch; background: linear-gradient(90deg, #08161bf5 0, #08161be8 34%, #08161bb8 58%, #08161b1f 80%, #08161b00); animation: entraMenu .3s ease-out; }
+  @keyframes entraMenu { from { opacity: 0; } }
+  .mLado { display: flex; flex-direction: column; padding: 34px 0 24px 34px; box-sizing: border-box; min-height: 0; } .mLado .marca { font-size: 2rem; margin-bottom: 38px; }
+  .mAbas { display: flex; flex-direction: column; gap: 2px; } .mAbas button { display: flex; align-items: center; gap: 12px; padding: 11px 14px 11px 0; border: 0; background: none; color: var(--fraco); font-weight: 650; font-size: 1.12rem; text-align: left; cursor: pointer; transition: color .15s; position: relative; } .mAbas button:hover { color: var(--espuma); } .mAbas button.ativo { color: var(--espuma); font-weight: 800; }
+  .mAbas button.ativo::before { content: ""; position: absolute; left: -34px; top: 9px; bottom: 9px; width: 5px; background: var(--verm); }
+  .mPe { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: .74rem; line-height: 1.4; color: var(--fraco); } .mPe a { color: inherit; } .mPe button { border: 0; background: none; padding: 6px 0; color: var(--espuma); font-weight: 650; font-size: .95rem; cursor: pointer; display: flex; gap: 10px; align-items: center; } .mPe button:hover { color: var(--vermC); }
+  .mCorpo { overflow-y: auto; padding: 34px 30px 50px; scrollbar-width: thin; scrollbar-color: #f3f6f240 transparent; } .mCorpo section { animation: entra .22s ease-out; } @keyframes entra { from { opacity: 0; transform: translateX(-8px); } }
+  .mCorpo h2 { margin: 0 0 22px; font-size: 2.5rem; font-weight: 850; font-stretch: 122%; letter-spacing: -.05em; line-height: 1; }
+  .sec { display: flex; align-items: baseline; gap: 10px; font-size: 1.02rem; font-weight: 750; margin: 28px 0 11px; } h2 + .sec { margin-top: 0; } .sec small { color: var(--nevoa); font-weight: 450; font-size: .86rem; } .sec b { font-weight: 550; color: var(--nevoa); font-size: .92rem; }
+  .horarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; } .horarios.grade4 { grid-template-columns: repeat(4, 1fr); } .horarios.grade3 { grid-template-columns: repeat(3, 1fr); } .horarios small { display: block; font-weight: 450; font-size: .8rem; opacity: .75; margin-top: 2px; }
+  .jogar { list-style: none; margin: 0; padding: 0; } .jogar button { width: 100%; display: grid; grid-template-columns: 30px 1fr; gap: 0 14px; align-items: center; padding: 15px 18px; margin-bottom: 8px; border: 0; border-radius: 6px; background: #f3f6f214; color: var(--espuma); text-align: left; cursor: pointer; font-size: 1.16rem; font-weight: 750; letter-spacing: -.01em; transition: background .15s, transform .15s; } .jogar button:hover { background: #f3f6f22b; transform: translateX(4px); }
+  .jogar .ic { font-size: 1.35rem; grid-row: 1 / 3; } .jogar small { grid-column: 2; font-weight: 450; font-size: .9rem; letter-spacing: 0; color: var(--nevoa); } .jogar .forte { background: var(--verm); padding: 20px 18px; font-size: 1.45rem; font-weight: 800; font-stretch: 110%; letter-spacing: -.03em; } .jogar .forte:hover { background: #ee4a35; } .jogar .forte small { color: #ffffffe0; }
+  .jogar .simples { display: flex; padding: 13px 18px; font-size: 1rem; }
+  .mDica { margin: 10px 0 0; color: var(--nevoa); font-size: .9rem; line-height: 1.5; font-weight: 450; } .mDica b { color: var(--espuma); font-weight: 650; } .mDica:empty { display: none; }
+  .galera { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; } .galera button { position: relative; aspect-ratio: 4 / 5; border: 0; border-radius: 6px; padding: 0; overflow: hidden; background: #28444c; color: #fff; font-weight: 750; font-size: .95rem; cursor: pointer; text-align: left; } .galera .av { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.2rem; font-weight: 850; transition: transform .35s; } .galera button:hover .av { transform: scale(1.06); }
+  .galera button::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 48%, #08161bd9); border-radius: 6px; } .galera .no, .galera .eu { position: absolute; z-index: 1; left: 9px; } .galera .no { bottom: 7px; } .galera .eu { top: 8px; font-size: .74rem; font-weight: 750; background: var(--espuma); color: var(--tinta); border-radius: 3px; padding: 1px 6px; } .galera .eu:empty { display: none; } .galera button.ativo { box-shadow: 0 0 0 3px var(--espuma); } .galera button.ativo .eu { background: var(--verm); color: #fff; }
+  .ceus button { position: relative; height: 78px; padding: 0 !important; overflow: hidden; background: linear-gradient(var(--c1, #3b6a78), var(--c2, #9cc) 58%, var(--c3, #164) 59%, var(--c4, #0a333a)) !important; color: #fff !important; text-align: left; } .ceus button span { position: absolute; left: 9px; bottom: 7px; right: 6px; font-size: .86rem; font-weight: 700; line-height: 1.1; text-shadow: 0 1px 3px #000b, 0 0 8px #0008; } .ceus button:hover { filter: brightness(1.12); } .ceus button.ativo, .aguas button.ativo { box-shadow: 0 0 0 3px var(--espuma); }
+  .ceus button[data-h="chuva"]::before, .ceus button[data-h="solChuva"]::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(104deg, transparent 0 7px, #fff5 7px 8px); mask: linear-gradient(#000, transparent 75%); } .ceus button .sol { position: absolute; width: 15px; height: 15px; border-radius: 50%; background: #fff6dd; box-shadow: 0 0 14px 5px #ffe3ad99; right: 18px; }
+  .mares button { height: 88px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; text-align: left; padding: 9px 11px; position: relative; overflow: hidden; } .mares svg { position: absolute; right: 0; top: 0; width: 100%; height: 48px; fill: currentColor; opacity: .3; } .aguas button { height: 58px; text-align: left; padding: 9px 12px; color: #fff !important; font-weight: 700; } .aguas [data-agua=verde] { background: linear-gradient(120deg, #0f5a57, #38b59d) !important; } .aguas [data-agua=azul] { background: linear-gradient(120deg, #0d4170, #3f9fd3) !important; } .aguas #btnCristal { background: linear-gradient(120deg, #6b8f86, #b9cdb2) !important; color: #08261f !important; }
+  .chave { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 0; border-bottom: 1px solid var(--linha); background: none; color: var(--espuma); padding: 14px 0; font-size: 1rem; font-weight: 650; text-align: left; cursor: pointer; } .chave small { display: block; font-size: .86rem; font-weight: 450; color: var(--nevoa); margin-top: 2px; line-height: 1.35; } .chave::after { content: ""; flex: none; width: 44px; height: 24px; border-radius: 12px; background: radial-gradient(circle at 12px 12px, var(--espuma) 8px, transparent 8.6px) #f3f6f238; transition: background .2s; } .chave.ativo::after { background: radial-gradient(circle at 32px 12px, #fff 8px, transparent 8.6px) var(--verm); }
+  .nivelG { display: flex; align-items: flex-end; gap: 18px; } .nivelG .xp { width: 100%; height: 6px; margin-top: 10px; } .nivelG > b { font-size: 5.4rem; line-height: .78; font-weight: 850; font-stretch: 118%; letter-spacing: -.07em; } .nivelG > div { flex: 1; } .nivelG strong { display: block; font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; } .nivelG small { font-size: .9rem; color: var(--nevoa); }
+  .cartoesD .d { padding: 13px 0; border-bottom: 1px solid var(--linha); font-weight: 600; display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; } .cartoesD .d span { font-weight: 750; font-variant-numeric: tabular-nums; } .cartoesD .xp { width: auto; grid-column: 1 / 3; margin: 3px 0 0; }
+  .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 14px; } .numeros div { font-size: .88rem; color: var(--nevoa); } .numeros b { display: block; font-size: 2rem; font-weight: 800; font-stretch: 112%; letter-spacing: -.045em; line-height: 1.05; color: var(--espuma); font-variant-numeric: tabular-nums; }
+  .teclas div { display: grid; grid-template-columns: 116px 1fr; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--linha); font-size: .94rem; line-height: 1.4; font-weight: 450; } #ajudaTudo { margin-top: 24px; } #ajudaTudo summary { cursor: pointer; font-weight: 750; padding: 8px 0; } .mControles { margin: 8px 0 0; padding-left: 18px; color: #dfe7e4; line-height: 1.6; font-size: .92rem; } .mControles li { margin-bottom: 9px; }
+  .mDir { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding: 28px 32px 34px 0; pointer-events: none; min-width: 0; } .mFechaX { pointer-events: auto; border: 0; border-radius: 6px; background: var(--placa); color: var(--espuma); padding: 10px 14px; font-weight: 650; font-size: .95rem; cursor: pointer; display: flex; gap: 10px; align-items: center; } .mFechaX:hover { background: var(--tinta); }
+  .mQuem { text-align: right; text-shadow: 0 2px 4px #0006, 0 3px 30px #000b; } .mQuem b { display: block; font-size: clamp(2.6rem, 6vw, 5.6rem); font-weight: 880; font-stretch: 125%; letter-spacing: -.065em; line-height: .86; } .mQuem span { display: block; margin-top: 14px; font-weight: 600; font-size: 1rem; }
+
+  /* ===== ABERTURA ===== */
+  #carregando { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 0 max(7vh, 34px) max(5vw, 24px); box-sizing: border-box; z-index: 9; font-weight: 550; font-size: 1.05rem; background: linear-gradient(#7fb0ba, #c9d9d3 46%, #1c6a6c 46.2%, #0b3a40 72%, var(--tinta)); } #carregando .marca { font-size: clamp(4rem, 15vw, 12rem); margin-bottom: 26px; } #carregando .btn { margin-top: 16px; align-self: flex-start; }
+  .trilho { width: min(320px, 60vw); height: 4px; background: #f3f6f238; overflow: hidden; margin-top: 16px; } .trilho i { display: block; width: 40%; height: 100%; background: var(--verm); animation: vaivem 1.3s ease-in-out infinite alternate; } @keyframes vaivem { from { transform: translateX(-60%); } to { transform: translateX(210%); } }
+  #bv { align-items: flex-end; justify-content: flex-start; background: linear-gradient(transparent 20%, #08161be0 88%); } #bv .cartao { background: none; box-shadow: none; width: min(1080px, 100%); padding: 0 5vw 6vh; } #bv .marca { font-size: clamp(3.6rem, 13vw, 10rem); } #bv p { font-size: 1.2rem; margin: 18px 0 26px; font-weight: 550; } .passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 0 0 30px; } .passos div { border-top: 2px solid var(--espuma); padding-top: 12px; font-size: .96rem; line-height: 1.5; } .passos div > b:first-child { display: block; font-size: 1.15rem; font-weight: 800; margin-bottom: 4px; }
+
+  /* ===== CELULAR ===== */
+  #touch { position: fixed; left: 0; right: 0; bottom: calc(14px + var(--mB)); display: none; justify-content: flex-start; align-items: flex-end; gap: 10px; padding: 0 calc(16px + var(--mD)) 0 calc(16px + var(--mE)); pointer-events: none; z-index: 2; } #touch .lado { display: flex; gap: 10px; margin-right: auto; } #touch .col { display: flex; flex-direction: column; gap: 10px; }
+  #touch button { pointer-events: auto; touch-action: none; width: 62px; height: 62px; border-radius: 50%; border: 0; background: #08161b85; box-shadow: inset 0 0 0 1.5px #f3f6f280; color: var(--espuma); display: grid; place-items: center; font-size: 1.35rem; padding: 0; } #touch button:active { background: #f3f6f255; transform: scale(.94); } #touch #acao { order: 9; width: 100px; height: 100px; flex: none; font-size: 1rem; font-weight: 800; background: var(--verm); box-shadow: none; } #touch #acao:active { background: #ff5a44; }
+  .toque #touch { display: flex; } .toque #painelVel { top: calc(12px + var(--mT)); bottom: auto; } .toque #hVel { font-size: 2.7rem; } .toque .nome, .toque #painelVel .nivel, .toque #painelVel .xp { display: none; } .toque .hud { top: calc(12px + var(--mT)); right: calc(12px + var(--mD)); } .toque .hEsq { margin-left: 124px; } .toque #tipoOnda { font-size: 1rem; } .toque .cHud { width: 42px; height: 40px; }
+  .toque #remada, .toque #tuboBarra { bottom: 20px; width: min(300px, 32vw); font-size: .84rem; } .toque #dica { bottom: 104px; max-width: 46vw; font-size: .84rem; } .toque #proxMan { bottom: 24px; font-size: .92rem; padding-left: 14px; } .toque #chat { bottom: 150px; width: 50vw; } .toque #medidorAr { right: auto; left: 22px; top: 28%; } .toque #medidorAr svg { width: 90px; height: 90px; }
+  .toque #qrPix { top: calc(66px + var(--mT)); bottom: auto; right: auto; left: calc(20px + var(--mE)); width: auto; background: none; color: var(--espuma); opacity: 1; padding: 4px 0; font-size: .78rem; text-shadow: 0 1px 6px #000b; } .toque #qrPix:hover { transform: none; } .toque #qrPixImg { display: none; }
+  @media (max-height: 620px) { .mLado { padding-top: 22px; } .mLado .marca { font-size: 1.6rem; margin-bottom: 20px; } .mAbas button { padding-top: 8px; padding-bottom: 8px; font-size: 1.02rem; } .mCorpo { padding-top: 22px; } }
+  @media (max-width: 1000px) { #config { grid-template-columns: 190px minmax(0, 1fr); background: linear-gradient(90deg, #08161bfa, #08161be0); } .mDir { position: absolute; right: 0; top: 0; padding: 14px; } .mQuem, .mFechaX kbd, .mFechaX span { display: none; } .mCorpo { padding-right: 76px; } }
+  @media (max-height: 520px), (max-width: 620px) {
+    #placar { width: 172px; } #placar .topo { padding: 1px 1px 1px 11px; font-size: .78rem; } #placar .soma { padding: 6px 11px 7px; } #hBateria { font-size: 1.5rem; } .pequeno { font-size: .7rem; } #hNotas, #desafios, .soGrande { display: none !important; } #julg { padding: 8px 11px 9px; } #notaFinal { font-size: 2.3rem; } .juiz .n { font-size: .78rem; } #julgTitulo, #notaResumo, #notaDesc { font-size: .74rem; } #bat { font-size: .78rem; padding: 4px 5px 5px; } #bat .r { padding: 2px 6px; } #relogioBat { font-size: 1.25rem; padding: 6px 12px; } #lugar { font-size: .74rem; }
+    #msg { top: 24%; font-size: 24px; } #msg small { font-size: .62em; } .toast { font-size: 22px; } #toasts { top: 45%; } .cartao { padding: 20px; } .cartao h2 { font-size: 1.3rem; } .cartao p { font-size: .92rem; margin: 4px 0 14px; line-height: 1.45; }
+    #bv .marca { font-size: 3.4rem; } #bv p { font-size: 1rem; margin: 8px 0 12px; } .passos { gap: 14px; margin-bottom: 14px; } .passos div { font-size: .84rem; padding-top: 7px; line-height: 1.4; } .passos div > b:first-child { font-size: 1rem; } .mCorpo h2 { font-size: 1.8rem; margin-bottom: 14px; }
+  }
+  @media (max-height: 520px) and (min-width: 621px) { #placar { overflow: visible; } #julg { position: absolute; right: calc(100% + 8px); top: 0; width: 200px; border: 0; border-radius: 6px; background: var(--placa); } .mLado { padding: 14px 0 8px 22px; } .mLado .marca { font-size: 1.35rem; margin-bottom: 8px; } .mAbas button { padding: 6px 0; font-size: .95rem; } .mAbas button.ativo::before { left: -22px; } .mPe small { display: none; } .mCorpo { padding: 16px 70px 24px 14px; } #config { grid-template-columns: 160px minmax(0, 1fr); } }
+  @media (max-width: 620px) {
+    #config { display: flex; flex-direction: column; background: #08161bf0; } .mLado { padding: calc(14px + var(--mT)) 0 0; flex: none; } .mLado .marca { font-size: 1.4rem; margin: 0 0 8px 18px; } .mAbas { flex-direction: row; overflow-x: auto; padding: 0 10px; gap: 4px; scrollbar-width: none; border-bottom: 1px solid var(--linha); } .mAbas button { padding: 10px 9px 12px; font-size: .96rem; white-space: nowrap; } .mAbas .ic { display: none; } .mAbas button.ativo::before { left: 9px; right: 9px; width: auto; top: auto; bottom: 0; height: 3px; } .mPe small { display: none; } .mPe { position: absolute; right: 74px; top: calc(13px + var(--mT)); margin: 0; } .mCorpo { flex: 1; padding: 20px 18px 40px; } .horarios.grade4 { grid-template-columns: repeat(2, 1fr); } .horarios.ceus { grid-template-columns: repeat(3, 1fr); } .teclas div { grid-template-columns: 92px 1fr; }
+    .passos { grid-template-columns: 1fr; gap: 9px; } #bv .btn { flex: 1; padding: 13px 10px; } .toque .hEsq { margin-left: 0; margin-top: 62px; width: calc(100vw - 196px); } #tipoOnda { font-size: 1.02rem; line-height: 1.15; } .toque #qrPix { top: calc(146px + var(--mT)); } #placar { width: 156px; } #relogioBat { left: 0; transform: none; top: 56px; }
+    #touch button { width: 54px; height: 54px; } #touch #acao { width: 84px; height: 84px; font-size: .84rem; } #touch, #touch .lado, #touch .col { gap: 7px; } .toque #remada, .toque #tuboBarra { bottom: 156px; width: 84vw; } .toque #proxMan { bottom: 156px; } .toque #dica { bottom: 212px; max-width: 88vw; } .toque #chat { bottom: 214px; width: 70vw; }
+  }
+  @media (prefers-reduced-motion: reduce) { .toast, .mCorpo section, .chip.nova, #config { animation: none; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -102,160 +163,10 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="pix.js"></script>
-<style>
-  #medidorAr { position: fixed; right: 26px; top: 34%; text-align: center; pointer-events: none; text-shadow: 0 2px 6px #000a; }
-  #arGraus { font-size: 1.5rem; font-weight: 900; font-style: italic; margin-top: -4px; }
-  #arNome { font-size: .85rem; font-weight: 800; min-height: 1.2em; }
-  /* QR do PIX discreto durante o jogo */
-  #qrPix { position: fixed; right: 14px; bottom: 14px; width: 86px; background: #ffffffe0; color: #234; border-radius: 10px; padding: 5px 5px 3px;
-    text-align: center; font-size: .62rem; font-weight: 800; opacity: .55; transition: opacity .25s, transform .25s; transform-origin: bottom right; cursor: pointer; z-index: 3; }
-  #qrPix:hover { opacity: 1; transform: scale(1.9); }
-  #qrPix svg { width: 100%; height: auto; display: block; }
-  /* painel de doação (PIX) dentro do jogo */
-  #apoio .cartao { width: min(400px, 92vw); }
-  .valores { display: flex; gap: 6px; margin: 12px 0; }
-  .valores button { flex: 1; padding: 9px 4px; border-radius: 10px; border: 2px solid #3a6a8f; background: transparent; color: #fff; font-weight: 800; cursor: pointer; }
-  .valores button.ativo { border-color: #ffcc4d; color: #ffcc4d; background: #ffcc4d1a; }
-  #qrApoio { background: #fff; border-radius: 12px; padding: 10px; width: 200px; max-width: 100%; margin: 0 auto 10px; min-height: 60px; color: #333; font-size: .8rem; }
-  #qrApoio svg { width: 100%; height: auto; display: block; }
-  #apoio .nota { font-size: .85rem; opacity: .8; margin: 10px 0 4px; }
-  /* placar (canto superior direito): ondas, notas de cada onda, bateria e os juízes da última onda */
-  #placar { width: 232px; pointer-events: auto; }
-  #placar .linha { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  #btnConfig { pointer-events: auto; border: 1px solid #ffffff33; background: #ffffff14; color: #fff; border-radius: 10px; font-size: 1.1rem; width: 36px; height: 32px; cursor: pointer; }
-  #btnConfig:hover { background: #ffffff2a; }
-  #hNotas { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 4px; min-height: 22px; }
-  #hNotas:empty::before { content: "Nenhuma onda ainda"; font-size: .75rem; color: #9fb8cc; font-weight: 600; }
-  .chip { font-size: .78rem; font-weight: 800; padding: 1px 7px; border-radius: 8px; background: #ffffff14; color: #dbe9f4; border: 1px solid #ffffff22; }
-  .chip.top { background: #ffcc4d26; color: #ffcc4d; border-color: #ffcc4d88; }
-  .chip.nova { animation: pisca 1.2s ease-out; }
-  @keyframes pisca { 0% { transform: scale(1.6); background: #7dffb255; } 100% { transform: none; } }
-  .pequeno { font-size: .78rem; color: #b9d3e6; font-weight: 600; }
-  #julg { margin-top: 8px; padding-top: 8px; border-top: 1px solid #ffffff22; text-align: center; transition: opacity .6s; }
-  #julg.some { opacity: 0; }
-  #julgTitulo { font-size: .8rem; color: #7dffb2; font-weight: 800; }
-  #juizes { display: flex; gap: 3px; justify-content: center; margin: 6px 0 2px; }
-  .juiz { flex: 1 1 0; min-width: 0; padding: 4px 1px; border-radius: 8px; background: #ffffff10; border: 1px solid #ffffff22; opacity: 0; transform: translateY(8px) scale(.9); transition: all .3s; }
-  .juiz.mostra { opacity: 1; transform: none; }
-  .juiz .band svg { width: 26px; height: 17px; }
-  .juiz .n { font-size: .95rem; font-weight: 900; color: #fff; font-style: italic; }
-  .juiz.descartada { opacity: .35; }
-  .juiz.descartada .n { text-decoration: line-through; color: #ff9a9a; }
-  #notaFinal { font-size: 1.9rem; font-weight: 900; color: #ffcc4d; font-style: italic; line-height: 1.1; opacity: 0; transform: scale(.6); transition: all .45s cubic-bezier(.2,1.6,.4,1); }
-  #notaFinal.mostra { opacity: 1; transform: none; }
-  #notaDesc { color: #7dffb2; font-weight: 800; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; min-height: 1.2em; }
-  /* configurações: menu com abas */
-  #config { background: radial-gradient(ellipse at center, #04121f66, #04121fdd); backdrop-filter: blur(3px); }
-  #config .cartao.menu { width: min(720px, 94vw); height: min(600px, 92vh); padding: 0; display: flex; flex-direction: column; overflow: hidden; text-align: left;
-    background: linear-gradient(160deg, #123a5aee, #0a1f33f2 60%, #08182af5); border: 1px solid #ffffff26; }
-  .mTopo { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 10px; }
-  .mTopo h2 { margin: 0; font-size: 1.6rem; font-style: italic; letter-spacing: .01em; } .mTopo h2 span { color: #ffcc4d; }
-  .mTopo .piloto { margin-top: 2px; }
-  .mFechaX { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #ffffff33; background: #ffffff12; color: #fff; font-size: 1.05rem; cursor: pointer; }
-  .mFechaX:hover { background: #ffffff2a; }
-  .mAbas { display: flex; gap: 6px; padding: 0 20px; border-bottom: 1px solid #ffffff1c; }
-  .mAbas button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 6px 11px; border: 0; border-bottom: 3px solid transparent;
-    background: none; color: #9fb8cc; font-weight: 800; font-size: .95rem; cursor: pointer; transition: color .15s, border-color .15s; }
-  .mAbas button i { font-style: normal; font-size: 1.15rem; }
-  .mAbas button:hover { color: #fff; }
-  .mAbas button.ativo { color: #fff; border-bottom-color: #ffcc4d; }
-  .mCorpo { flex: 1; overflow-y: auto; padding: 4px 20px 14px; }
-  .mCorpo section { animation: entra .2s ease-out; }
-  @keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  #config .sec { display: flex; align-items: baseline; gap: 8px; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: #7dffb2; margin: 14px 0 8px; font-weight: 800; }
-  #config .sec small { text-transform: none; letter-spacing: 0; color: #9fb8cc; font-weight: 600; font-size: .78rem; }
-  #config .horarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 0; }
-  #config .horarios.grade4 { grid-template-columns: repeat(4, 1fr); } #config .horarios.grade3 { grid-template-columns: repeat(3, 1fr); }
-  #config .horarios button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 8px 6px;
-    border-radius: 12px; border: 1px solid #ffffff22; background: #ffffff0d; color: #e6f1f8; font-weight: 700; font-size: .85rem; line-height: 1.15; cursor: pointer;
-    transition: background .15s, border-color .15s, transform .1s; }
-  #config .horarios button i { font-style: normal; font-size: 1.35rem; line-height: 1.2; }
-  #config .horarios button small { color: #9fb8cc; font-weight: 600; font-size: .72rem; }
-  #config .horarios button:hover { background: #ffffff1c; border-color: #ffffff44; }
-  #config .horarios button:active { transform: scale(.97); }
-  #config .horarios button.ativo { border-color: #ffcc4d; color: #ffcc4d; background: #ffcc4d1c; box-shadow: inset 0 0 0 1px #ffcc4d66; }
-  #config .horarios button.ativo small { color: #ffdf8a; }
-  #config .horarios button.largo { grid-column: 1 / -1; flex-direction: row; gap: 10px; min-height: 52px; font-size: .95rem; }
-  #config .horarios button.largo small { margin-left: 4px; }
-  .galera { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-  .galera button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 9px; border-radius: 14px; border: 1px solid #ffffff22;
-    background: #ffffff0d; color: #e6f1f8; font-weight: 800; font-size: .9rem; cursor: pointer; transition: background .15s, border-color .15s, transform .1s; }
-  .galera button:hover { background: #ffffff1c; border-color: #ffffff44; transform: translateY(-2px); }
-  .galera button.ativo { border-color: #ffcc4d; color: #ffcc4d; background: #ffcc4d1c; box-shadow: 0 0 0 1px #ffcc4d66, 0 6px 18px #ffcc4d22; }
-  .galera .av { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: 1.25rem; font-weight: 900; color: #fff;
-    text-shadow: 0 1px 3px #0009; border: 2px solid #ffffff55; }
-  .galera button.ativo .av { border-color: #ffcc4d; }
-  .galera .eu { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: #ffcc4d; margin-top: -3px; min-height: .8em; }
-  .mDica { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; background: #7dffb212; border: 1px solid #7dffb233; color: #cfe2f0; font-size: .85rem; line-height: 1.45; }
-  .mControles { margin: 0; padding-left: 18px; color: #cfe2f0; line-height: 1.6; font-size: .88rem; }
-  .mControles li { margin-bottom: 6px; }
-  .mRodape { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 12px 16px 14px; border-top: 1px solid #ffffff1c; background: #04121f55; }
-  .mRodape .btn { margin: 0; padding: 10px 13px; font-size: .9rem; white-space: nowrap; }
-  @media (max-width: 560px) { #config .horarios.grade4 { grid-template-columns: repeat(2, 1fr); } .mAbas button { font-size: .8rem; flex-direction: column; gap: 2px; } }
-  #oficina .cartao { width: min(560px, 94vw); max-height: 94vh; overflow: auto; padding: 16px 20px; }
-  #oficina h2 { margin: 0 0 6px; } #oficina .sec { text-align: left; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: #7dffb2; margin: 10px 0 5px; font-weight: 800; }
-  #oficina .sec b { color: #ffcc4d; letter-spacing: 0; text-transform: none; font-size: .9rem; margin-left: 6px; }
-  #ofPrevia { width: 100%; height: auto; border-radius: 14px; background: radial-gradient(ellipse at 50% 40%, #2a6d8f, #0b2236); display: block; cursor: grab; }
-  .ofGrade { flex-wrap: wrap; } .ofGrade button { flex: 1 1 28%; font-size: .85rem; padding: 7px 4px; }
-  #ofPes { width: 100%; accent-color: #ffcc4d; }
-  .ofCores { display: flex; gap: 10px; justify-content: space-between; margin-top: 8px; color: #cfe2f0; font-weight: 700; font-size: .85rem; }
-  .ofCores input { width: 46px; height: 30px; border: 0; background: none; vertical-align: middle; cursor: pointer; }
-  #ofLogo { width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 10px; border: 2px solid #3a6a8f; background: #0b2236; color: #fff; font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
-  .ofStats { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; margin: 8px 2px 0; font-size: .8rem; color: #cfe2f0; text-align: left; }
-  .ofStats .barra { height: 8px; border-radius: 6px; background: #ffffff1c; overflow: hidden; } .ofStats .barra i { display: block; height: 100%; background: linear-gradient(90deg, #27b3ec, #7dffb2); border-radius: 6px; transition: width .25s; }
-  .ofStats .dica { grid-column: 1 / 3; color: #ffcc4d; font-weight: 700; }
-  /* nível, desafios e bateria */
-  .nivel { font-size: .78rem; color: #cfe2f0; font-weight: 700; } .nivel b { color: #ffcc4d; }
-  .xp { height: 5px; border-radius: 5px; background: #ffffff1f; overflow: hidden; margin: 3px 0 2px; } .xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffcc4d, #ff9d4d); border-radius: 5px; transition: width .6s; }
-  #desafios { margin-top: 6px; padding-top: 6px; border-top: 1px solid #ffffff1c; font-size: .8rem; font-weight: 600; color: #dbe9f4; max-width: 235px; }
-  #desafios div { display: flex; gap: 6px; justify-content: space-between; } #desafios em { font-style: normal; color: #7dffb2; font-weight: 800; white-space: nowrap; }
-  #bat { margin: 6px 0 2px; font-size: .84rem; } #bat .r { display: flex; justify-content: space-between; padding: 1px 6px; border-radius: 6px; color: #dbe9f4; } #bat .r.eu { background: #ffcc4d26; color: #ffcc4d; }
-  #bat .r.novo { animation: pisca 1.2s ease-out; } #bat .falta { font-size: .76rem; color: #7dffb2; margin-top: 3px; }
-  #relogioBat { font-size: 1.25rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; } #relogioBat.fim { color: #ff8a7d; }
-  #notaResumo { font-size: .76rem; line-height: 1.4; color: #cfe2f0; font-weight: 600; margin-top: 5px; } #notaResumo b { color: #ffcc4d; } #notaResumo i { font-style: normal; color: #7dffb2; display: block; margin-top: 2px; }
-  .cHud { pointer-events: auto; border: 1px solid #ffffff33; background: #ffffff14; color: #fff; border-radius: 10px; font-size: 1.1rem; width: 36px; height: 32px; cursor: pointer; }
-  .passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 16px; } .passos div { background: #ffffff0d; border: 1px solid #ffffff1f; border-radius: 14px; padding: 12px 8px; font-size: .86rem; line-height: 1.4; color: #cfe2f0; }
-  .passos i { display: block; font-style: normal; font-size: 1.7rem; } .passos div > b { display: block; color: #fff; font-size: .98rem; margin: 2px 0 4px; }
-  #bv .cartao { width: min(620px, 94vw); max-height: 94vh; overflow: auto; box-sizing: border-box; } #resBat .cartao { width: min(460px, 94vw); max-height: 94vh; overflow: auto; box-sizing: border-box; }
-  .podio { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 16px; } .podio div { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 12px; background: #ffffff0d; border: 1px solid #ffffff1c; font-weight: 800; text-align: left; }
-  .podio div.eu { border-color: #ffcc4d; background: #ffcc4d1c; } .podio .ft { width: 38px; height: 38px; border-radius: 50%; background: #2a6d8f center/cover no-repeat; } .podio .tot { margin-left: auto; color: #ffcc4d; font-size: 1.15rem; font-style: italic; } .podio small { display: block; color: #9fb8cc; font-weight: 600; font-size: .74rem; }
-  .cartoesD { display: flex; flex-direction: column; gap: 8px; } .cartoesD div.d { background: #ffffff0d; border: 1px solid #ffffff1c; border-radius: 12px; padding: 9px 12px; font-size: .9rem; font-weight: 700; } .cartoesD .d span { float: right; color: #ffcc4d; font-weight: 800; }
-  .numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; } .numeros div { background: #ffffff0d; border-radius: 12px; padding: 9px 6px; text-align: center; font-size: .76rem; color: #9fb8cc; font-weight: 600; } .numeros b { display: block; font-size: 1.3rem; color: #fff; }
-  .teclas { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 6px 14px; font-size: .88rem; color: #cfe2f0; } .teclas div { display: flex; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid #ffffff12; } .teclas span { flex: 0 0 104px; text-align: right; }
-  #ajudaTudo { margin-top: 14px; } #ajudaTudo summary { cursor: pointer; font-weight: 800; color: #ffcc4d; padding: 6px 0; }
-  /* CELULAR (toque): polegar esquerdo vira, polegar direito rema/bombeia/age */
-  .toque #touch { display: flex; justify-content: flex-start; gap: 10px; bottom: calc(14px + env(safe-area-inset-bottom)); padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); }
-  .toque #touch .lado { margin-right: auto; } .toque #touch #acao { order: 9; width: 100px; height: 100px; flex: none; }
-  .toque #touch button { touch-action: none; } .toque #touch button:active { background: #ffffff44; transform: scale(.94); } .toque #touch #acao:active { background: #1e9bd7; }
-  .toque #remada, .toque #tuboBarra { bottom: 18px; width: min(320px, 34vw); font-size: .8rem; } .toque #dica { bottom: 100px; max-width: 46vw; font-size: .8rem; }
-  .toque #proxMan { bottom: 24px; font-size: .85rem; padding: 5px 12px; } .toque #chat { bottom: 150px; width: 50vw; }
-  .toque #qrPix { top: 34%; bottom: auto; right: auto; left: calc(12px + env(safe-area-inset-left)); width: auto; background: #0b1f2fcc; color: #ffcc4d; border: 1px solid #ffffff1f; opacity: .9; padding: 5px 10px; font-size: .72rem; } .toque #qrPix:hover { transform: none; } .toque #qrPixImg { display: none; }
-  .toque .hud { top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); right: calc(8px + env(safe-area-inset-right)); }
-  .toque .cHud { width: 42px; height: 38px; }
-  .toque #medidorAr { right: auto; left: 22px; top: 26%; } .toque #medidorAr svg { width: 90px; height: 90px; }
-  @media (max-height: 520px), (max-width: 620px) {
-    .box { padding: 5px 10px; font-size: .8rem; line-height: 1.35; } .nome { font-size: .66rem; } #local { font-size: .74rem; } #desafios, .soGrande { display: none !important; }
-    #placar { width: 186px; } #placar .pequeno.nota2, #hNotas:empty { display: none; } #hNotas { margin: 3px 0; } .chip { font-size: .7rem; } .juiz .n { font-size: .82rem; } #notaFinal { font-size: 1.5rem; }
-    #msg { top: 25%; font-size: 22px; } #msg small { font-size: .6em; } .toast { font-size: 21px; } #toasts { top: 36%; }
-    .cartao { padding: 16px; } .cartao h1 { font-size: 1.7rem; } .cartao h2 { font-size: 1.2rem; } .cartao p { font-size: .88rem; line-height: 1.4; margin: 4px 0 10px; }
-    .passos { gap: 6px; margin: 8px 0 10px; } .passos div { padding: 7px 5px; font-size: .76rem; } .passos i { font-size: 1.3rem; }
-    #config .cartao.menu { height: 96vh; width: 98vw; } .mTopo { padding: 8px 14px 4px; } .mTopo h2 { font-size: 1.2rem; } .mTopo .piloto { display: none; } .mAbas { padding: 0 8px; gap: 0; } .mAbas button { padding: 6px 2px 7px; font-size: .74rem; flex-direction: column; gap: 1px; }
-    .mCorpo { padding: 2px 12px 10px; } .mRodape { padding: 7px 8px 8px; gap: 5px; } .mRodape .btn { padding: 8px 11px; font-size: .8rem; } .mRodape small { display: none; }
-    #aula .cartao { max-height: 94vh; overflow: auto; box-sizing: border-box; }
-  }
-  @media (max-height: 520px) and (min-width: 621px) {       /* deitado: os juízes ficam ao lado do placar, longe dos botões */
-    #placar { position: relative; } #julg { position: absolute; right: calc(100% + 8px); top: 62px; width: 190px; margin: 0; padding: 7px 9px; border: 1px solid #ffffff1f; border-radius: 12px; background: #0b1f2fd9; }
-  }
-  @media (max-width: 620px) {
-    #placar .linha:nth-of-type(n+3) { font-size: .74rem; } .hud > .box:first-child .nome { display: none; } .hud { gap: 5px; } #local { max-width: 34vw; } #lugar { display: none; } #placar { width: 150px; } .passos { grid-template-columns: 1fr; } .passos i { float: left; margin-right: 8px; } .passos div { text-align: left; }
-    .toque #touch button { width: 54px; height: 54px; } .toque #touch #acao { width: 82px; height: 82px; font-size: .82rem; } .toque #touch { gap: 7px; } .toque #touch .lado, .toque #touch .col { gap: 7px; }
-    .toque #remada, .toque #tuboBarra { bottom: 150px; width: 84vw; } .toque #proxMan { bottom: 150px; } .toque #dica { bottom: 205px; max-width: 88vw; } .toque #chat { bottom: 210px; width: 70vw; }
-  }
-  @media (prefers-reduced-motion: reduce) { .toast, .mCorpo section, .chip.nova { animation-duration: .01s; } .toast { animation: none; } }
-</style>
 </head>
 <body>
-<div id="carregando"><h1>ViSurf <span>3D</span></h1><div id="carregaTxt">🌊 Preparando o mar de Santos...</div><div class="trilho"><i></i></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol><symbol id="i-surf" viewBox="0 0 24 24"><path d="M19.5 3.5C12 5 5.5 11.5 4 20c7.5-1.5 14-8 15.5-16.5zM6.5 17.5 17 7"/></symbol><symbol id="i-trofeu" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.5c0 3 1.5 5 4 5M17 5.5h3.5c0 3-1.5 5-4 5M12 14v3.5M8 20h8"/></symbol><symbol id="i-onda" viewBox="0 0 24 24"><path d="M2 18c5 0 6-13 13-13 4 0 6.5 2.5 6.5 5.5-2-1.5-6-1-6 2.5 0 3 3 5 6.5 5z"/></symbol><symbol id="i-imagem" viewBox="0 0 24 24"><path d="M3 7h4l1.5-2.5h7L17 7h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-teclas" viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.8 6.5l-.8 2.7a2.3 2.3 0 0 1-4 .8L15 15H9l-2 2a2.3 2.3 0 0 1-4-.8l-.8-2.7A5 5 0 0 1 7 7zM8 9.5v3M6.5 11h3M16 11h.01"/></symbol><symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-cheia" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol><symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-bandeira" viewBox="0 0 24 24"><path d="M5 21V4M5 4h13l-3 4.5 3 4.5H5"/></symbol><symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/></symbol><symbol id="i-gente" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14c2 .8 3 2.5 3 5"/></symbol><symbol id="i-volta" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></symbol><symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.2C4 6.5 6 5 8 5c1.8 0 3.2 1 4 2.5C12.8 6 14.2 5 16 5c2 0 4 1.5 4 4.2C20 15 12 20 12 20z"/></symbol><symbol id="i-mandar" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 4l4 3.5M5 13v7h14v-7"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4.5 4v-4H4z"/></symbol><symbol id="i-sair" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11M17.5 8.5 21 12l-3.5 3.5"/></symbol><symbol id="i-manobra" viewBox="0 0 24 24"><path d="M20 5c-9 0-15 4-15 9 0 3 2.5 5 5.5 5S16 17 16 14s-2.5-4.5-5-4M20 5l-3.5-2M20 5l-2.5 3.2"/></symbol><symbol id="i-joelho" viewBox="0 0 24 24"><path d="M3 8c3-2.5 6-2.5 9 0s6 2.5 9 0M5 13c0 4 3 6 7 6h5M14 16l3 3-3 3"/></symbol><symbol id="i-esq" viewBox="0 0 24 24"><path d="M15 5l-8 7 8 7"/></symbol><symbol id="i-dir" viewBox="0 0 24 24"><path d="M9 5l8 7-8 7"/></symbol><symbol id="i-cima" viewBox="0 0 24 24"><path d="M5 15l7-8 7 8"/></symbol><symbol id="i-baixo" viewBox="0 0 24 24"><path d="M5 9l7 8 7-8"/></symbol><symbol id="i-oficina" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 1 5-1.5L17 7.5l.5 2 2 .5 2-2.5a4 4 0 0 1-5.5 4.5L8 20l-4-4 8-8z"/></symbol></svg>
+<div id="carregando"><h1 class="marca"><svg viewBox="0 0 42 33" aria-hidden="true"><path d="M0 33C9 32 9 0 27 0c9 0 15 6 15 14-5-6-15-5-15 3 0 8 7 14 15 16z"/></svg>ViSurf</h1><div id="carregaTxt">Preparando o mar de Santos...</div><div class="trilho"><i></i></div></div>
 <script>
   /* se algo impedir o jogo de abrir (sem internet, aparelho sem 3D), avisa em vez de ficar carregando pra sempre */
   (function () { var $c = function (t, botao) { var e = document.getElementById("carregando"); if (window.__abriu || !e) return; e.querySelector("#carregaTxt").textContent = t; if (botao) { e.querySelector(".trilho").innerHTML = ""; e.querySelector(".trilho").style.display = "none"; if (!e.querySelector("button")) { var b = document.createElement("button"); b.className = "btn"; b.textContent = "↻ Tentar de novo"; b.onclick = function () { location.reload(); }; e.appendChild(b); } } };
@@ -265,151 +176,120 @@
 </script>
 <div id="tuboFx"></div>
 <div class="hud">
-  <div class="box"><div class="nome">🏄 Will Pro Tube Rider</div>Velocidade: <b id="hVel">0 km/h</b>
-    <div class="soGrande"><div class="nivel" id="hNivel"></div><div class="xp"><i id="hXp"></i></div></div><div id="desafios"></div></div>
-  <div class="box" id="local"><div id="relogioBat" hidden>5:00</div><span id="lugar">📍 Quebra-Mar · Santos · <span id="clima"></span><br></span><span id="tipoOnda">beta</span></div>
-  <div class="box" id="placar">
-    <div class="linha"><span>🌊 Ondas<span class="soGrande" style="display:inline"> pegas</span>: <b id="hOndas">0</b></span><span style="white-space:nowrap"><button class="cHud" id="btnCheia" title="Tela cheia" hidden>⛶</button> <button id="btnConfig" class="cHud" title="Configurações (Esc)">⚙️</button></span></div>
+  <div class="hEsq"><div id="local"><span id="tipoOnda"></span><span id="lugar"><span class="soGrande">Quebra-Mar, Santos · </span><span id="clima"></span></span><span id="serie"></span></div><div id="desafios"></div></div>
+  <div id="relogioBat" hidden>5:00</div>
+  <div id="placar">
+    <div class="topo"><span>Ondas <b id="hOndas">0</b></span><span style="white-space:nowrap"><button class="cHud" id="btnCheia" title="Tela cheia" aria-label="Tela cheia" hidden><svg class="ic" aria-hidden="true"><use href="#i-cheia"/></svg></button><button id="btnConfig" class="cHud" title="Menu (Esc)" aria-label="Menu"><svg class="ic" aria-hidden="true"><use href="#i-ajustes"/></svg></button></span></div>
     <div id="bat" hidden></div>
+    <div class="soma"><b id="hBateria">0.00</b><span class="pequeno">melhor nota<br><b id="hMelhor">0.00</b></span></div>
     <div id="hNotas"></div>
-    <div class="linha"><span>Bateria: <b id="hBateria">0.00</b></span><span class="pequeno">recorde <b id="hMelhor">0.00</b></span></div>
-    <div class="pequeno nota2">soma das 2 melhores notas</div>
-    <div id="julg" hidden>
-      <div id="julgTitulo"></div>
-      <div id="juizes"></div>
-      <div id="notaFinal">0.00</div>
-      <div id="notaDesc"></div>
-      <div id="notaResumo"></div>
-    </div>
+    <div id="julg" hidden><div id="julgTitulo"></div><div id="juizes"></div><div id="notaFinal">0.00</div><div id="notaDesc"></div><div id="notaResumo"></div></div>
   </div>
 </div>
+<div id="painelVel"><div class="vel"><b id="hVel">0</b><small>km/h</small></div><div class="nome">Will Pro Tube Rider</div><div class="nivel" id="hNivel"></div><div class="xp"><i id="hXp"></i></div></div>
 <div id="msg"></div>
 <div id="toasts"></div>
 <div id="dica"></div>
 <div id="proxMan" hidden></div>
-<div id="remada" hidden>
-  <div id="remadaTxt">🌊 Onda chegando</div>
-  <div class="barra"><div class="cheio" id="remadaCheio"></div><div class="zona" id="remadaZona"></div></div>
-</div>
-<div id="tuboBarra" hidden>
-  <div>🌀 O tubo está fechando! Bombeia (<kbd>↑</kbd>) pra sair</div>
-  <div class="barra"><div class="cheio" id="tuboCheio"></div></div>
-</div>
+<div id="remada" hidden><div id="remadaTxt" hidden>Onda chegando</div><div id="remadaVis"></div><div class="barra"><div class="cheio" id="remadaCheio"></div><div class="zona" id="remadaZona"></div></div></div>
+<div id="tuboBarra" hidden><div>O tubo está fechando! Bombeia (<kbd>↑</kbd>) pra sair</div><div class="barra"><div class="cheio" id="tuboCheio"></div></div></div>
 
-<div class="tela" id="oficina" hidden>
-  <div class="cartao">
-    <h2>🏄 Oficina de pranchas</h2>
-    <canvas id="ofPrevia" width="640" height="250"></canvas>
-    <div class="ofStats" id="ofStats"></div>
-    <div class="sec">Formato</div><div class="horarios ofGrade" id="ofForma"></div>
-    <div class="sec">Tamanho <b id="ofPesTxt"></b></div><input type="range" id="ofPes" step="0.0833334">
-    <div class="sec">Quilhas</div><div class="horarios ofGrade" id="ofQuilhas"></div>
-    <div class="sec">Estampa</div><div class="horarios ofGrade" id="ofEstampa"></div>
-    <div class="ofCores"><label>Cor 1 <input type="color" id="ofCor1"></label><label>Cor 2 <input type="color" id="ofCor2"></label><label>Logo <input type="color" id="ofCorLogo"></label></div>
-    <div class="sec">Logo</div>
-    <input type="text" id="ofLogo" maxlength="22" placeholder="Seu nome ou marca">
-    <div class="horarios"><button id="ofImgBtn">🖼️ Pôr imagem/logo</button><button id="ofImgTirar">✖ Tirar imagem</button></div>
-    <input type="file" id="ofImg" accept="image/*" hidden>
-    <button class="btn alt" id="ofPadrao">↺ Prancha do Will</button>
-    <button class="btn" id="ofPronto">✔ Pronto</button>
-  </div>
-</div>
+<div class="tela" id="oficina" hidden><div class="cartao">
+  <h2>Oficina de pranchas</h2>
+  <canvas id="ofPrevia" width="640" height="250"></canvas>
+  <div class="ofStats" id="ofStats"></div>
+  <div class="sec">Formato</div><div class="horarios ofGrade" id="ofForma"></div>
+  <div class="sec">Tamanho <b id="ofPesTxt"></b></div><input type="range" id="ofPes" step="0.0833334" aria-label="Tamanho da prancha">
+  <div class="sec">Quilhas</div><div class="horarios ofGrade" id="ofQuilhas"></div>
+  <div class="sec">Estampa</div><div class="horarios ofGrade" id="ofEstampa"></div>
+  <div class="ofCores"><label>Cor 1 <input type="color" id="ofCor1"></label><label>Cor 2 <input type="color" id="ofCor2"></label><label>Logo <input type="color" id="ofCorLogo"></label></div>
+  <div class="sec">Logo</div><input type="text" id="ofLogo" maxlength="22" placeholder="Seu nome ou marca">
+  <div class="horarios"><button id="ofImgBtn">Pôr imagem</button><button id="ofImgTirar">Tirar imagem</button></div>
+  <input type="file" id="ofImg" accept="image/*" hidden>
+  <div class="acoes"><button class="btn ouro" id="ofPronto">Pronto</button><button class="btn alt" id="ofPadrao">Prancha original</button></div>
+</div></div>
+
 <div class="tela" id="config" hidden>
-  <div class="cartao menu">
-    <header class="mTopo">
-      <div><h2>ViSurf <span>3D</span></h2><div class="piloto">Will Pro Tube Rider · Quebra-Mar, Santos</div></div>
-      <button class="mFechaX" id="btnFecharX" title="Voltar pro mar (Esc)">✕</button>
-    </header>
+  <div class="mLado">
+    <div class="marca"><svg viewBox="0 0 42 33" aria-hidden="true"><path d="M0 33C9 32 9 0 27 0c9 0 15 6 15 14-5-6-15-5-15 3 0 8 7 14 15 16z"/></svg>ViSurf</div>
     <nav class="mAbas">
-      <button data-aba="surf" class="ativo"><i>🏄</i>Surfista</button>
-      <button data-aba="carreira"><i>🏆</i>Carreira</button>
-      <button data-aba="mar"><i>🌊</i>Mar</button>
-      <button data-aba="visual"><i>🎥</i>Visual</button>
-      <button data-aba="ajuda"><i>🎮</i>Ajuda</button>
+      <button data-aba="jogar" class="ativo"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Jogar</button>
+      <button data-aba="surf"><svg class="ic" aria-hidden="true"><use href="#i-surf"/></svg>Surfista</button>
+      <button data-aba="carreira"><svg class="ic" aria-hidden="true"><use href="#i-trofeu"/></svg>Carreira</button>
+      <button data-aba="mar"><svg class="ic" aria-hidden="true"><use href="#i-onda"/></svg>Mar</button>
+      <button data-aba="visual"><svg class="ic" aria-hidden="true"><use href="#i-imagem"/></svg>Imagem e som</button>
+      <button data-aba="ajuda"><svg class="ic" aria-hidden="true"><use href="#i-teclas"/></svg>Controles</button>
     </nav>
-    <div class="mCorpo">
-      <section data-pag="surf">
-        <div class="sec">Online <small id="onStatus">jogando sozinho</small></div>
-        <div class="horarios"><button id="btnSala" class="largo">🌐 Criar sala pra galera</button><button id="btnSairSala" hidden>🚪 Jogar sozinho</button></div>
-        <p class="mDica" id="onLista"></p>
-        <div class="sec">Quem é você na água? <small>a galera toda fica no mar</small></div>
-        <div id="escolhaSurf" class="galera"></div>
-        <div class="sec">Modalidade <small>cada um guarda a sua</small></div>
-        <div class="horarios" id="modalidades"><button data-mod="surf"><i>🏄</i>Surf<small>em pé</small></button><button data-mod="bodyboard"><i>🤙</i>Bodyboard<small>deitado, com nadadeira</small></button></div>
-        <div class="sec">Prancha</div>
-        <div class="horarios"><button id="btnOficina" class="largo"><i>🛠️</i>Oficina de pranchas <small id="resumoPrancha"></small></button></div>
-      </section>
-      <section data-pag="carreira" hidden>
-        <div class="sec">Seu nível</div>
-        <div class="nivel" id="cNivel" style="font-size:1rem"></div><div class="xp" style="height:9px"><i id="cXp"></i></div>
-        <div class="sec">Desafios <small>cumpriu um, entra outro</small></div><div class="cartoesD" id="cDesafios"></div>
-        <div class="sec">Bateria contra a galera</div>
-        <div class="horarios"><button id="btnBateria2" class="largo"><i>🏁</i>Disputar bateria <small>5 minutos · você e mais 3 · valem as 2 melhores notas</small></button></div>
-        <div class="sec">Seus números</div><div class="numeros" id="cNumeros"></div>
-        <div class="sec">Mostrar pra galera</div>
-        <div class="horarios"><button id="btnFoto"><i>📸</i>Tirar foto<small>tecla F</small></button><button id="btnMandar"><i>📤</i>Compartilhar recorde</button></div>
-      </section>
-      <section data-pag="mar" hidden>
-        <div class="sec">Tempo</div>
-        <div class="horarios grade4">
-          <button data-h="aleatorio" class="ativo"><i>🎲</i>Aleatório</button>
-          <button data-h="tarde"><i>☀️</i>Sol</button>
-          <button data-h="nublado"><i>☁️</i>Nublado</button>
-          <button data-h="chuva"><i>🌧️</i>Chuva</button>
-          <button data-h="solChuva"><i>🌦️</i>Sol + chuva</button>
-          <button data-h="entardecer"><i>🌅</i>Pôr do sol</button>
-          <button data-h="dourado"><i>🌇</i>Fim de tarde</button>
-          <button data-h="roxo"><i>💜</i>Pôr do sol roxo</button>
-          <button data-h="amanhecer"><i>🌄</i>Amanhecer</button>
-        </div>
-        <div class="sec">Tamanho do mar</div>
-        <div class="horarios mares grade4">
-          <button data-mar="aleatorio"><i>🎲</i>Aleatório</button>
-          <button data-mar="pequeno"><i>🌊</i>Pequeno<small>0,5–1 m</small></button>
-          <button data-mar="medio"><i>🌊🌊</i>Médio<small>1,5–2,5 m</small></button>
-          <button data-mar="grande"><i>🌊🌊🌊</i>Ondonas<small>3–5 m</small></button>
-        </div>
-        <div class="sec">Água</div>
-        <div class="horarios aguas grade3">
-          <button data-agua="verde"><i>🟢</i>Verde<small>Santos</small></button>
-          <button data-agua="azul"><i>🔵</i>Azul</button>
-          <button id="btnCristal">💎 Cristalina</button>
-        </div>
-        <p class="mDica">💎 Com a água <b>cristalina</b> (o padrão) dá pra ver o fundo: peixes coloridos, cardumes, arraias, tartarugas e estrelas-do-mar.</p>
-      </section>
-      <section data-pag="visual" hidden>
-        <div class="sec">Câmera <small>tecla C troca</small></div>
-        <div class="horarios cams grade4">
-          <button data-cam="linha"><i>🌊</i>Linha da onda</button>
-          <button data-cam="padrao"><i>🎥</i>Lateral</button>
-          <button data-cam="perto"><i>🏄</i>Atrás do Will</button>
-          <button data-cam="pov"><i>👀</i>Olhos do Will</button>
-        </div>
-        <div class="sec">Gráficos</div>
-        <div class="horarios grade3"><button data-q="normal"><i>⚡</i>Normal</button><button data-q="alta"><i>✨</i>Alta</button><button data-q="ultra"><i>💎</i>Ultra</button></div>
-        <div class="horarios" style="margin-top:8px"><button id="btnFluidez" class="largo"></button></div>
-        <p class="mDica" id="fpsAgora"></p>
-        <div class="sec">Som</div>
-        <div class="horarios"><button id="btnSom" class="largo">🔊 Som: ligado</button></div>
-      </section>
-      <section data-pag="ajuda" hidden>
-        <div class="sec">Ajuda na água</div>
-        <div class="horarios"><button id="btnCoach" class="largo">🤝 Coach: desligado</button></div>
-        <div class="horarios"><button id="btnSentar" class="largo">🪑 Esperar sentado: ligado</button></div>
-        <div class="sec">Controles</div>
-        <div class="teclas" id="teclas">
-          <div><span><kbd>←</kbd> <kbd>→</kbd></span>Remando: giram a prancha. Na onda: a prancha vai pra onde a seta aponta</div>
-          <div><span><kbd>↑</kbd></span>Rema pra frente. Na onda: bombeia (velocidade)</div>
-          <div><span><kbd>↓</kbd></span>Freia</div>
-          <div><span><kbd>Espaço</kbd></span>Rema pra pegar a onda (faixa verde), fica de pé e, lá na crista, aéreo</div>
-          <div><span><kbd>X</kbd></span>Manobra do lugar. Verde ✨ = perfeita, vale 35% a mais</div>
-          <div><span><kbd>J</kbd></span>Joelhinho: passa por baixo da espuma</div>
-          <div><span><kbd>E</kbd></span>Sai da onda</div>
-          <div class="soTeclado"><span><kbd>C</kbd> <kbd>P</kbd> <kbd>F</kbd></span>Câmera · pausa · foto</div>
-        </div>
-        <p class="mDica soTeclado">🎮 Controle de videogame também funciona: <b>analógico</b> vira, <b>gatilhos</b> bombeiam e freiam, <b>A</b> rema/levanta/aéreo, <b>X</b> manobra, <b>Y</b> joelhinho, <b>B</b> sai da onda.</p>
-        <details id="ajudaTudo"><summary>Guia completo das manobras</summary>
-        <ul class="mControles" id="guiaTudo">
+    <div class="mPe"><button id="btnApoiar"><svg class="ic" aria-hidden="true"><use href="#i-coracao"/></svg>Apoiar o jogo</button><small>Posições da orla © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small></div>
+  </div>
+  <div class="mCorpo">
+    <section data-pag="jogar">
+      <h2>Jogar</h2>
+      <div class="jogar">
+        <button class="forte" id="btnFechar"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span>Voltar pro mar</span><small>Continua de onde parou</small></button>
+        <button id="btnBateria"><svg class="ic" aria-hidden="true"><use href="#i-bandeira"/></svg><span>Bateria contra a galera</span><small>5 minutos, você e mais 3. Valem as 2 melhores notas</small></button>
+        <button id="btnTreino"><svg class="ic" aria-hidden="true"><use href="#i-livro"/></svg><span>Treino</span><small>O jogo pausa e explica cada momento</small></button>
+        <button id="btnSala"><svg class="ic" aria-hidden="true"><use href="#i-gente"/></svg><span>Criar sala pra galera</span><small id="onStatus">jogando sozinho</small></button>
+        <button id="btnSairSala" class="simples" hidden><svg class="ic" aria-hidden="true"><use href="#i-sair"/></svg><span>Sair da sala e jogar sozinho</span></button>
+        <button id="btnComecar" class="simples"><svg class="ic" aria-hidden="true"><use href="#i-volta"/></svg><span>Recomeçar a sessão</span></button>
+      </div>
+      <p class="mDica" id="onLista"></p>
+    </section>
+    <section data-pag="surf" hidden>
+      <h2>Surfista</h2>
+      <div class="sec">Quem é você na água? <small>o resto da galera fica no pico</small></div>
+      <div id="escolhaSurf" class="galera"></div>
+      <div class="sec">Modalidade <small>cada um guarda a sua</small></div>
+      <div class="horarios" id="modalidades"><button data-mod="surf">Surf<small>em pé</small></button><button data-mod="bodyboard">Bodyboard<small>deitado, com nadadeira</small></button></div>
+      <div class="sec">Prancha <small id="resumoPrancha"></small></div>
+      <div class="jogar"><button id="btnOficina" class="simples"><svg class="ic" aria-hidden="true"><use href="#i-oficina"/></svg><span>Abrir a oficina de pranchas</span></button></div>
+    </section>
+    <section data-pag="carreira" hidden>
+      <h2>Carreira</h2>
+      <div class="nivelG"><b id="cNum">1</b><div><strong id="cNivel"></strong><small id="cFalta"></small><div class="xp"><i id="cXp"></i></div></div></div>
+      <div class="sec">Desafios <small>cumpriu um, entra outro</small></div><div class="cartoesD" id="cDesafios"></div>
+      <div class="sec">Seus números</div><div class="numeros" id="cNumeros"></div>
+      <div class="sec">Mostrar pra galera</div>
+      <div class="acoes"><button class="btn ouro" id="btnBateria2"><svg class="ic" aria-hidden="true"><use href="#i-bandeira"/></svg>Disputar bateria</button><button class="btn alt" id="btnFoto"><svg class="ic" aria-hidden="true"><use href="#i-imagem"/></svg>Tirar foto</button><button class="btn alt" id="btnMandar"><svg class="ic" aria-hidden="true"><use href="#i-mandar"/></svg>Mandar recorde</button></div>
+    </section>
+    <section data-pag="mar" hidden>
+      <h2>Mar</h2>
+      <div class="sec">Tempo</div>
+      <div class="horarios grade3 ceus"><button data-h="tarde"><span>Sol</span></button><button data-h="dourado"><span>Fim de tarde</span></button><button data-h="entardecer"><span>Pôr do sol</span></button><button data-h="roxo"><span>Pôr do sol roxo</span></button><button data-h="amanhecer"><span>Amanhecer</span></button><button data-h="nublado"><span>Nublado</span></button><button data-h="chuva"><span>Chuva</span></button><button data-h="solChuva"><span>Sol com chuva</span></button><button data-h="aleatorio"><span>Sortear</span></button></div>
+      <div class="sec">Tamanho das ondas</div>
+      <div class="horarios mares grade4"><button data-mar="pequeno"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V43.75C40 43.1 52 35 78 35 c12.6 0 16.6 3.9 13.95 7.15 C88 40.2 80 42.8 84 45.05 96 46 110 46 120 46V48z"/></svg>Pequenas<small>0,5 a 1 m</small></button><button data-mar="medio"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V40.5C40 39.2 52 22 78 22 c15.2 0 19.2 7.8 15.9 14.3 C88 32.4 80 37.6 84 43.1 96 46 110 46 120 46V48z"/></svg>Médias<small>1,5 a 2,5 m</small></button><button data-mar="grande"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V36C40 33.8 52 4 78 4 c18.8 0 22.8 13.2 18.6 24.200000000000003 C88 21.6 80 30.4 84 40.4 96 46 110 46 120 46V48z"/></svg>Ondonas<small>3 a 5 m</small></button><button data-mar="aleatorio">Sortear<small>cada série</small></button></div>
+      <div class="sec">Cor da água</div>
+      <div class="horarios aguas grade3"><button data-agua="verde">Verde<small>Santos</small></button><button data-agua="azul">Azul<small>alto-mar</small></button><button id="btnCristal">Cristalina</button></div>
+      <p class="mDica">Com a água cristalina dá pra ver o fundo: peixes, arraias, tartarugas e estrelas-do-mar.</p>
+    </section>
+    <section data-pag="visual" hidden>
+      <h2>Imagem e som</h2>
+      <div class="sec">Câmera <small>a tecla C troca na hora</small></div>
+      <div class="horarios cams grade4"><button data-cam="perto">Atrás do Will</button><button data-cam="linha">Linha da onda</button><button data-cam="padrao">Lateral</button><button data-cam="pov">Olhos do Will</button></div>
+      <div class="sec">Qualidade</div>
+      <div class="horarios grade3"><button data-q="normal">Normal<small>mais leve</small></button><button data-q="alta">Alta<small>recomendada</small></button><button data-q="ultra">Ultra<small>placa forte</small></button></div>
+      <div style="height:14px"></div>
+      <button id="btnFluidez" class="chave"><span>Fluidez automática<small id="fpsAgora"></small></span></button>
+      <button id="btnSom" class="chave"><span>Som</span></button>
+    </section>
+    <section data-pag="ajuda" hidden>
+      <h2>Controles</h2>
+      <div class="teclas" id="teclas">
+        <div><span><kbd>←</kbd> <kbd>→</kbd></span>Remando, giram a prancha. Na onda, a prancha vai pra onde a seta aponta</div>
+        <div><span><kbd>↑</kbd></span>Rema pra frente. Na onda, bombeia e ganha velocidade</div>
+        <div><span><kbd>↓</kbd></span>Freia</div>
+        <div><span><kbd>Espaço</kbd></span>Rema pra pegar a onda (faixa verde), fica de pé e, lá na crista, faz o aéreo</div>
+        <div><span><kbd>X</kbd></span>Manobra do lugar. No verde sai perfeita e vale 35% a mais</div>
+        <div><span><kbd>J</kbd></span>Joelhinho: passa por baixo da espuma</div>
+        <div><span><kbd>E</kbd></span>Sai da onda</div>
+        <div class="soTeclado"><span><kbd>C</kbd> <kbd>P</kbd> <kbd>F</kbd></span>Câmera, pausa e foto</div>
+      </div>
+      <p class="mDica soTeclado">Controle de videogame também funciona: <b>analógico</b> vira, <b>gatilhos</b> bombeiam e freiam, <b>A</b> rema, levanta e faz aéreo, <b>X</b> manobra, <b>Y</b> joelhinho, <b>B</b> sai da onda.</p>
+      <div class="sec">Ajuda na água</div>
+      <button id="btnCoach" class="chave"><span>Coach<small>Um amigo te empurra na onda</small></span></button>
+      <button id="btnSentar" class="chave"><span>Esperar sentado<small>Senta na prancha enquanto a série não vem</small></span></button>
+      <details id="ajudaTudo"><summary>Guia completo das manobras</summary>
+      <ul class="mControles" id="guiaTudo">
         <li><b>Remando:</b> <kbd>←</kbd> <kbd>→</kbd> giram a prancha (dá a volta toda) · <kbd>↑</kbd> rema pra onde o bico aponta · <kbd>↓</kbd> freia · <kbd>↑</kbd> + <kbd>Espaço</kbd> = remada forte · <kbd>J</kbd> = <b>joelhinho</b> (passa por baixo da onda/espuma) · vá até o <b>pico 🎯</b>; quando a onda chega o Will vira pra praia sozinho · fique no <b>outside</b> (no inside a onda quebra na cabeça) · o marcador <b>PRÓXIMA</b> mostra o pico da onda de trás</li>
         <li><b>Sentado na prancha</b> (opção aqui em cima): <kbd>↑</kbd> ou <kbd>Espaço</kbd> deita pra remar · parado, <kbd>↓</kbd> senta de novo · sentado dá pra girar com <kbd>←</kbd> <kbd>→</kbd></li>
         <li><kbd>Espaço</kbd> no ritmo pra pegar a onda (barra na faixa verde) e de novo pra ficar de pé</li>
@@ -421,76 +301,57 @@
         <li id="ajudaBB"><b>🤙 Bodyboard</b> (escolha a modalidade na aba Surfista): <b>El rollo</b> = suba de frente e chegue no lip segurando <kbd>↑</kbd> · <b>ARS</b> = no meio do rolo, segure <kbd>↓</kbd> · <b>360</b> = <kbd>↓</kbd> + a seta da parede · <b>360 reverso</b> = <kbd>↓</kbd> + a seta da praia (vale mais no tubo) · no ar: <kbd>←</kbd>/<kbd>→</kbd> volta inteira, <kbd>↑</kbd> rola, <kbd>↓</kbd> invert (solte antes de cair) · <kbd>X</kbd> faz a do lugar</li>
         <li>Depois de cada onda, <b>reme de volta pro outside</b> (<kbd>↑</kbd>) e pegue a próxima · <kbd>C</kbd> troca a câmera · <kbd>P</kbd> pausa · <kbd>Esc</kbd> abre/fecha este painel</li>
         </ul></details>
-      </section>
-    </div>
-    <footer class="mRodape">
-      <button class="btn" id="btnFechar">🌊 Voltar pro mar</button>
-      <button class="btn ouro" id="btnBateria">🏁 Bateria</button>
-      <button class="btn alt" id="btnTreino">📘 Treino com o Will</button>
-      <button class="btn alt" id="btnComecar">🔄 Recomeçar</button>
-      <button class="btn alt" id="btnApoiar">💛 Apoiar</button>
-      <small style="flex-basis:100%;text-align:center;opacity:.55;font-size:.72rem">Posições da orla: © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap</a></small>
-    </footer>
+    </section>
   </div>
+  <div class="mDir"><button class="mFechaX" id="btnFecharX" aria-label="Voltar pro mar"><svg class="ic" aria-hidden="true"><use href="#i-fechar"/></svg><span>Voltar</span><kbd>Esc</kbd></button><div class="mQuem"><b id="mNome"></b><span id="mInfo"></span></div></div>
 </div>
 
-<div class="tela" id="apoio" hidden>
-  <div class="cartao">
-    <h2>💛 Apoie o ViSurf</h2>
-    <div class="valores" id="valoresPix">
-      <button data-v="1">R$1</button><button data-v="2">R$2</button><button data-v="5" class="ativo">R$5</button><button data-v="0">Livre</button>
-    </div>
-    <div id="qrApoio"></div>
-    <button class="btn" id="btnCopiarPix">Copiar PIX copia e cola</button>
-    <p class="nota">Doar é opcional e o jogo é de graça pra sempre. Mas um açaí pro dev ajuda muito! 🙏</p>
-    <button class="btn alt" id="btnFecharApoio">🌊 Voltar pro mar</button>
-  </div>
-</div>
+<div class="tela" id="apoio" hidden><div class="cartao">
+  <h2>Apoie o ViSurf</h2>
+  <div class="valores" id="valoresPix"><button data-v="1">R$ 1</button><button data-v="2">R$ 2</button><button data-v="5" class="ativo">R$ 5</button><button data-v="0">Livre</button></div>
+  <div id="qrApoio"></div>
+  <button class="btn ouro" id="btnCopiarPix">Copiar PIX copia e cola</button>
+  <p class="nota">Doar é opcional e o jogo é de graça pra sempre. Mas um açaí pro dev ajuda muito!</p>
+  <button class="btn alt" id="btnFecharApoio">Voltar pro mar</button>
+</div></div>
 
-<div class="tela" id="aula" hidden>
-  <div class="cartao">
-    <span class="etiqueta">📘 Treino com o Will</span>
-    <h2 id="aulaTitulo"></h2>
-    <p id="aulaTexto"></p>
-    <button class="btn ouro" id="aulaOk">Entendi! (<kbd>Espaço</kbd>)</button>
-  </div>
-</div>
+<div class="tela" id="aula" hidden><div class="cartao"><span class="etiqueta">Treino com o Will</span><h2 id="aulaTitulo"></h2><p id="aulaTexto"></p><button class="btn ouro" id="aulaOk">Entendi <kbd>Espaço</kbd></button></div></div>
 
-<div class="tela" id="pausa" hidden><div class="cartao"><h1>⏸ Pausado</h1><p>Aperte P ou toque para continuar</p><button class="btn alt" id="btnFotoP">📸 Tirar foto deste momento</button></div></div>
+<div class="tela" id="pausa" hidden><div class="cartao"><h1>Pausado</h1><p>Aperte P ou toque para continuar</p><button class="btn alt" id="btnFotoP"><svg class="ic" aria-hidden="true"><use href="#i-imagem"/></svg>Tirar foto deste momento</button></div></div>
 
 <div class="tela" id="bv" hidden><div class="cartao">
-  <h1>ViSurf <span>3D</span></h1><p>Surf no Quebra-Mar de Santos, com a galera toda na água.</p>
+  <h1 class="marca"><svg viewBox="0 0 42 33" aria-hidden="true"><path d="M0 33C9 32 9 0 27 0c9 0 15 6 15 14-5-6-15-5-15 3 0 8 7 14 15 16z"/></svg>ViSurf</h1><p>Surf no Quebra-Mar de Santos, com a galera toda na água.</p>
   <div class="passos" id="bvPassos">
-    <div><i>🎯</i><b>Vá pro pico</b><kbd>←</kbd> <kbd>→</kbd> viram a prancha e <kbd>↑</kbd> rema</div>
-    <div><i>💪</i><b>Reme no ritmo</b><span><kbd>Espaço</kbd> até a faixa verde, e de novo pra levantar</span></div>
-    <div><i>🏄</i><b>Surfe!</b>As setas apontam a prancha e <kbd>X</kbd> faz a manobra</div>
+    <div><b>Vá pro pico</b><kbd>←</kbd> <kbd>→</kbd> viram a prancha e <kbd>↑</kbd> rema</div>
+    <div><b>Reme no ritmo</b><span><kbd>Espaço</kbd> até a faixa verde, e de novo pra levantar</span></div>
+    <div><b>Surfe</b><span>As setas apontam a prancha e <kbd>X</kbd> faz a manobra</span></div>
   </div>
-  <button class="btn ouro" id="bvTreino">📘 Me ensina (treino)</button><button class="btn" id="bvMar">🌊 Direto pro mar</button>
+  <div class="acoes"><button class="btn ouro" id="bvTreino">Me ensina</button><button class="btn" id="bvMar">Direto pro mar</button></div>
 </div></div>
 <div class="tela" id="resBat" hidden><div class="cartao">
-  <span class="etiqueta">🏁 Fim da bateria</span><h2 id="resTit"></h2><div class="podio" id="podio"></div>
-  <button class="btn ouro" id="resDeNovo">🔁 Revanche</button><button class="btn" id="resLivre">🌊 Surf livre</button><button class="btn alt" id="resMandar">📤 Mandar pra galera</button>
+  <span class="etiqueta">Fim da bateria</span><h2 id="resTit"></h2><div class="podio" id="podio"></div>
+  <div class="acoes"><button class="btn ouro" id="resDeNovo">Revanche</button><button class="btn" id="resLivre">Surf livre</button><button class="btn alt" id="resMandar"><svg class="ic" aria-hidden="true"><use href="#i-mandar"/></svg>Mandar</button></div>
 </div></div>
 
 <div id="medidorAr" hidden>
   <svg viewBox="-50 -50 100 100" width="130" height="130">
-    <circle r="40" fill="#0b1f2fcc" stroke="#ffffff33" stroke-width="6"/>
-    <path d="M -30.6 -25.7 A 40 40 0 0 1 30.6 -25.7" stroke="#3ddc97" stroke-width="7" fill="none"/>
-    <path d="M 30.6 25.7 A 40 40 0 0 1 -30.6 25.7" stroke="#3ddc97" stroke-width="7" fill="none"/>
-    <text y="-44" text-anchor="middle" font-size="7" fill="#cfe2f0">0° / 360°</text><text y="49" text-anchor="middle" font-size="7" fill="#cfe2f0">180°</text>
-    <g id="agulha"><line x1="0" y1="0" x2="0" y2="-34" stroke-width="5" stroke-linecap="round" id="agulhaLinha" stroke="#3ddc97"/><circle r="5" fill="#fff"/></g>
+    <circle r="40" fill="#08161bc7" stroke="#ffffff33" stroke-width="6"/>
+    <path d="M -30.6 -25.7 A 40 40 0 0 1 30.6 -25.7" stroke="#74e6a8" stroke-width="7" fill="none"/>
+    <path d="M 30.6 25.7 A 40 40 0 0 1 -30.6 25.7" stroke="#74e6a8" stroke-width="7" fill="none"/>
+    <text y="-44" text-anchor="middle" font-size="7" fill="#f3f6f2">0° / 360°</text><text y="49" text-anchor="middle" font-size="7" fill="#f3f6f2">180°</text>
+    <g id="agulha"><line x1="0" y1="0" x2="0" y2="-34" stroke-width="5" stroke-linecap="round" id="agulhaLinha" stroke="#74e6a8"/><circle r="5" fill="#fff"/></g>
   </svg>
   <div id="arGraus">0°</div><div id="arNome">Aéreo</div>
 </div>
-<div id="qrPix" title="Curtiu? Apoie o ViSurf via PIX" hidden><div id="qrPixImg"></div>💛 Apoie · PIX</div>
+<div id="qrPix" title="Curtiu? Apoie o ViSurf via PIX" hidden><div id="qrPixImg"></div>Apoie · PIX</div>
 
-<div id="chat" hidden><div id="chatLog"></div><form id="chatForm" hidden><input id="chatIn" maxlength="140" autocomplete="off" enterkeyhint="send" placeholder="Fala com a galera… (Enter envia · Esc fecha)"></form></div>
-<button id="chatBtn" title="Chat (Enter)" hidden>💬</button>
+<div id="chat" hidden><div id="chatLog"></div><form id="chatForm" hidden><input id="chatIn" maxlength="140" autocomplete="off" enterkeyhint="send" placeholder="Fala com a galera (Enter envia, Esc fecha)"></form></div>
+<button id="chatBtn" title="Chat (Enter)" aria-label="Chat" hidden><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></button>
 <div id="touch">
-  <div class="lado"><button data-k="sobe">◀</button><button data-k="desce">▶</button></div>
+  <div class="lado"><button data-k="sobe" aria-label="Esquerda"><svg class="ic" aria-hidden="true"><use href="#i-esq"/></svg></button><button data-k="desce" aria-label="Direita"><svg class="ic" aria-hidden="true"><use href="#i-dir"/></svg></button></div>
   <button id="acao">REMAR</button>
-  <div class="col"><button id="btnSair" title="Sair da onda (E)" hidden>🚪</button><button id="btnManobra" title="Manobra (X)">🤙</button><button id="btnJoelho" title="Joelhinho (J)">🦆</button></div>
-  <div class="col"><button data-k="bomba">▲</button><button data-k="freia">▼</button></div>
+  <div class="col"><button id="btnSair" title="Sair da onda (E)" aria-label="Sair da onda" hidden><svg class="ic" aria-hidden="true"><use href="#i-sair"/></svg></button><button id="btnManobra" title="Manobra (X)" aria-label="Manobra"><svg class="ic" aria-hidden="true"><use href="#i-manobra"/></svg></button><button id="btnJoelho" title="Joelhinho (J)" aria-label="Joelhinho"><svg class="ic" aria-hidden="true"><use href="#i-joelho"/></svg></button></div>
+  <div class="col"><button data-k="bomba" aria-label="Acelerar"><svg class="ic" aria-hidden="true"><use href="#i-cima"/></svg></button><button data-k="freia" aria-label="Frear"><svg class="ic" aria-hidden="true"><use href="#i-baixo"/></svg></button></div>
 </div>
 
 <script type="module">
@@ -513,7 +374,7 @@ const TOQUE = matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|Mo
 document.documentElement.classList.toggle("toque", TOQUE);
 function adTxt(s) {                                       // no celular não existe "Espaço": troca pelos botões da tela
   if (!TOQUE || typeof s !== "string") return s;
-  return s.replace(/<kbd>Espaço<\/kbd>/g, "<b>botão azul</b>").replace(/\bEspaço(?![a-zà-ú])/g, "botão azul").replace(/<kbd>J<\/kbd>/g, "🦆").replace(/\b(Aperte|Use) J\b/g, "Toque 🦆").replace(/<kbd>X<\/kbd>(<\/b>)? ?(\(ou <kbd>Shift<\/kbd>\))?/g, "🤙$1 ").replace(/\bX faz\b/g, "🤙 faz").replace(/<kbd>E<\/kbd>/g, "🚪")
+  return s.replace(/<kbd>Espaço<\/kbd>/g, "<b>botão vermelho</b>").replace(/\bEspaço(?![a-zà-ú])/g, "botão vermelho").replace(/<kbd>J<\/kbd>/g, "<b>botão da ondinha</b>").replace(/\b(Aperte|Use) J\b/g, "Toque no botão da ondinha").replace(/<kbd>X<\/kbd>(<\/b>)? ?(\(ou <kbd>Shift<\/kbd>\))?/g, "<b>botão de manobra</b>$1 ").replace(/\bX faz\b/g, "Botão de manobra faz").replace(/<kbd>E<\/kbd>/g, "<b>botão de sair</b>")
     .replace(/↑/g, "▲").replace(/↓/g, "▼").replace(/<kbd>←<\/kbd>/g, "<kbd>◀</kbd>").replace(/<kbd>→<\/kbd>/g, "<kbd>▶</kbd>").replace(/← →/g, "◀ ▶");
 }
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -553,13 +414,20 @@ composer.addPass(bloom);
    Agora só a cena 3D é suavizada; o brilho fica na textura dele e o último passo soma, converte e corrige tudo de uma vez (mesmo resultado, bem mais leve). */
 { const q = bloom.fsQuad, desenha = q.render.bind(q); q.render = r => { if (q.material !== bloom.blendMaterial) desenha(r); }; }   // não soma na cena: quem soma é o passo final
 const grade = new ShaderPass({                       // brilho + tons de filme + correção de cor + vinheta (cara de jogo)
-  uniforms: { tDiffuse: { value: null }, tBrilho: { value: null }, uTemBrilho: { value: 1.0 }, toneMappingExposure: { value: 0.62 }, uVinheta: { value: 0.2 }, uSat: { value: 1.12 }, uQuente: { value: 0.0 }, uCurva: { value: 0.38 }, uSub: { value: 0.0 }, uTempo: { value: 0.0 }, uBlur: { value: 0.0 }, uRaios: { value: 1.0 } },
+  uniforms: { tDiffuse: { value: null }, tBrilho: { value: null }, uTemBrilho: { value: 1.0 }, toneMappingExposure: { value: 0.62 }, uVinheta: { value: 0.2 }, uSat: { value: 1.12 }, uQuente: { value: 0.0 }, uCurva: { value: 0.38 }, uSub: { value: 0.0 }, uTempo: { value: 0.0 }, uBlur: { value: 0.0 }, uRaios: { value: 1.0 }, uNit: { value: 0.0 }, uGotas: { value: 0.0 }, uPx: { value: new THREE.Vector2(1, 1) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `#include <tonemapping_pars_fragment>
-    uniform sampler2D tDiffuse; uniform sampler2D tBrilho; uniform float uTemBrilho; uniform float uVinheta; uniform float uSat; uniform float uQuente; uniform float uCurva; uniform float uSub; uniform float uTempo; uniform float uBlur; uniform float uRaios; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform sampler2D tBrilho; uniform float uTemBrilho; uniform float uVinheta; uniform float uSat; uniform float uQuente; uniform float uCurva; uniform float uSub; uniform float uTempo; uniform float uBlur; uniform float uRaios; uniform float uNit; uniform float uGotas; uniform vec2 uPx; varying vec2 vUv;
+    vec2 gota(vec2 p, float n, float sem) {                  // desvio da imagem dentro de cada gota grudada na lente
+      p.y += uTempo * 0.012 * sem; vec2 g = p * n, id = floor(g), f = fract(g) - 0.5; vec3 h = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9))) + sem) * 43758.5453);
+      float r = (0.07 + 0.2 * h.z * h.z) * step(1.0 - min(uGotas, 1.0) * 0.15, fract(h.x * 7.3 + h.y)) * min(uGotas * 1.6, 1.0); vec2 q = f - (h.xy - 0.5) * 0.45; q.y *= 0.82 - 0.25 * h.x; float l = length(q); return r < 0.02 ? vec2(0.0) : q / r * smoothstep(r, r * 0.72, l); }
     vec4 cena(vec2 p) { vec4 t = texture2D(tDiffuse, p); if (uTemBrilho > 0.5) { vec4 b = texture2D(tBrilho, p); t.rgb += b.rgb * b.a; } return sRGBTransferOETF(vec4(ACESFilmicToneMapping(t.rgb), t.a)); }
     void main(){ vec2 uvS = vUv + uSub * 0.006 * vec2(sin(vUv.y * 40.0 + uTempo * 3.0), cos(vUv.x * 33.0 + uTempo * 2.6));   // debaixo d´água tudo ondula
+      vec2 gt = vec2(0.0); if (uGotas > 0.02) { vec2 pa = vUv * vec2(uPx.y / uPx.x, 1.0); gt = gota(pa, 9.0, 1.7) + gota(pa, 19.0, 4.1); uvS = clamp(uvS - gt * vec2(0.03, 0.05), 0.002, 0.998); }
       vec4 c = cena(uvS); vec3 col = c.rgb;
+      if (uNit > 0.01) { vec3 a = cena(uvS + uPx * vec2(0.7, 0.7)).rgb, b = cena(uvS - uPx * vec2(0.7, 0.7)).rgb;
+        col = clamp(col + (col - (a + b) * 0.5) * uNit, min(col, min(a, b)), max(col, max(a, b))); }   // contorno de foto, sem halo
+      col += dot(gt, vec2(0.25, 0.6)) * 0.07 * uGotas;
       if (uBlur > 0.002) {                                   // borrão de velocidade: as bordas da tela "esticam" pro centro
         vec2 dr = (vUv - 0.5) * uBlur * 0.05; vec3 ac = col;
         for (int i = 1; i <= 6; i++) ac += cena(uvS - dr * float(i) / 6.0).rgb;
@@ -587,7 +455,7 @@ const grade = new ShaderPass({                       // brilho + tons de filme +
 });
 grade.material.toneMapped = false; grade.needsSwap = false; composer.addPass(grade);
 composer.renderTarget1.samples = 0;                     // este não é mais usado; a cena é desenhada sempre no renderTarget2
-{ const antes = grade.render; grade.render = function (...a) { const u = grade.uniforms; u.tBrilho.value = bloom.renderTargetsHorizontal[0].texture; u.uTemBrilho.value = bloom.enabled ? 1 : 0; u.toneMappingExposure.value = renderer.toneMappingExposure; antes.apply(this, a); }; }
+{ const antes = grade.render; grade.render = function (...a) { const u = grade.uniforms; u.tBrilho.value = bloom.renderTargetsHorizontal[0].texture; u.uTemBrilho.value = bloom.enabled ? 1 : 0; u.uPx.value.set(1 / composer.renderTarget2.width, 1 / composer.renderTarget2.height); u.toneMappingExposure.value = renderer.toneMappingExposure; antes.apply(this, a); }; }
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
@@ -629,6 +497,7 @@ ceuCena.material.uniforms.uFoto = { value: 1 };
 ceuCena.material.fragmentShader = "uniform float uFoto;\n" + ceuCena.material.fragmentShader.replace(/gl_FragColor\s*=\s*vec4\(\s*([a-zA-Z]+)\s*,\s*1\.0\s*\)\s*;/, (m, v) => `{ vec3 cS = ${v}; float lS = dot(cS, vec3(0.3, 0.55, 0.15)), hS = clamp(normalize(vWorldPosition - cameraPosition).y * 2.2, 0.0, 1.0);
       cS = max(mix(vec3(lS), cS, 1.35), 0.0); cS *= mix(vec3(0.8, 0.86, 0.92), vec3(0.52, 0.66, 0.86), hS); gl_FragColor = vec4(mix(${v}, cS, uFoto), 1.0); }`);   // foto de verdade: o céu tem azul, não estoura em branco
 const ceuEnv = new Sky(); ceuEnv.scale.setScalar(30000);
+ceuEnv.material.fragmentShader = ceuEnv.material.fragmentShader.replace(/gl_FragColor\s*=\s*vec4\(\s*([a-zA-Z]+)\s*,\s*1\.0\s*\)\s*;/, (m, v) => `gl_FragColor = vec4(min(${v}, vec3(3.0)), 1.0);`);   // sem o disco do sol estourado: a luz do sol já vem da luz do sol
 const cenaCeu = new THREE.Scene(); cenaCeu.add(ceuEnv);
 // PÔR DO SOL ROXO DE SANTOS: laranja no horizonte, faixa clarinha, riscos de nuvem cor-de-rosa e violeta fechando em cima
 const matRoxo = new THREE.ShaderMaterial({
@@ -670,7 +539,21 @@ const matFoto = new THREE.ShaderMaterial({
 });
 const ceuFoto = new THREE.Mesh(new THREE.SphereGeometry(5000, 48, 32), matFoto); ceuFoto.renderOrder = -5; ceuFoto.frustumCulled = false; ceuFoto.visible = false; ceuFoto.onBeforeRender = (r, sc, cam) => { ceuFoto.matrixWorld.setPosition(cam.position); ceuFoto.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, ceuFoto.matrixWorld); };
 scene.add(ceuFoto);
-new THREE.TextureLoader().load("modelos/cenario/ceu_sol.jpg", t => { t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; matFoto.uniforms.uT.value = t; if (climaAtual.foto) aplicarHorario(horario); });
+const matNuvem = new THREE.ShaderMaterial({
+  uniforms: { uT: { value: null }, uSol: { value: V3(0, 1, 0) }, uLuz: { value: new THREE.Color() }, uSom: { value: new THREE.Color() }, uH: { value: new THREE.Color() }, uSC: { value: new THREE.Color() }, uQt: { value: 0.8 } }, side: THREE.BackSide, depthWrite: false, fog: false, transparent: true, vertexShader: matRoxo.vertexShader,
+  fragmentShader: `varying vec3 vD; uniform sampler2D uT; uniform vec3 uSol, uLuz, uSom, uH, uSC; uniform float uQt;
+    void main(){ vec3 d = normalize(vD); float e = asin(clamp(d.y, 0.0, 1.0)) / 1.5707963, v = pow(max(e, 1e-4), 0.507), az = atan(d.z, d.x) - atan(uSol.z, uSol.x);
+      vec2 p = vec2(fract(az / 6.2831853 + 0.02), clamp(v, 0.002, 0.998)); vec3 q = texture2D(uT, p).rgb; q *= q; vec3 c = q / max(1.0 - q, 0.02);
+      float az2 = smoothstep(0.22, 0.62, (c.b - c.r) / max(c.b, 0.02)), lu = dot(c, vec3(0.3, 0.55, 0.15));
+      float ds = length(vec2((p.x - 0.5947) * 2.0, p.y - 0.5332)), m = (1.0 - az2) * smoothstep(0.1, 0.3, ds) * smoothstep(0.0, 0.05, e);   // tira o sol da foto
+      float s = max(dot(d, normalize(uSol)), 0.0), cheia = smoothstep(0.25, 1.5, lu);
+      vec3 col = mix(uSom, uLuz, cheia * (0.55 + 0.45 * pow(s, 1.5))); col += uSC * (pow(s, 5.0) * 0.55 * (0.35 + 0.65 * (1.0 - m * 0.7)) + pow(s, 40.0) * 0.8);
+      col = mix(col, uH, exp(-e * 9.0) * 0.75);
+      gl_FragColor = vec4(col, m * uQt); }`,
+});
+const ceuNuvem = new THREE.Mesh(new THREE.SphereGeometry(4900, 48, 32), matNuvem); ceuNuvem.renderOrder = -4.5; ceuNuvem.frustumCulled = false; ceuNuvem.visible = false; ceuNuvem.onBeforeRender = (r, sc, cam) => { ceuNuvem.matrixWorld.setPosition(cam.position); ceuNuvem.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, ceuNuvem.matrixWorld); };
+scene.add(ceuNuvem);
+new THREE.TextureLoader().load("modelos/cenario/ceu_sol.jpg", t => { t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; matFoto.uniforms.uT.value = matNuvem.uniforms.uT.value = t; aplicarHorario(horario); });
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
 const luzSol = new THREE.DirectionalLight(0xffe2bd, 2.6); scene.add(luzSol); scene.add(luzSol.target);
@@ -701,6 +584,8 @@ function aplicarHorario(nome) {
   }
   matRoxo.uniforms.uSol.value.copy(SOL); ceuRoxo.visible = ceuRoxoEnv.visible = !!h.roxo; ceuCena.visible = ceuEnv.visible = !h.roxo;
   const comCeuFoto = !!h.foto && !!matFoto.uniforms.uT.value; ceuFoto.visible = comCeuFoto; if (comCeuFoto) { ceuCena.visible = false; matFoto.uniforms.uSol.value.copy(SOL); matFoto.uniforms.uH.value.set(h.ceuH); }
+  const comNuvemFoto = !comCeuFoto && !h.roxo && h.teto < 0.5 && !!matNuvem.uniforms.uT.value; ceuNuvem.visible = comNuvemFoto;
+  if (comNuvemFoto) { const u = matNuvem.uniforms, k = 0.9; u.uSol.value.copy(SOL); u.uLuz.value.set(h.nuvem).multiplyScalar(k * 1.15); u.uSom.value.set(h.nuvem).lerp(_cS.set(h.ceuZ), 0.62).multiplyScalar(k * 0.5); u.uH.value.set(h.ceuH).multiplyScalar(k * 0.85); u.uSC.value.set(h.solCor); u.uQt.value = 0.62 + 0.35 * h.nuvens; }
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(cenaCeu); scene.environment = envRT.texture; scene.environmentIntensity = h.env;
   renderer.toneMappingExposure = h.exp; scene.fog.color.set(h.fog);
@@ -712,7 +597,7 @@ function aplicarHorario(nome) {
     u.uChuva.value = h.chuva; u.uVento.value = h.vento; u.uBrilho.value = h.brilho;
   }
   U_MAR_AMP.value = 0.75 + 0.75 * h.vento;
-  for (const n of nuvens) { n.material.color.set(h.nuvem); n.visible = !comCeuFoto && n.userData.ordem < h.nuvens; n.material.opacity = n.userData.op * (0.55 + 0.45 * h.nuvens); }
+  for (const n of nuvens) { n.material.color.set(h.nuvem); n.visible = !comCeuFoto && !comNuvemFoto && n.userData.ordem < h.nuvens; n.material.opacity = n.userData.op * (0.55 + 0.45 * h.nuvens); }
   U_NOITE.value = h.noite; grade.uniforms.uQuente.value = h.quente; grade.uniforms.uSat.value = h.sat;
   { const k = clamp((h.exp - 0.45) / 0.17, 0, 1) * (1 - 0.6 * h.noite); grade.uniforms.uCurva.value = 0.38 * k; ceuCena.material.uniforms.uFoto.value = k; }   // tempo escuro já é escuro: a curva só entra com sol
   bloom.strength = h.noite ? 0.55 : 0.32; bloom.threshold = h.noite ? 0.75 : 0.9;
@@ -839,22 +724,24 @@ function texturaDeck() {                                // arte da prancha do Wi
 }
 
 /* =================== ÁGUA (shader próprio: reflexo, translucidez e espuma) =================== */
-function texturaEspuma(N = 256) {
-  // espuma de verdade é feita de bolhas: células de Voronoi dão a "renda" e os "couve-flores" da espuma
-  const pts = (n) => Array.from({ length: n }, () => [Math.random() * N, Math.random() * N]);
-  const P1 = pts(46), P2 = pts(170);
-  const worley = (P, x, y) => { let f1 = 1e9, f2 = 1e9; for (const [px, py] of P) { let dx = Math.abs(px - x), dy = Math.abs(py - y); dx = Math.min(dx, N - dx); dy = Math.min(dy, N - dy); const d = dx * dx + dy * dy; if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d; } return [Math.sqrt(f1), Math.sqrt(f2)]; };
-  const dados = new Uint8Array(N * N * 4), c1 = N / Math.sqrt(P1.length), c2 = N / Math.sqrt(P2.length);
+function texturaEspuma(N = 512) {
+  // espuma de verdade é bolha dentro de bolha: três tamanhos de célula, com a borda torcida pra nada parecer desenhado no compasso
+  const grade = n => { const P = new Float32Array(n * n * 2); for (let i = 0; i < P.length; i++) P[i] = Math.random(); return { n, P }; }, G1 = grade(7), G2 = grade(15), G3 = grade(41), _r = [0, 0];
+  const worley = (G, u, v) => { const n = G.n, x = u * n, y = v * n, cx = Math.floor(x), cy = Math.floor(y); let f1 = 9, f2 = 9;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const k = (((cy + j) % n + n) % n * n + ((cx + i) % n + n) % n) * 2, dx = cx + i + G.P[k] - x, dy = cy + j + G.P[k + 1] - y, d = dx * dx + dy * dy; if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d; }
+    _r[0] = Math.sqrt(f1); _r[1] = Math.sqrt(f2); return _r; };
+  const sst = (e0, e1, v) => { const t = clamp((v - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }, T = 6.2832, dados = new Uint8Array(N * N * 4);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const [a1, a2] = worley(P1, x, y), [b1, b2] = worley(P2, x, y), k = (y * N + x) * 4;
-    const sst = (e0, e1, v) => { const t = clamp((v - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
-    const renda = sst(0.42, 0.95, a1 / (c1 * 0.75)) * 0.75 + sst(0.3, 0.9, b1 / (c2 * 0.75)) * 0.4;   // rede branca com buracos redondos de água
-    dados[k] = renda * 255; dados[k + 1] = clamp(a1 / (c1 * 0.75), 0, 1) * 255; dados[k + 2] = clamp(b1 / (c2 * 0.75), 0, 1) * 255;
-    dados[k + 3] = clamp((1 - sst(0.02, 0.42, (a2 - a1) / c1)) * 0.8 + (1 - sst(0.0, 0.45, (b2 - b1) / c2)) * 0.3, 0, 1) * 255;   // fios finos entre as bolhas (a rede da espuma velha)
+    const u0 = x / N, v0 = y / N, k = (y * N + x) * 4, u = u0 + 0.013 * Math.sin(T * (3 * v0 + 0.3)) + 0.006 * Math.sin(T * (9 * v0 + 2 * u0)), v = v0 + 0.013 * Math.sin(T * (2 * u0 + 0.7)) + 0.006 * Math.sin(T * (8 * u0 - 3 * v0));
+    const [a1, a2] = worley(G1, u, v), [b1, b2] = worley(G2, u, v), [c1, c2] = worley(G3, u + 0.004 * Math.sin(T * 13 * v0), v);
+    const fioA = 1 - sst(0.02, 0.36, a2 - a1), fioB = 1 - sst(0, 0.4, b2 - b1), fioC = 1 - sst(0, 0.5, c2 - c1);
+    dados[k] = (sst(0.42, 0.95, a1 / 0.75) * 0.75 + sst(0.3, 0.9, b1 / 0.75) * 0.4) * 255 | 0; dados[k + 1] = clamp(a1 / 0.75 * 0.68 + b1 / 0.75 * 0.17 + c1 / 0.75 * 0.17, 0, 1) * 255; dados[k + 2] = clamp(b1 / 0.75 * 0.7 + c1 / 0.75 * 0.3, 0, 1) * 255;
+    dados[k + 3] = clamp(fioA * (0.62 + 0.2 * fioC) + fioB * (0.24 + 0.12 * fioC) + fioC * 0.13, 0, 1) * 255;
   }
   const t = new THREE.DataTexture(dados, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 }
 const normalAgua = texturaNormal(), manchas = texturaManchas(), texEspuma = texturaEspuma();
+texEspuma.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 for (const t of [normalAgua, manchas]) { t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; }   // o mar lá longe não vira borrão
 // ondulação do mar: soma de ondas (comprimento, altura, direção, fase) andando pra praia na velocidade de águas profundas
 const ONDAS_MAR = [[31,0.12,0.15,0],[19,0.08,-0.42,1.7],[12.5,0.05,0.55,4.1],[8.3,0.034,-0.8,2.6],[5.4,0.021,1,5.3],[3.6,0.012,-1.2,0.9]];
@@ -905,9 +792,11 @@ const GLSL_RENDA = `
     if (F < 0.012) return vec3(0.0);
     vec4 g = texture2DGradEXT(uEspuma, a, ax, ay), f = texture2DGradEXT(uEspuma, b, bx, by), m = texture2DGradEXT(uEspuma, c, cx, cy);
     float fio = g.a * 0.5 + f.a * 0.36 + m.a * 0.2 + g.g * 0.12;
-    float k = clamp(F * (1.0 + tr * 1.3), 0.0, 1.0), lim = mix(0.8, 0.1, pow(k, 0.75));
-    float cob = smoothstep(lim, lim + 0.3, fio) * smoothstep(0.0, 0.12, k);
-    return vec3(cob * mix(0.6, 0.95, k), k, 0.25 + (1.0 - f.g) * 0.4 + (1.0 - m.g) * 0.4 - g.g * 0.1);
+    float k = clamp(F * (1.0 + tr * 1.3), 0.0, 1.0), lim = mix(0.82, 0.2, pow(k, 0.85));
+    float pertoE = 1.0 - smoothstep(6.0, 34.0, distance(p, cameraPosition.xz)), mi = 0.0;
+    if (pertoE > 0.0) { mi = texture2DGradEXT(uEspuma, q.yx * 2.3 + 0.17, px.yx * 2.3, py.yx * 2.3).a - 0.42; fio += mi * 0.3 * pertoE; }   // de perto aparecem as bolhinhas
+    float cob = smoothstep(lim, lim + mix(0.26, 0.14, pertoE), fio) * smoothstep(0.0, 0.12, k);
+    return vec3(cob * mix(0.6, 0.95, k), k, 0.25 + (1.0 - f.g) * 0.4 + (1.0 - m.g) * 0.4 - g.g * 0.1 + mi * 0.35 * pertoE);
   }`;
 const VERT_AGUA = `
   #ifdef ONDA
@@ -975,16 +864,16 @@ const FRAG_AGUA = `
     vec2 d = (nm1.xy * 0.75 * perto + nm2.xy * 0.4) * 0.15 * mix(0.75, 1.2, rajada);
     vec3 nm3 = texture2D(uNormal, pr.yx * 0.23 + vec2(uTempo * 0.05, -uTempo * 0.045)).xyz * 2.0 - 1.0;
     d += nm3.xy * (0.03 + 0.12 * uVento) * perto * crespo;                // marola do vento
-    vec3 nm4 = texture2D(uNormal, vWPos.xz * 0.85 + vec2(uTempo * 0.11, uTempo * 0.07)).xyz * 2.0 - 1.0;
-    d += nm4.xy * 0.07 * crespo * (1.0 - smoothstep(8.0, 80.0, dist));   // ondinhas capilares: o sol pisca nelas
+    float longeC = smoothstep(10.0, 70.0, dist);
+    vec3 nm4 = texture2D(uNormal, vWPos.xz * 0.62 + vec2(uTempo * 0.11, uTempo * 0.07)).xyz * 2.0 - 1.0;
+    d += (nm4.xy * 0.15 * (1.0 - longeC) + (nm3.xy * 0.2 + nm1.xy * 0.16) * longeC) * mix(0.6, 1.3, rajada) * (0.7 + 0.6 * uVento);   // ondinhas capilares perto; longe, a mesma marola em escala maior (sem leitura extra)
     // marola nítida (calculada, não textura): cristas definidas que quebram o reflexo do sol em mil pontinhos
     vec2 chop = vec2(0.0);
     #define CH(L, A, ang, ph) { float k = 6.2832 / L; vec2 dd = vec2(sin(ang), cos(ang)); float f = k * dot(dd, vWPos.xz) - sqrt(9.81 * k) * uTempo + ph; chop += A * k * cos(f) * dd * (1.0 - smoothstep(L * 10.0, L * 35.0, dist)); }
-    CH(4.1, 0.05, 0.3, 1.0) CH(2.7, 0.034, -0.7, 2.3) CH(1.9, 0.024, 1.1, 4.4) CH(1.3, 0.016, -1.4, 0.7) CH(0.9, 0.011, 0.6, 3.1) CH(0.63, 0.008, -0.25, 5.2)
+    if (dist < 144.0) { CH(4.1, 0.05, 0.3, 1.0) CH(2.7, 0.034, -0.7, 2.3) CH(1.9, 0.024, 1.1, 4.4) CH(1.3, 0.016, -1.4, 0.7) CH(0.9, 0.011, 0.6, 3.1) CH(0.63, 0.008, -0.25, 5.2) }
     d -= chop * crespo * 0.8;
     d -= mo.yz * vec2(1.0, 1.0);                                           // inclinação das ondas compridas
-    float gotas = texture2D(uManchas, vWPos.xz * 0.6 + vec2(fract(uTempo * 3.1) * 7.0, fract(uTempo * 2.3) * 5.0)).r;
-    d += (gotas - 0.5) * 0.4 * uChuva;                                     // pingos de chuva batendo na água
+    if (uChuva > 0.0) d += (texture2D(uManchas, vWPos.xz * 0.6 + vec2(fract(uTempo * 3.1) * 7.0, fract(uTempo * 2.3) * 5.0)).r - 0.5) * 0.4 * uChuva;                                     // pingos de chuva batendo na água
     // swell: linhas longas de ondulação vindo em direção à praia
     float swell = cos((vWPos.z - uTempo * 5.2) * 0.055) * 0.1 * smoothstep(165.0, 110.0, vWPos.z);
     #ifdef ONDA
@@ -1002,7 +891,8 @@ const FRAG_AGUA = `
     N = normalize(N + Bx * d.x + Tz * d.y);
     vec3 V = normalize(cameraPosition - vWPos), L = normalize(uSol);
     float fres = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
-    vec3 R = reflect(-V, N);
+    fres *= 1.0 - 0.34 * smoothstep(30.0, 320.0, dist);                   // mar crespo ao longe reflete menos que espelho: fica mais fundo que o céu
+    vec3 R = reflect(-V, N); R.y = abs(R.y);
     vec3 refl = ceu(R) + uSolCor * pow(max(dot(R, L), 0.0), 6.0) * 0.14 * uBrilho;   // halo do sol espalhado na água
     float spec = (pow(max(dot(R, L), 0.0), 420.0) * 14.0 + pow(max(dot(R, L), 0.0), 40.0) * 0.2 + pow(max(dot(R, L), 0.0), 2600.0) * 10.0) * uBrilho;
     float alt = vDados.z + mo.x * 0.35 * (1.0 - smoothstep(60.0, 160.0, dist));
@@ -1048,10 +938,11 @@ const FRAG_AGUA = `
       // ESPUMA MARMORIZADA: restos de espuma esticados pela parede, subindo com a água (linhas finas, tipo mármore)
       vec2 mu = vec2(vUv.x * 4.2 + sin(vUv.y * 2.1 + vUv.x * 0.7) * 0.25, vUv.y * 0.16 + uTempo * 0.03);   // esticada parede acima (a água sobe e estica a espuma)
       float m1 = texture2D(uManchas, mu).r, m2 = texture2D(uManchas, mu * vec2(1.9, 1.5) + vec2(0.37, -uTempo * 0.02)).r;
-      float marm = (1.0 - smoothstep(0.0, 0.03, abs(m1 - 0.5))) * 0.85 + (1.0 - smoothstep(0.0, 0.022, abs(m2 - 0.52))) * 0.55;
+      vec2 mr = vec2(vUv.x * 0.62 + sin(vUv.y * 2.3 + vUv.x * 0.9) * 0.05, vUv.y * 0.2 + uTempo * 0.05);
+      float marm = smoothstep(0.34, 0.8, texture2D(uEspuma, mr * vec2(1.7, 1.5)).a) * smoothstep(0.42, 0.72, m1 * 0.65 + m2 * 0.35) * 1.5;   // rede de espuma esticada, em manchas (não em toda a parede)
       marm += smoothstep(0.78, 0.9, texture2D(uManchas, mu * vec2(3.1, 2.4) + vec2(0.71, 0.13)).r) * 0.35;   // manchinhas de espuma soltas
       float naFace = (1.0 - vDados.x) * smoothstep(0.28, 0.5, alt) * (1.0 - 0.65 * vDados.y) * (1.0 - plano);
-      cor = mix(cor, vec3(0.86, 0.92, 0.94) * (0.55 + 0.45 * max(dot(N, L), 0.0)), clamp(marm, 0.0, 1.0) * 0.12 * naFace);
+      cor = mix(cor, vec3(0.86, 0.92, 0.94) * (0.55 + 0.45 * max(dot(N, L), 0.0)), clamp(marm, 0.0, 1.0) * 0.17 * naFace);
       float f = vDados.x;
       // ESPUMA DA PARTE QUEBRADA: bolos de três tamanhos rolando (em metros), com luz de um lado e sombra do outro
       vec2 pm = vec2(vWPos.x, vUv.y * 7.0 - uTempo * 1.1);
@@ -1063,11 +954,13 @@ const FRAG_AGUA = `
       vec4 e1 = texture2DGradEXT(uEspuma, g1, dx * 0.15, dy * 0.15), e2 = texture2DGradEXT(uEspuma, g2, dx.yx * 0.41, dy.yx * 0.41), e3 = texture2DGradEXT(uEspuma, g3, dx * 1.13, dy * 1.13);
       float h1 = 1.0 - e1.g, h2 = 1.0 - e2.g, h3 = 1.0 - e3.g;
       float relevo = (h1 - (1.0 - texture2DGradEXT(uEspuma, g1 + luz2, dx * 0.15, dy * 0.15).g)) * 1.3 + (h2 - (1.0 - texture2DGradEXT(uEspuma, g2 + luz2.yx, dx.yx * 0.41, dy.yx * 0.41).g)) * 1.0;
-      float puf = h1 * 0.4 + h2 * 0.35 + h3 * 0.25;
+      float pE = 1.0 - smoothstep(5.0, 30.0, dist), h4 = 0.5; if (pE > 0.0) h4 = 1.0 - texture2DGradEXT(uEspuma, pm.yx * 3.3 + vec2(uTempo * 0.1, 0.0), dx.yx * 3.3, dy.yx * 3.3).g;
+      relevo += (h3 - 0.5) * 0.45;
+      float puf = h1 * 0.4 + h2 * 0.35 + h3 * 0.25 + (h4 - 0.5) * 0.4 * pE;
       esp = smoothstep(0.98 - f * 1.3, 1.2 - f * 1.15, 0.35 + (h1 * 0.2 + h2 * 0.35 + h3 * 0.45) * 0.75 + e3.a * 0.16);   // onde tem menos espuma ela rasga em pedaços e fios
       float lamb = 0.74 + 0.34 * max(dot(normalize(vWN), L), 0.0);
       float claroE = clamp(0.5 + relevo * 1.25 + (puf - 0.45) * 0.75, 0.0, 1.0) * (0.72 + 0.28 * smoothstep(0.24, 0.5, alt));   // fresta e pé da espuma na sombra
-      corEsp = mix(mix(uRaso, vec3(0.58, 0.69, 0.74), 0.8), vec3(1.0), smoothstep(-0.05, 0.62, claroE)) * lamb * mix(vec3(1.0), uSolCor, 0.2);
+      corEsp = mix(mix(uRaso, vec3(0.5, 0.63, 0.69), 0.82), vec3(1.0), smoothstep(-0.02, 0.8, claroE)) * lamb * mix(vec3(1.0), uSolCor, 0.2);
       corEsp += uSSS * 0.3 * contra * (1.0 - puf) * f;                      // contraluz atravessando a espuma fina
       }
       cor = mix(cor, corEsp, esp);
@@ -1095,6 +988,9 @@ const FRAG_AGUA = `
       #endif
       alfa = max(alfa, max(rm.x, rm.y * 0.6));
     }
+    #ifdef ONDA
+      { float pc = distance(vWPos, cameraPosition); if (vDados.y > 0.2 && pc < 3.4) { float fu = texture2DLodEXT(uEspuma, vec2(vWPos.x * 0.55, vUv.y * 1.7 + uTempo * 0.7), 1.0).a * 0.6 + texture2DLodEXT(uEspuma, vec2(vWPos.x * 1.9, vUv.y * 5.0 + uTempo * 1.6), 1.0).b * 0.4, li = 1.0 - smoothstep(1.0, 3.4, pc) * 1.05; alfa *= smoothstep(li - 0.06, li + 0.06, fu); } }   // lábio colado na câmera se abre em fios (sem discard: ele desliga o corte de profundidade da placa)
+    #endif
     gl_FragColor = vec4(cor, alfa);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -1180,7 +1076,7 @@ function limparTrem() { fila.concat(passadas).forEach(largarOnda); fila = []; pa
 const surgeOnda = z => smoothstepJS(-100, -72, z);         // lá fora ela é uma lombada do mar; chegando perto vira a malha da onda (a soma das duas não muda)
 function alturaCrescendo() { return lerp(onda.alt0, onda.altMax, Math.pow(clamp((onda.z - onda.zSpawn) / Math.max(onda.zQuebra - onda.zSpawn, 1), 0, 1), 1.6)); }
 function madura() { return onda.quebrou ? 1 : 0.32 + 0.68 * Math.pow(clamp((onda.z - onda.zSpawn) / Math.max(onda.zQuebra - onda.zSpawn, 1), 0, 1), 1.6); }   // o quanto ela já ficou em pé (1 = quebrando): é isso que diz se dá pra pegar
-function textoOnda() { $("tipoOnda").textContent = `${onda.tipo.emoji} ${onda.tam ? onda.tam.nome + " · " : ""}${onda.tipo.nome}` + (onda.total && !modoTreino ? ` · série ${onda.n}/${onda.total}` : ""); }
+function textoOnda() { $("tipoOnda").textContent = `${onda.tipo.emoji} ${onda.tam ? onda.tam.nome + " · " : ""}${onda.tipo.nome}` + ""; $("serie").textContent = onda.total && !modoTreino ? `Onda ${onda.n} de ${onda.total} da série` : ""; }
 
 function novaOnda(...a) { aposentarOnda(); montarOnda(...a); textoOnda(); }
 function montarOnda(zQuebra, xQuebra, tipo, dir = 1, atraso = 0, tam = null) {
@@ -1572,7 +1468,7 @@ function materialJanelas(cor = 0xffffff, rough = 0.75, fachada = "branco") {
         float sombraLaje = parede * step(0.1, fy) * (1.0 - step(0.2, fy)) * step(6.0, vWPos2.y);
         diffuseColor.rgb *= 1.0 - sombraLaje * 0.14;`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.06, janela);`)
+        roughnessFactor = mix(roughnessFactor, 0.17, janela);`)
       .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
         metalnessFactor = mix(metalnessFactor, ${fachada === "vidro" ? "0.55" : "0.1"}, janela);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
@@ -1810,7 +1706,7 @@ const sortearR = pesos => { let r = rnd() * Object.values(pesos).reduce((a, b) =
     });
     const mL = new THREE.InstancedMesh(geoCaixa, new THREE.MeshStandardMaterial({ roughness: 0.8 }), lajes.length);
     lajes.forEach(([x, y, z, w, hl, p, qq, corL], i) => { m.compose(V3(x, y, z), qq, V3(w, hl, p)); mL.setMatrixAt(i, m); mL.setColorAt(i, cc.set(corL)); });
-    const mV = new THREE.InstancedMesh(geoCaixa, new THREE.MeshStandardMaterial({ color: 0x8fb0b8, roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.45 }), vidros.length);
+    const mV = new THREE.InstancedMesh(geoCaixa, new THREE.MeshStandardMaterial({ color: 0x8fb0b8, roughness: 0.34, metalness: 0.2, transparent: true, opacity: 0.45 }), vidros.length);
     vidros.forEach(([x, y, z, w, qq], i) => { m.compose(V3(x, y, z), qq, V3(w, 1.05, 0.06)); mV.setMatrixAt(i, m); });
     decor.add(mL, mV);
   }
@@ -1844,7 +1740,7 @@ const sortearR = pesos => { let r = rnd() * Object.values(pesos).reduce((a, b) =
 // morros e serra
 function morro(x, z, sx, sy, sz, corBase, det = 18) {
   const g = new THREE.IcosahedronGeometry(1, det), p = g.attributes.position, cores = [];
-  const ox = rnd(0, 50), oz = rnd(0, 50), base = new THREE.Color(corBase), tmp = new THREE.Color();
+  const ox = rnd(0, 50), oz = rnd(0, 50), base = new THREE.Color(corBase).offsetHSL(0.025, 0.16, -0.015), tmp = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     let vx = p.getX(i), vy = p.getY(i), vz = p.getZ(i);
     const n = 1 + 0.22 * fbm3(vx * 1.6 + ox, vy * 1.6, vz * 1.6 + oz, 5) + 0.035 * fbm3(vx * 11 + ox, vy * 11, vz * 11 + oz, 2);   // + copas da mata
@@ -2704,18 +2600,20 @@ const U_PART = { uEscala: { value: innerHeight * PR * 0.6 }, uSolDir: { value: n
 addEventListener("resize", () => { U_PART.uEscala.value = innerHeight * PR * 0.6; });
 const particulas = new THREE.Points(pGeo, new THREE.ShaderMaterial({
   uniforms: U_PART, transparent: true, depthWrite: false,
-  vertexShader: `attribute float aIdade; attribute float aTam; uniform float uEscala; varying float vIdade; varying float vFrente; varying float vPerto;
+  vertexShader: `attribute float aIdade; attribute float aTam; uniform float uEscala; varying float vIdade; varying float vFrente; varying float vPerto; varying float vSem; varying float vTam;
     uniform vec3 uSolDir;
     void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vIdade = aIdade;
       float dist = max(-mv.z, 0.6); vPerto = smoothstep(0.6, 3.0, -mv.z);   // gota colada na lente some (nada de bolhas gigantes)
       float tam = aTam * (0.35 + 2.8 * aIdade * aIdade);            // gota pequena -> névoa que abre
-      gl_PointSize = clamp(tam * uEscala / dist, 0.0, 18.0);         // nunca vira bolha gigante na câmera
+      gl_PointSize = clamp(tam * uEscala / dist, 0.0, 18.0); vTam = gl_PointSize; vSem = fract(float(gl_VertexID) * 0.6180339) * 40.0;         // nunca vira bolha gigante na câmera
       vec3 olho = normalize(-(viewMatrix * vec4(position,1.0)).xyz);
       float aS = max(dot(normalize(mv.xyz), normalize((viewMatrix * vec4(uSolDir,0.0)).xyz)), 0.0); vFrente = 0.45 * pow(aS, 2.0) + 1.1 * pow(aS, 14.0);
       gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `varying float vIdade; varying float vFrente; varying float vPerto; uniform float uLuz; uniform vec3 uSolCor;
+  fragmentShader: `varying float vIdade; varying float vFrente; varying float vPerto; uniform float uLuz; uniform vec3 uSolCor; varying float vSem; varying float vTam;
     void main(){ vec2 c = gl_PointCoord - 0.5; float r = length(c) * 2.0; if (r > 1.0) discard;
-      float nucleo = mix(smoothstep(1.0, 0.35, r), smoothstep(1.0, 0.0, r) * 0.55, vIdade);   // gota nítida -> névoa macia
+      float gt = 0.0; if (vTam > 3.0 && vIdade < 0.9) for (int i = 0; i < 4; i++) { vec3 h = fract(sin(vec3(1.3, 2.7, 4.1) * (vSem + float(i) * 7.7)) * 4375.85); float rg = 0.07 + 0.17 * h.z * h.z; gt = max(gt, smoothstep(rg, rg * 0.45, length(c - (h.xy - 0.5) * 0.62))); }
+      float bola = mix(smoothstep(1.0, 0.35, r), gt + smoothstep(1.0, 0.0, r) * 0.16, smoothstep(3.0, 7.0, vTam));     // pertinho: respingos soltos; de longe: um pontinho
+      float nucleo = mix(bola, smoothstep(1.0, 0.0, r) * 0.45, smoothstep(0.15, 0.9, vIdade));   // gota nítida -> névoa macia
       float a = nucleo * (1.0 - smoothstep(0.55, 1.0, vIdade)) * mix(0.55, 0.4, vIdade);
       vec3 cor = mix(vec3(0.93, 0.97, 0.97), vec3(0.82, 0.88, 0.9), vIdade) * uLuz;
       cor = cor * mix(vec3(1.0), uSolCor, 0.3) * 0.9 + uSolCor * vFrente * 0.9 * uLuz;          // contraluz: spray brilha com o sol atrás
@@ -3378,7 +3276,7 @@ function atualizarCoach(dt) {
     else b.rotation.x = lerp(b.rotation.x, -1.15 - e * 0.35, 1 - Math.exp(-10 * dt));
   });
 }
-function atualizarBotaoCoach() { $("btnCoach").textContent = coachLigado ? "🤝 Coach: LIGADO" : "🤝 Coach: desligado"; $("btnCoach").classList.toggle("ativo", coachLigado); }
+function atualizarBotaoCoach() { $("btnCoach").ariaPressed = coachLigado; $("btnCoach").classList.toggle("ativo", coachLigado); }
 
 // pose: coloca os segmentos entre pontos e resolve IK de pernas e braços
 const _a = V3(), _b = V3(), _d = V3(), _p = V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _y = V3(0, 1, 0);
@@ -3901,7 +3799,7 @@ if (BB && JOG.baixo === "biquini") Object.assign(JOG, { top: "lycra", manga: JOG
 const NPCS_GALERA = GALERA.filter(p => p !== JOG && !p.especial);          // na água: SEMPRE só a galera (menos quem você é)
 document.querySelectorAll("#modalidades button").forEach(b => { const eu = (b.dataset.mod === "bodyboard") === BB; b.classList.toggle("ativo", eu);
   b.addEventListener("click", () => { if (eu) return; localStorage.setItem(MOD_CH, b.dataset.mod); location.reload(); }); });
-if (BB) { document.querySelector(".mAbas button i").textContent = "🤙"; const m = document.querySelector("#medidorAr svg"); m.querySelectorAll("path")[1].remove(); m.querySelectorAll("text")[1].remove(); m.querySelector("text").textContent = "volta inteira"; }
+if (BB) { const m = document.querySelector("#medidorAr svg"); m.querySelectorAll("path")[1].remove(); m.querySelectorAll("text")[1].remove(); m.querySelector("text").textContent = "volta inteira"; }
 function escolherSurfista(id) { localStorage.setItem("visurf3d-surfista", id); location.reload(); }
 // textos do jogo falam do "Will": troca pelo nome (e pelo gênero) de quem está jogando
 const TXT_BB = [["pra ele ficar de pé e <b>dropar</b> (descer a onda)", "pra ele <b>dropar</b> (descer a onda), deitado mesmo"], ["para ele ficar de pé e <b>dropar</b> (descer a onda)", "para ele <b>dropar</b> (descer a onda), deitado mesmo"], ["pra ficar de pé", "pra dropar"], ["pra levantar", "pra dropar"], ["a prancha pivota na rabeta", "a prancha gira no quadril"], ["solta a rabeta", "solta a borda"]];
@@ -3919,12 +3817,12 @@ document.title = txtJog(document.title);
   for (const p of GALERA) {
     const b = document.createElement("button"); b.dataset.surf = p.id; b.title = p.chama.filter((v, i, a) => a.indexOf(v) === i).join(" · ");
     const top = p.top === "nada" ? p.corBaixo : p.corTop;
-    b.innerHTML = `<span class="av" style="background:linear-gradient(150deg, ${hex(top)}, ${hex(p.corPr)})">${p.avatar || p.nome[0]}</span>${p.nome}<span class="eu">${p === JOG ? "você" : ""}</span>`;
+    b.innerHTML = `<span class="av" style="background:linear-gradient(150deg, ${hex(top)}, ${hex(p.corPr)})">${p.avatar || p.nome[0]}</span><span class="no">${p.nome}</span><span class="eu">${p === JOG ? "você" : ""}</span>`;
     if (p === JOG) b.className = "ativo";
     // foto do WhatsApp: fotos/<id>.jpg (ou .png/.jpeg/.webp). Sem foto, fica a letra
     { const av = b.querySelector(".av"), exts = ["png", "jpg", "jpeg", "webp"];
       const tentar = i => { if (i >= exts.length || p.semFoto) return; const im = new Image();
-        im.onload = () => { av.style.background = `center / cover no-repeat url("${im.src}")`; av.textContent = ""; };
+        im.onload = () => { av.style.background = `center / auto 132% no-repeat url("${im.src}")`; av.textContent = ""; };
         im.onerror = () => tentar(i + 1); im.src = `fotos/${p.id}.${exts[i]}`; };
       tentar(0); }
     b.addEventListener("click", () => { if (p !== JOG) escolherSurfista(p.id); });
@@ -4718,9 +4616,11 @@ function poseRig(R, P, deitado) {                          // R = { g: grupo, O:
 const RASTRO = 120, RASTRO_PASSO = 0.36, RASTRO_VIDA = 4.5, rastro = [];   // uma marca a cada 38 cm: o risco da linha fica na parede por ~3 s
 const rPos = new Float32Array(RASTRO * 3 * 3), rCor = new Float32Array(RASTRO * 3 * 4), rUV = new Float32Array(RASTRO * 3 * 2), rIdx = [];   // 3 pontos por marca: o meio é branco e as beiradas somem
 for (let i = 0; i < RASTRO - 1; i++) for (const q of [0, 1]) { const a = i * 3 + q; rIdx.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); }
+const _rC = new Float32Array(RASTRO * 6);
+const espumaFina = m => { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace("#include <alphamap_fragment>", "{ float eA = texture2D(alphaMap, vAlphaMapUv).a * 0.6 + texture2D(alphaMap, vAlphaMapUv.yx * 2.7 + 0.31).a * 0.5, q = diffuseColor.a; diffuseColor.a = q * 0.35 + 0.65 * smoothstep(0.72 - q * 0.75, 1.0 - q * 0.6, eA) * smoothstep(0.0, 0.25, q); diffuseColor.a *= min(1.0, q * 3.0); }"); }; return m; };   // bolha e fio, não borrão
 const rGeo = new THREE.BufferGeometry(); rGeo.setIndex(rIdx);
 rGeo.setAttribute("position", new THREE.BufferAttribute(rPos, 3)); rGeo.setAttribute("color", new THREE.BufferAttribute(rCor, 4)); rGeo.setAttribute("uv", new THREE.BufferAttribute(rUV, 2));
-const rastroMesh = new THREE.Mesh(rGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaMap: manchas, fog: true }));
+const rastroMesh = new THREE.Mesh(rGeo, espumaFina(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaMap: texEspuma, fog: true })));
 rastroMesh.frustumCulled = false; scene.add(rastroMesh);
 function atualizarRastro() {
   if (estado !== "surfando") { rastroMesh.visible = false; rastro.length = 0; return; }
@@ -4729,18 +4629,19 @@ function atualizarRastro() {
   const ult = rastro[1];   // a marca [0] acompanha a rabeta; quando ela se afasta o bastante da [1], fixa uma nova
   if (!rastro.length || !ult || Math.hypot(novo.x - ult.x, (novo.v - ult.v) * 6) > RASTRO_PASSO) rastro.unshift(novo); else rastro[0] = novo;
   while (rastro.length > RASTRO || (rastro.length > 2 && tempo - rastro[rastro.length - 1].t > RASTRO_VIDA)) rastro.pop();
+  const n = rastro.length, base = onda.z;
+  for (let i = 0; i < n; i++) { const r = rastro[i]; face(r.x, r.v); _rC[i * 6] = r.x; _rC[i * 6 + 1] = FA.y; _rC[i * 6 + 2] = base + FA.dz; _rC[i * 6 + 3] = -FA.tz; _rC[i * 6 + 4] = FA.ty; _rC[i * 6 + 5] = 1 - 0.85 * clamp((FA.c - 0.6) / 0.3, 0, 1) * clamp((FA.ty - 0.6) * 3, 0, 1); }   // na parede em pé do tubo o rastro some
+  let lx = 0, ly = 0, lz = 1;
   for (let i = 0; i < RASTRO; i++) {
-    const r = rastro[Math.min(i, rastro.length - 1)];
-    face(r.x, r.v);
-    const idade = clamp((tempo - r.t) / RASTRO_VIDA, 0, 1);
-    const larg = (0.16 + 0.6 * idade + 0.38 * Math.min(r.c, 1.4)) * r.s, base = onda.z + FA.dz;     // espalha com o tempo · na curva forte a borda abre mais espuma
-    const a = Math.pow(1 - idade, 1.4) * Math.min(0.85, 0.34 + 0.42 * r.c) * r.a * Math.max(r.s, 0.55) * clamp(i / 3, 0.3, 1) * (i < rastro.length ? 1 : 0) * (1 - 0.85 * clamp((FA.c - 0.6) / 0.3, 0, 1) * clamp((FA.ty - 0.6) * 3, 0, 1));   // na parede em pé do tubo o rastro some
-    const nx = -FA.tz * 0.05, ny = FA.ty * 0.05;
-    for (const [k, s] of [[0, 1], [1, 0], [2, -1]]) {
-      const o = (i * 3 + k) * 3; rUV[(i * 3 + k) * 2] = r.x * 0.35 + r.v * 2.1; rUV[(i * 3 + k) * 2 + 1] = s * 0.22 + r.t * 0.13;
-      rPos[o] = r.x; rPos[o + 1] = FA.y + FA.ty * larg * s + ny; rPos[o + 2] = base + FA.tz * larg * s + nx;
-      const c = (i * 3 + k) * 4; rCor[c] = rCor[c + 1] = rCor[c + 2] = 1; rCor[c + 3] = s ? 0 : Math.min(1, a * 1.7);
-    }
+    const j = Math.min(i, n - 1), r = rastro[j], c0 = j * 6, p = Math.max(j - 2, 0) * 6, q = Math.min(j + 2, n - 1) * 6, ny = _rC[c0 + 3], nz = _rC[c0 + 4];
+    const dx = _rC[p] - _rC[q], dy = _rC[p + 1] - _rC[q + 1], dz = _rC[p + 2] - _rC[q + 2];
+    let ax = dy * nz - dz * ny, ay = -dx * nz, az = dx * ny; const m = Math.hypot(ax, ay, az); if (m > 0.05) { lx = ax / m; ly = ay / m; lz = az / m; }   // de través = caminho × normal da água
+    const idade = clamp((tempo - r.t) / RASTRO_VIDA, 0, 1), larg = (0.16 + 0.6 * idade + 0.38 * Math.min(r.c, 1.4)) * r.s;     // espalha com o tempo · na curva forte a borda abre mais espuma
+    const al = Math.pow(1 - idade, 1.4) * Math.min(0.85, 0.34 + 0.42 * r.c) * r.a * Math.max(r.s, 0.55) * clamp(i / 3, 0.3, 1) * (i < n ? 1 : 0) * _rC[c0 + 5];
+    for (let k = 0; k < 3; k++) { const s = 1 - k, o = (i * 3 + k) * 3, u = (i * 3 + k) * 2, c = (i * 3 + k) * 4;
+      rUV[u] = _rC[c0] * 0.42 + lx * larg * s * 0.42; rUV[u + 1] = (_rC[c0 + 2] - base + _rC[c0 + 1]) * 0.42 + (lz + ly) * larg * s * 0.42;
+      rPos[o] = _rC[c0] + lx * larg * s; rPos[o + 1] = _rC[c0 + 1] + ly * larg * s + ny * 0.05; rPos[o + 2] = _rC[c0 + 2] + lz * larg * s + nz * 0.05;
+      rCor[c] = rCor[c + 1] = rCor[c + 2] = 1; rCor[c + 3] = s ? 0 : Math.min(1, al * 1.9); }
   }
   rGeo.attributes.position.needsUpdate = true; rGeo.attributes.color.needsUpdate = true; rGeo.attributes.uv.needsUpdate = true;
 }
@@ -4750,7 +4651,7 @@ function atualizarRastro() {
 const CT_N = 26, ctGeo = new THREE.BufferGeometry(), ctP = new Float32Array(CT_N * 2 * 3 * 3), ctC = new Float32Array(CT_N * 2 * 3 * 4), ctU = new Float32Array(CT_N * 2 * 3 * 2);
 { const ix = []; for (let l = 0; l < 2; l++) for (let i = 0; i < CT_N - 1; i++) for (let q = 0; q < 2; q++) { const a = (l * CT_N + i) * 3 + q, b = a + 3; ix.push(a, a + 1, b, a + 1, b + 1, b); } ctGeo.setIndex(ix); }
 ctGeo.setAttribute("position", new THREE.BufferAttribute(ctP, 3)); ctGeo.setAttribute("color", new THREE.BufferAttribute(ctC, 4)); ctGeo.setAttribute("uv", new THREE.BufferAttribute(ctU, 2));
-const ctMesh = new THREE.Mesh(ctGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaMap: manchas, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8 }));
+const ctMesh = new THREE.Mesh(ctGeo, espumaFina(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaMap: texEspuma, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8 })));
 ctMesh.frustumCulled = false; ctMesh.renderOrder = 3; ctMesh.visible = false; scene.add(ctMesh);
 const _ct = V3(), _ctO = V3(), _ctN = V3(), _ctF = V3(), _ctL = V3(), _ctB = V3(); let ctCorre = 0;
 function meiaLarg(u) { const K = FORMAS[cfgPrancha.forma].contorno; let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++; const [a, x] = K[i], [b, y] = K[i + 1]; return lerp(x, y, clamp((u - a) / (b - a), 0, 1)) * FORMAS[cfgPrancha.forma].W / 2; }
@@ -4764,12 +4665,12 @@ function atualizarContato(dt) {
     const s = l ? -1 : 1, u = -1 + 1.94 * i / (CT_N - 1), w = Math.max(meiaLarg(u), 0.02), k0 = (l * CT_N + i) * 3;
     _ctB.set(u * FIS.L / 2, 0.02, w * s).multiplyScalar(esc).applyQuaternion(qPrW).add(surfista.position);
     const h = _ct.subVectors(_ctB, _ctO).dot(_ctN), toca = 1 - smoothstepJS(0.05, 0.2, h), tras = (1 - u) / 2, fundo = clamp(-h / 0.12, 0, 1);
-    const larg = (0.05 + 0.2 * tras * vel + 0.22 * fundo * vel) * (0.75 + 0.25 * Math.sin(u * 17 + ctCorre * 23 + l * 2)), a = toca * (0.35 + 0.65 * vel) * (0.45 + 0.55 * tras) * smoothstepJS(1, 0.7, u) * 1.5;
+    const larg = (0.05 + 0.2 * tras * vel + 0.22 * fundo * vel) * (0.92 + 0.08 * Math.sin(u * 5 + ctCorre * 23 + l * 2)), a = toca * (0.35 + 0.65 * vel) * (0.45 + 0.55 * tras) * smoothstepJS(1, 0.7, u) * 1.5;
     _ctB.addScaledVector(_ctN, -h + 0.02);
     for (let r = 0; r < 3; r++) { const d = r === 0 ? -0.07 : r === 1 ? 0.01 : larg; _ct.copy(_ctB).addScaledVector(_ctL, d * s).addScaledVector(_ctF, r === 2 ? -larg * 0.9 : 0);
       const k = k0 + r; ctP[k * 3] = _ct.x; ctP[k * 3 + 1] = _ct.y; ctP[k * 3 + 2] = _ct.z;
       ctC[k * 4] = ctC[k * 4 + 1] = ctC[k * 4 + 2] = 1; ctC[k * 4 + 3] = r === 2 ? 0 : Math.min(1, a) * (r === 0 ? 0.7 : 1);
-      ctU[k * 2] = u * 0.3 + ctCorre * 0.4; ctU[k * 2 + 1] = r * 0.09 + l * 0.43; }
+      ctU[k * 2] = u * 0.55 + ctCorre * 0.7; ctU[k * 2 + 1] = (r === 0 ? -0.07 : r === 1 ? 0.01 : larg) * 0.6 + l * 0.43; }
   }
   ctGeo.attributes.position.needsUpdate = ctGeo.attributes.color.needsUpdate = ctGeo.attributes.uv.needsUpdate = true;
 }
@@ -4782,6 +4683,13 @@ function netAvisar() { if (NET && NET.conectado) { NET.ativoEnv = netAtivo(); NE
 const netSeguidor = () => !!(NET && NET.conectado && !NET.host && !modoTreino);   // na sala, mas quem sorteia as ondas é outro
 const feitos = new Set();
 let melhor = Number(localStorage.getItem("visurf3d-nota") || 0);
+/* INTERFACE LIMPA: os textos do jogo têm emoji em muitos lugares; aqui, num ponto só, eles saem da interface (os balões e o chat da galera continuam com os deles) */
+const semEmoji = s => { const t = s.replace(/[⬅◀]\uFE0F?/g, "←").replace(/[➡▶]\uFE0F?/g, "→").replace(/⬆\uFE0F?/g, "↑").replace(/⬇\uFE0F?/g, "↓").replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}](?<![©®™↔↕])[\uFE0F\u200D\p{Emoji_Modifier}\p{Extended_Pictographic}]*/gu, "\u0001"); return t === s ? s : t.replace(/^\s*\u0001\s*(·\s*)?/, "").replace(/\s*\u0001/g, "").replace(/ {2,}/g, " "); };
+{ const limpar = r => { const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let t = r.nodeType === 3 ? r : w.nextNode(); while (t) { const n = semEmoji(t.nodeValue); if (n !== t.nodeValue) t.nodeValue = n; t = w.nextNode(); } };
+  const vis = $("remadaVis"), txt = $("remadaTxt"), copia = () => { const n = semEmoji(txt.textContent); if (n !== vis.textContent) vis.textContent = n; }; new MutationObserver(copia).observe(txt, { childList: true, characterData: true, subtree: true }); copia();
+  const ob = new MutationObserver(L => { for (const m of L) { if (m.type === "characterData") limpar(m.target); else m.addedNodes.forEach(limpar); } });
+  document.querySelectorAll(".hud, #painelVel, #msg, #toasts, #dica, #proxMan, .tela, #tuboBarra, #medidorAr, #acao").forEach(r => { limpar(r); ob.observe(r, { childList: true, characterData: true, subtree: true }); }); }
+const COR_AVISO = { "#7dffb2": "#a5f5c8", "#ff8080": "#ff9a88", "#ff9a9a": "#ff9a88" };          // só dois tons além do branco: deu certo e deu ruim
 const notasSessao = [];
 let bateriaAtual = 0, fimId = 0;
 const sf = { x: -160, z: 12, y: 0, pv: 0, v: 0.7, th: 0, sp: 0, janela: 0, perdeu: false, manobras: [], registro: [], tempoSurf: 0, distSurf: 0,
@@ -4789,7 +4697,7 @@ const sf = { x: -160, z: 12, y: 0, pv: 0, v: 0.7, th: 0, sp: 0, janela: 0, perde
 const tec = { sobe: false, desce: false, freia: false, bomba: false };
 
 function toast(txt, cor = "#fff") {
-  const d = document.createElement("div"); d.className = "toast"; d.textContent = adTxt(txtJog(txt)); d.style.color = cor;
+  const d = document.createElement("div"); d.className = "toast"; d.textContent = adTxt(txtJog(txt)); d.style.color = COR_AVISO[cor] || "";
   $("toasts").appendChild(d); setTimeout(() => d.remove(), 1600);
 }
 // cada manobra entra no "registro" que os juízes avaliam: qualidade (valor) x quão crítica foi (perto do pico vale mais)
@@ -4932,7 +4840,7 @@ function abrirApoio() { if (emAula) return; if (!configAberta) abrirConfig(); $(
 
 /* ---------- Oficina de pranchas (tela) ---------- */
 let oficinaAberta = false, ofR = null, ofCena, ofCam, ofPrancha, ofAng = 0.6, ofArrasto = null, ofRaf = 0;
-function resumoPrancha() { const F = FORMAS[cfgPrancha.forma]; $("resumoPrancha").textContent = "· " + F.nome + " " + pesTxt(cfgPrancha.pes); }
+function resumoPrancha() { const F = FORMAS[cfgPrancha.forma]; $("resumoPrancha").textContent = F.nome + " " + pesTxt(cfgPrancha.pes); }
 function botoesOficina(id, itens, chave) {
   const box = $(id); box.innerHTML = "";
   for (const [k, rot] of itens) { const b = document.createElement("button"); b.innerHTML = rot; b.dataset.k = k; b.onclick = () => { cfgPrancha[chave] = k; if (chave === "forma") cfgPrancha.pes = FORMAS[k].padrao; atualizarOficina(); }; box.appendChild(b); }
@@ -5213,7 +5121,7 @@ $("btnTreino").addEventListener("click", () => comecar(true));
 $("btnConfig").addEventListener("click", () => configAberta ? fecharConfig() : abrirConfig());
 $("btnFechar").addEventListener("click", fecharConfig); $("btnFecharX").addEventListener("click", fecharConfig);
 $("aulaOk").addEventListener("click", fecharAula);
-function atualizarBotaoSentar() { $("btnSentar").textContent = sentarOn ? "🪑 Esperar sentado: LIGADO" : "🪑 Esperar sentado: desligado"; $("btnSentar").classList.toggle("ativo", sentarOn); }
+function atualizarBotaoSentar() { $("btnSentar").ariaPressed = sentarOn; $("btnSentar").classList.toggle("ativo", sentarOn); }
 atualizarBotaoSentar();
 $("btnSentar").addEventListener("click", () => { sentarOn = !sentarOn; localStorage.setItem("visurf3d-sentar", sentarOn ? "1" : "0"); if (!sentarOn) sf.sentado = false; atualizarBotaoSentar(); });
 $("btnCoach").addEventListener("click", () => { coachLigado = !coachLigado; localStorage.setItem("visurf3d-coach", coachLigado ? "1" : "0"); atualizarBotaoCoach(); });
@@ -5223,6 +5131,9 @@ document.querySelectorAll(".horarios button[data-h]").forEach(b => b.addEventLis
   escolhaClima = b.dataset.h;                                           // "aleatorio" sorteia um clima a cada sessão
   aplicarHorario(escolhaClima === "aleatorio" ? sortearClima() : escolhaClima);
 }));
+for (const b of document.querySelectorAll(".ceus button")) { const h = HORARIOS[b.dataset.h] || null, hx = c => "#" + c.toString(16).padStart(6, "0"); if (!h) { b.style.background = "linear-gradient(115deg, #6f9fd0 0 25%, #f0929a 25% 50%, #f7c28e 50% 75%, #6f7a82 75%)"; b.style.setProperty("background", b.style.background, "important"); continue; }
+  for (const [k, c] of [["--c1", h.ceuZ], ["--c2", h.ceuH], ["--c3", h.raso], ["--c4", h.fundo]]) b.style.setProperty(k, hx(c));
+  if (h.brilho > 0) { const s = document.createElement("i"); s.className = "sol"; s.style.top = clamp(38 - h.elev * 1.1, 8, 34) + "px"; b.prepend(s); } }
 function marcarMar() { document.querySelectorAll(".mares button").forEach(b => b.classList.toggle("ativo", b.dataset.mar === escolhaMar)); }
 document.querySelectorAll(".mares button").forEach(b => b.addEventListener("click", () => {
   escolhaMar = b.dataset.mar; localStorage.setItem("visurf3d-mar", escolhaMar); marcarMar();
@@ -5234,7 +5145,7 @@ function aplicarAgua(inicio) {                             // troca na hora: cor
   for (const m of materiaisAgua) { m.transparent = cristal; m.needsUpdate = true; }
   if (!inicio) aplicarHorario(horario);                     // no começo o jogo ainda vai escolher o clima (e aplica as cores lá)
   document.querySelectorAll(".aguas button[data-agua]").forEach(b => b.classList.toggle("ativo", b.dataset.agua === corAgua));
-  $("btnCristal").classList.toggle("ativo", cristal); $("btnCristal").innerHTML = "<i>💎</i>Cristalina<small>" + (cristal ? "ligada" : "desligada") + "</small>";
+  $("btnCristal").classList.toggle("ativo", cristal); $("btnCristal").innerHTML = "Cristalina<small>" + (cristal ? "ligada" : "desligada") + "</small>";
 }
 document.querySelectorAll(".aguas button[data-agua]").forEach(b => b.addEventListener("click", () => { corAgua = b.dataset.agua; aplicarAgua(); }));
 $("btnCristal").addEventListener("click", () => { cristal = !cristal; aplicarAgua(); });
@@ -5279,7 +5190,7 @@ function hudManobra() {
   const el = $("proxMan");
   if (estado !== "surfando" || sf.noTubo) { if (!el.hidden) el.hidden = true; return; }   // no tubo a barra do tubo ocupa esse lugar
   const m = sf.guia || manobraDaVez();
-  const html = m ? `<kbd>X</kbd> ${m.icone} ${m.nome}${sf.guia ? "..." : m.perfeita ? " <b>✨ agora!</b>" : ""}` : "";
+  const html = m ? `${TOQUE ? '<svg class="ic" aria-hidden="true"><use href="#i-manobra"/></svg>' : "<kbd>X</kbd>"} ${m.nome}${sf.guia ? "..." : m.perfeita ? " <b>agora!</b>" : ""}` : "";
   const cls = sf.guia ? "ativa" : m && m.perfeita ? "perf" : "";
   if (html + cls !== _manHud) { _manHud = html + cls; el.innerHTML = adTxt(html); el.className = cls; }
   el.hidden = !m;
@@ -5370,7 +5281,7 @@ function proximaOnda() {
     const w = fila.shift(); largarOnda(w); Object.assign(onda, w.o, { tVida: w.t }); textoOnda(); atualizarProxima();   // é a MESMA onda que vinha atrás, no mesmo lugar
   }
   const tit = !onda.total ? "🌊 Lá vem onda" : onda.nova ? `🌊 Série nova · ${onda.total} ondas` : onda.n === onda.total ? "Última da série" : `Onda ${onda.n} de ${onda.total}`;
-  const lado = onda.aFrame ? "⬅ abre pros 2 lados ➡" : onda.dir > 0 ? "quebra pra ➡" : "quebra pra ⬅";
+  const lado = onda.aFrame ? "⬅ abre pros 2 lados ➡" : onda.dir > 0 ? "quebra pra\u00a0➡" : "quebra pra\u00a0⬅";
   msg(`${tit}<small>${onda.tam ? onda.tam.nome + " · " : ""}${onda.tipo.nome} · ${lado}</small>`, 4.5);
 }
 const DUCK_T = 1.25;
@@ -5387,33 +5298,32 @@ function tomarNaCabeca() {
   aula("cabeca", "A onda quebrou na cabeça! 💥", "O Will estava no <b>inside</b> (depois da arrebentação) ou atrás do pico quando a onda quebrou.<br><br>Fique no <b>outside</b>, na linha onde as ondas quebram, perto do pico 🎯, e só comece a remar quando a onda estiver bem perto!");
 }
 // marcador flutuante do pico (com a direção em que a onda vai quebrar)
-function texturaMarcador(dir, texto = "PICO") {
-  const [c, g] = canvas(256, 128);
-  g.fillStyle = "rgba(4,18,31,.72)"; g.beginPath(); g.roundRect(8, 8, 240, 80, 22); g.fill();
-  g.fillStyle = "#fff"; g.font = `900 ${texto.length > 4 ? 32 : 46}px 'Segoe UI', sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(texto, 118, 50);
-  g.fillStyle = "#ffcc4d"; g.beginPath();
-  if (dir >= 0) { g.moveTo(190, 30); g.lineTo(230, 48); g.lineTo(190, 66); } if (dir <= 0) { g.moveTo(66, 30); g.lineTo(26, 48); g.lineTo(66, 66); }
-  g.fill(); g.beginPath(); g.moveTo(128, 88); g.lineTo(108, 120); g.lineTo(148, 120); g.closePath(); g.fillStyle = "rgba(4,18,31,.72)";
-  g.beginPath(); g.moveTo(112, 88); g.lineTo(128, 116); g.lineTo(144, 88); g.fill();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+function texturaMarcador(dir, texto = "PICO", cor = "#dd3a26") {
+  const [c, g] = canvas(512, 256), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const desenha = () => { g.clearRect(0, 0, 512, 256); g.font = "800 58px 'Archivo Variable', 'Segoe UI', sans-serif"; const rot = texto === "PICO" ? "Pico" : "Próxima", w = g.measureText(rot).width, e = dir <= 0 ? 58 : 0, d = dir >= 0 ? 58 : 0, L = w + 56 + e + d, x = 256 - L / 2;
+    g.fillStyle = "rgba(243,246,242,.9)"; g.fillRect(253, 104, 6, 128); g.beginPath(); g.arc(256, 238, 12, 0, 7); g.fill();
+    g.fillStyle = cor; g.beginPath(); g.roundRect(x, 12, L, 96, 14); g.fill(); g.fillStyle = "#fff"; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText(rot, x + 28 + e, 63);
+    g.strokeStyle = "#fff"; g.lineWidth = 9; g.lineCap = g.lineJoin = "round"; for (const [on, px, s] of [[e, x + 46, -1], [d, x + L - 46, 1]]) if (on) { g.beginPath(); g.moveTo(px - 8 * s, 40); g.lineTo(px + 10 * s, 60); g.lineTo(px - 8 * s, 80); g.stroke(); }
+    t.needsUpdate = true; };
+  desenha(); document.fonts?.load("800 58px 'Archivo Variable'").then(desenha, () => {}); return t;
 }
 const texMarcador = { 1: texturaMarcador(1), [-1]: texturaMarcador(-1), 0: texturaMarcador(0) };
-const marcador = new THREE.Sprite(new THREE.SpriteMaterial({ map: texMarcador[1], transparent: true, depthTest: false, fog: false }));
-marcador.scale.set(5, 2.5, 1); marcador.renderOrder = 10; marcador.visible = false; scene.add(marcador);
-const texProxima = { 1: texturaMarcador(1, "PRÓXIMA"), [-1]: texturaMarcador(-1, "PRÓXIMA"), 0: texturaMarcador(0, "PRÓXIMA") };
-const marcadorProx = new THREE.Sprite(new THREE.SpriteMaterial({ map: texProxima[1], transparent: true, opacity: 0.6, depthTest: false, fog: false }));
-marcadorProx.scale.set(4.2, 2.1, 1); marcadorProx.renderOrder = 10; marcadorProx.visible = false; scene.add(marcadorProx);
+const marcador = new THREE.Sprite(new THREE.SpriteMaterial({ map: texMarcador[1], transparent: true, depthTest: false, fog: false, sizeAttenuation: false, toneMapped: false }));
+marcador.scale.set(0.2, 0.1, 1); marcador.center.set(0.5, 0.06); marcador.renderOrder = 10; marcador.visible = false; scene.add(marcador);
+const texProxima = { 1: texturaMarcador(1, "PRÓXIMA", "rgba(8,22,27,.85)"), [-1]: texturaMarcador(-1, "PRÓXIMA", "rgba(8,22,27,.85)"), 0: texturaMarcador(0, "PRÓXIMA", "rgba(8,22,27,.85)") };
+const marcadorProx = new THREE.Sprite(new THREE.SpriteMaterial({ map: texProxima[1], transparent: true, opacity: 0.85, depthTest: false, fog: false, sizeAttenuation: false, toneMapped: false }));
+marcadorProx.scale.set(0.17, 0.085, 1); marcadorProx.center.set(0.5, 0.06); marcadorProx.renderOrder = 10; marcadorProx.visible = false; scene.add(marcadorProx);
 function atualizarMarcador(d) {
   marcador.visible = estado === "remando" && !onda.quebrou && d > 4;
   marcador.material.map = texMarcador[onda.aFrame ? 0 : onda.dir];
-  marcador.position.set(onda.xQuebra, 6 + Math.sin(tempo * 2) * 0.3, onda.zQuebra);
+  marcador.position.set(onda.xQuebra, 1.2, onda.zQuebra);
   // a onda de trás já mostra onde vai ser o próximo pico (assim que a atual quebra ou passa)
   if (!proxima && !netSeguidor() && (onda.quebrou || sf.perdeu)) {
     if (modoTreino) proxima = { z: Z_QUEBRA, x: clamp(sf.x - 8, -200, -40), dir: 1 };
     else if (!fila.length) criarSerie(Math.min(onda.z - 104, -110));          // acabou a série: calmaria, e a próxima já aponta lá no fundo
   }
   marcadorProx.visible = estado === "remando" && !!proxima && (onda.quebrou || sf.perdeu);
-  if (proxima) { marcadorProx.material.map = texProxima[proxima.aFrame ? 0 : proxima.dir]; marcadorProx.position.set(proxima.x, 5.5 + Math.sin(tempo * 2 + 1) * 0.3, proxima.z); }
+  if (proxima) { marcadorProx.material.map = texProxima[proxima.aFrame ? 0 : proxima.dir]; marcadorProx.position.set(proxima.x, 1.2, proxima.z); }
 }
 
 /* =================== FÍSICA DAS MANOBRAS =================== */
@@ -5689,9 +5599,9 @@ function atualizarSurfista(dt) {
     } else if (sf.perdeu && !sf.avisoFundo && onda.quebrou) { sf.avisoFundo = true; $("remadaTxt").textContent = "✔ Outside! Espere a próxima e vá pro pico 🎯"; }
     if (!sf.perdeu) {
       const dx = onda.xQuebra - sf.x, seta = D > 0 ? "➡" : "⬅";
-      const pico = Math.abs(dx) < 5 ? "pico AQUI 🎯" : `pico ${Math.round(Math.abs(dx))} m ${dx > 0 ? "➡" : "⬅"}`;
-      const zona = inside ? "⚠️ INSIDE: vire pro fundo e reme (↑)" : fundoDemais ? "fundo demais: chegue mais perto" : "outside ✔";
-      $("remadaTxt").textContent = d > 14 ? `🌊 ${onda.tipo.nome} · ${nomeLado()} ${seta} · ${pico} · ${zona}`
+      const pico = Math.abs(dx) < 5 ? "pico AQUI 🎯" : `pico a ${Math.round(Math.abs(dx))} m\u00a0${dx > 0 ? "➡" : "⬅"}`;
+      const zona = inside ? "⚠️ INSIDE: vire pro fundo e reme (↑)" : fundoDemais ? "fundo demais: chegue mais perto" : "";
+      $("remadaTxt").textContent = d > 14 ? [onda.aFrame ? "Abre pros 2 lados" : `${nomeLado()}\u00a0${seta}`, pico, zona].filter(Boolean).join(" · ")
         : sf.pv < rMin ? (sf.pv < 0.5 ? "REMA AGORA! 🏄 (Espaço no ritmo)" : "REMA MAIS! 💪") : naFaixa ? "ISSO! SEGURA ESSE RITMO 👌" : "CALMA! TÁ REMANDO DEMAIS 😬";
     }
     if (sf.sentado) $("remadaTxt").textContent = "" + (BB ? "🤙 Esperando a série · ↑ rema · " : "🪑 Sentado · ↑ ou Espaço deita pra remar · ") + $("remadaTxt").textContent.replace(/^((🪑 [^·]*(· ↑ ou Espaço deita pra remar)?|🤙 Esperando a série · [^·]*) ?· )+/u, "");
@@ -6694,7 +6604,9 @@ function dinamicaCamera(dt) {
   if (fundoMar.m.visible) { fundoMar.m.position.x = Math.round(camera.position.x / 6) * 6; fundoMar.caust.offset.set(tempo * 0.035, tempo * 0.022); }
   PEIXES.atualizar(dt, camera.position, fundoMar.m.visible);
   { const yAgua = (estado === "remando" || estado === "tomando") ? sf.y + 0.05 : 0.0; const alvo = camera.position.y < yAgua - 0.05 ? 1 : 0;
-    grade.uniforms.uSub.value = lerp(grade.uniforms.uSub.value, alvo, 1 - Math.exp(-14 * dt)); grade.uniforms.uTempo.value = tempo; }
+    grade.uniforms.uSub.value = lerp(grade.uniforms.uSub.value, alvo, 1 - Math.exp(-14 * dt)); grade.uniforms.uTempo.value = tempo;
+    const g = grade.uniforms.uGotas, molha = grade.uniforms.uSub.value > 0.4 ? 1.25 : estado === "caixote" ? 0.9 : sf.noTubo ? 0.45 : 0;      // a câmera saiu da água (ou do tubo): gotas na lente, secando em uns 4 s
+    g.value = molha > g.value ? lerp(g.value, molha, 1 - Math.exp(-3 * dt)) : Math.max(0, g.value - dt * 0.3); }
   { const sub = grade.uniforms.uSub.value, h = climaAtual || {};   // debaixo d´água: névoa densa cor de mar (não dá pra ver a cidade através da água)
     if (sub > 0.01 || dinamicaCamera.sujo) {
       _corFundoMar.set(cristal ? (corAgua === "azul" ? 0x2a7fb0 : 0x2b8f8a) : corAgua === "azul" ? 0x0d3f66 : 0x0e4a52);   // cristalina: dá pra ver longe debaixo d'água
@@ -6947,7 +6859,7 @@ function atualizarSom(dt) {
 }
 function ligarSom(v) {
   SOM.ligado = v; localStorage.setItem("visurf3d-som", v ? "1" : "0");
-  if (v) iniciarSom(); if ($("btnSom")) $("btnSom").textContent = v ? "🔊 Som: ligado" : "🔇 Som: desligado";
+  if (v) iniciarSom(); if ($("btnSom")) { $("btnSom").ariaPressed = !!v; $("btnSom").classList.toggle("ativo", !!v); }
 }
 addEventListener("pointerdown", iniciarSom); addEventListener("keydown", iniciarSom);
 
@@ -7923,9 +7835,9 @@ function atualizarPico(dt) {
 
 /* =================== qualidade gráfica (Normal / Alta / Ultra) =================== */
 const QUALIDADES = {
-  normal: { nome: "Normal", pr: 1, sombra: 0, bloom: false, blur: 0, raios: 0.6, ms: 2 },
-  alta:   { nome: "Alta", pr: 1.5, sombra: 1024, bloom: true, blur: 0.6, raios: 1, ms: 4 },
-  ultra:  { nome: "Ultra", pr: 2, sombra: 2048, bloom: true, blur: 1, raios: 1, ms: 4 },
+  normal: { nome: "Normal", pr: 1, sombra: 0, bloom: false, blur: 0, raios: 0.6, ms: 2, nit: 0 },
+  alta:   { nome: "Alta", pr: 1.5, sombra: 1024, bloom: true, blur: 0.6, raios: 1, ms: 4, nit: 0.5 },
+  ultra:  { nome: "Ultra", pr: 2, sombra: 2048, bloom: true, blur: 1, raios: 1, ms: 4, nit: 0.6 },
 };
 const ehCelular = TOQUE;
 let qualidade = QUALIDADES[localStorage.getItem("visurf3d-qualidade")] ? localStorage.getItem("visurf3d-qualidade") : (ehCelular ? "normal" : "alta");   // celular começa leve; quem quiser sobe no ⚙️
@@ -7953,7 +7865,7 @@ function aplicarQualidade(nome) {
   U_PART.uEscala.value = innerHeight * PR * 0.6;
   luzSol.castShadow = q.sombra > 0; sombraOnda.visible = sombraMar.visible = q.sombra > 0;
   if (q.sombra && luzSol.shadow.mapSize.x !== q.sombra) { luzSol.shadow.mapSize.set(q.sombra, q.sombra); if (luzSol.shadow.map) { luzSol.shadow.map.dispose(); luzSol.shadow.map = null; } }
-  bloom.enabled = q.bloom; grade.uniforms.uRaios.value = q.raios;
+  bloom.enabled = q.bloom; grade.uniforms.uRaios.value = q.raios; grade.uniforms.uNit.value = q.nit;
   document.querySelectorAll("[data-q]").forEach(b => b.classList.toggle("ativo", b.dataset.q === nome));
   { const t = composer.renderTarget2; if (t.samples !== q.ms) { t.samples = q.ms; t.dispose(); } }
   zerarFluidez();
@@ -7987,7 +7899,7 @@ let tHud = 0;
 function hud(dt) {
   tHud -= dt; if (tHud > 0) return; tHud = 0.1;
   hudCarreira();
-  $("hVel").textContent = Math.round((estado === "remando" ? Math.abs(sf.vAnda || 0) : sf.sp) * 3.6) + " km/h";
+  $("hVel").textContent = Math.round((estado === "remando" ? Math.abs(sf.vAnda || 0) : sf.sp) * 3.6);
   $("hMelhor").textContent = melhor.toFixed(2); $("hBateria").textContent = bateriaAtual.toFixed(2);
   $("qrPix").hidden = estado === "menu" || (TOQUE && estado !== "remando");
   hudManobra();
@@ -7997,7 +7909,7 @@ function passo(dt) {
   andarTrem(dt); atualizarOnda(dt); atualizarCampoEspuma(dt);
   atualizarLinhasSerie();
   atualizarSurfista(dt);
-  if (TOQUE && estado === "remando") { const e = $("remadaTxt"), a = e.textContent, b = adTxt(a).replace("Sentado · ▲ ou botão azul deita pra remar", "▲ deita"); if (a !== b) e.textContent = b; }
+  if (TOQUE && estado === "remando") { const e = $("remadaTxt"), a = e.textContent, b = adTxt(a).replace("Sentado · ▲ ou botão vermelho deita pra remar", "▲ deita"); if (a !== b) e.textContent = b; }
   atualizarBateria(dt);
   { const desv = equilibrio(dt); if (desv > 1.0 && estado === "surfando" && !modoTreino) caixote("Perdeu o equilíbrio! 😵"); }
   if (GORROS.length) atualizarGorros(dt);
@@ -8116,7 +8028,7 @@ function aplicarOndaRede(m, atraso) {
   if (m.hor && m.hor !== horario && HORARIOS[m.hor]) aplicarHorario(m.hor);
   proxima = m.prox ? { ...m.prox, tipo } : null;
   if (nova) {
-    $("tipoOnda").textContent = `${tipo.emoji} ${onda.tam ? onda.tam.nome + " · " : ""}${tipo.nome}` + (m.serie ? ` · série ${m.serie[0]}/${m.serie[1]}` : "");
+    $("tipoOnda").textContent = `${tipo.emoji} ${onda.tam ? onda.tam.nome + " · " : ""}${tipo.nome}` + ""; $("serie").textContent = m.serie ? `Onda ${m.serie[0]} de ${m.serie[1]} da série` : "";
     if (estado === "remando") {
       sf.perdeu = false; sf.empurrado = false; sf.acimaT = 0; sf.furou = false; feitos.delete("rema");
       msg(`🌐 ${tipo.emoji} ${onda.tam ? onda.tam.nome + " · " : ""}${tipo.nome} · ${onda.aFrame ? "Pico em A" : nomeLado()}<small>Onda da sala · vá pro pico 🎯</small>`);
@@ -8224,11 +8136,11 @@ $("chatBtn").addEventListener("click", () => $("chat").classList.contains("abert
 function atualizarPainelOnline() {
   const st = $("onStatus"), bt = $("btnSala"), sai = $("btnSairSala"), lista = $("onLista");
   $("chatBtn").hidden = !NET.on;
-  if (!NET.sala) { st.textContent = "jogando sozinho"; bt.innerHTML = "🌐 Criar sala pra galera"; sai.hidden = true; lista.innerHTML = "Cria a sala e manda o link no grupo: quem abrir cai no mesmo mar, com as mesmas ondas e chat."; return; }
+  if (!NET.sala) { st.textContent = "jogando sozinho"; bt.querySelector("span").textContent = "Criar sala pra galera"; sai.hidden = true; st.textContent = "Manda o link no grupo: quem abrir cai no mesmo mar, com chat"; lista.innerHTML = ""; return; }
   st.textContent = NET.conectado ? `sala ${NET.sala}` : `sala ${NET.sala} · conectando...`;
-  bt.innerHTML = "📋 Copiar link da sala"; sai.hidden = false;
-  const nomes = [`${netEsc(NET.eu.nome)} (você)${NET.host && NET.conectado ? " 🌊" : ""}`].concat([...NET.remotos.values()].map(r => netEsc(r.p.nome) + (r.p.k === undefined ? "" : "")));
-  lista.innerHTML = `Na água: <b>${nomes.join(", ")}</b><br><small>🌊 = quem sorteia as ondas · Enter (ou 💬) abre o chat</small>` + (NET.duplicado ? `<br><b style="color:#ffcc4d">⚠️ Já tem alguém como ${netEsc(NET.eu.nome)}: troque de surfista aqui em cima.</b>` : "");
+  bt.querySelector("span").textContent = "Copiar link da sala"; sai.hidden = false;
+  const nomes = [`${netEsc(NET.eu.nome)} (você)${NET.host && NET.conectado ? ", sorteia as ondas" : ""}`].concat([...NET.remotos.values()].map(r => netEsc(r.p.nome) + (r.p.k === undefined ? "" : "")));
+  lista.innerHTML = `Na água: <b>${nomes.join(", ")}</b><br>Enter abre o chat.` + (NET.duplicado ? `<br><b style="color:#ffcc4d">⚠️ Já tem alguém como ${netEsc(NET.eu.nome)}: troque de surfista aqui em cima.</b>` : "");
   const ocupados = new Set([...NET.remotos.values()].map(r => r.p.id));
   document.querySelectorAll("#escolhaSurf button").forEach(b => { const eu = b.querySelector(".eu"); if (b.dataset.surf !== JOG.id) eu.textContent = ocupados.has(b.dataset.surf) ? "na sala" : ""; });
 }
@@ -8361,16 +8273,17 @@ const progresso = d => d.soma ? `${Math.min(CAR.prog[d.id] || 0, d.alvo)}/${d.al
 function hudCarreira(forcar) {
   const mostra = estado === "remando" && !modoTreino && !BAT.on, ch = mostra + "|" + CAR.xp + "|" + CAR.ativos.join() + JSON.stringify(CAR.prog);
   if (!forcar && ch === _hudCar) return; _hudCar = ch;
-  const n = nivelDe(CAR.xp); $("hNivel").innerHTML = `⭐ Nível <b>${n.n}</b> · ${n.nome}`; $("hXp").style.width = n.f * 100 + "%";
+  const n = nivelDe(CAR.xp); $("hNivel").innerHTML = `Nível <b>${n.n}</b>, ${n.nome}`; $("hXp").style.width = n.f * 100 + "%";
   $("desafios").hidden = !mostra; $("desafios").innerHTML = CAR.ativos.map(id => DESAFIOS.find(d => d.id === id)).map(d => `<div><span>${d.txt}</span><em>${progresso(d)}</em></div>`).join("");
 }
 function desenharCarreira() {
-  const n = nivelDe(CAR.xp); $("cNivel").innerHTML = `⭐ Nível <b>${n.n}</b> · ${n.nome}` + (n.falta ? ` · faltam <b>${n.falta}</b> pontos pro próximo` : " · topo! 👑"); $("cXp").style.width = n.f * 100 + "%";
-  $("cDesafios").innerHTML = CAR.ativos.map(id => DESAFIOS.find(d => d.id === id)).map(d => `<div class="d"><span>+${d.xp}</span>${d.txt}${d.soma ? ` <small style="color:#7dffb2">${progresso(d)}</small>` : ""}</div>`).join("");
+  const n = nivelDe(CAR.xp); $("cNum").textContent = n.n; $("cNivel").textContent = n.nome; $("cFalta").textContent = n.falta ? `Faltam ${n.falta} pontos pro próximo nível` : "Você chegou no topo";
+  $("mNome").textContent = JOG.nome; $("mInfo").textContent = `${FORMAS[cfgPrancha.forma].nome} ${pesTxt(cfgPrancha.pes)} · nível ${n.n}, ${n.nome}`; $("cXp").style.width = n.f * 100 + "%";
+  $("cDesafios").innerHTML = CAR.ativos.map(id => DESAFIOS.find(d => d.id === id)).map(d => `<div class="d">${d.txt}<span>${d.soma ? progresso(d) + " · " : ""}+${d.xp}</span>${d.soma ? `<div class="xp"><i style="width:${Math.min(100, (CAR.prog[d.id] || 0) / d.alvo * 100)}%"></i></div>` : ""}</div>`).join("");
   $("cNumeros").innerHTML = [[CAR.ondas, "ondas surfadas"], [melhor.toFixed(2), "melhor nota"], [CAR.media.toFixed(2), "média recente"], [CAR.tubo.toFixed(1) + "s", "maior tubo"], [CAR.manobras, "manobras"], [`${CAR.vitorias}/${CAR.baterias}`, "baterias vencidas"]].map(([v, t]) => `<div><b>${v}</b>${t}</div>`).join("");
-  $("btnFluidez").innerHTML = FLUI.on ? "🏎️ Fluidez automática: LIGADA" : "🏎️ Fluidez automática: desligada";
+  $("btnFluidez").ariaPressed = FLUI.on;
   $("btnFluidez").classList.toggle("ativo", FLUI.on);
-  $("fpsAgora").textContent = `Agora: ${Math.round(FLUI.fps)} quadros por segundo · nitidez do 3D em ${Math.round(FLUI.esc * 100)}%. Com a fluidez automática, o jogo baixa um pouco a nitidez quando o aparelho não dá conta.`;
+  $("fpsAgora").textContent = `Baixa um pouco a nitidez quando o aparelho não dá conta. Agora: ${Math.round(FLUI.fps)} quadros por segundo, nitidez em ${Math.round(FLUI.esc * 100)}%`;
 }
 $("btnFluidez").addEventListener("click", () => { FLUI.on = !FLUI.on; localStorage.setItem("visurf3d-fluidez", FLUI.on ? "1" : "0"); zerarFluidez(); aplicarEscala(1); desenharCarreira(); });
 
@@ -8397,7 +8310,7 @@ function atualizarBateria(dt) {
     r.prox = rnd(38, 75); const v = clamp(r.hab + (Math.random() + Math.random() + Math.random() - 1.5) * 2.2, 0.5, 9.6), nota = Math.round(v * 100) / 100;
     r.notas.push(nota); BAT.novo = r.id; if (Math.random() < 0.6 && r.n && !(r.n.tBalao > 0)) falar(r.n, nota >= 6 ? `${nota.toFixed(2)}! Corre atrás! 🔥` : nota < 3 ? `${nota.toFixed(2)}... essa não valeu 😅` : `Tirei ${nota.toFixed(2)} 🤙`, "festa"); }
   for (const m of [60, 30]) if (antes > m && BAT.t <= m) { toast(m === 60 ? "⏱️ Último minuto!" : "⏱️ 30 segundos!", "#ffcc4d"); tocar([880, 880], 0.14, 0.12); }
-  const s = Math.max(0, Math.ceil(BAT.t)); if (s !== BAT._s) { BAT._s = s; const el = $("relogioBat"); el.textContent = `🏁 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; el.classList.toggle("fim", s <= 30); }
+  const s = Math.max(0, Math.ceil(BAT.t)); if (s !== BAT._s) { BAT._s = s; const el = $("relogioBat"); el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; el.classList.toggle("fim", s <= 30); }
   placarBateria();
   if (BAT.t <= 0) { if (antes > 0) { buzina(); if (estado !== "remando") toast("Acabou o tempo: essa onda ainda vale!", "#ffcc4d"); }
     if (estado === "remando") fimDaBateria(); }
@@ -8417,14 +8330,14 @@ function fimDaBateria() {
   else ganharXP([0, 60, 40, 20][pos] || 20);
   salvarCarreira(); pararBateria();
   $("resTit").textContent = pos === 0 && R[0].tot > 0 ? "Você venceu! 🏆" : pos === 1 ? "Segundo lugar! 🥈" : pos === 2 ? "Terceiro lugar 🥉" : "Quarto lugar. Bora de novo!";
-  $("podio").innerHTML = R.map((o, i) => `<div class="${o.r.eu ? "eu" : ""}"><span>${["🥇", "🥈", "🥉", "4º"][i]}</span><span class="ft" style="background-image:url('fotos/${o.r.id}.png')"></span><span>${o.r.nome}<small>${[...o.r.notas].sort((a, b) => b - a).slice(0, 2).map(n => n.toFixed(2)).join(" + ") || "sem onda"}</small></span><span class="tot">${o.tot.toFixed(2)}</span></div>`).join("");
+  $("podio").innerHTML = R.map((o, i) => `<div class="${o.r.eu ? "eu" : ""}"><span>${i + 1}</span><span class="ft" style="background-image:url('fotos/${o.r.id}.png')"></span><span>${o.r.nome}<small>${[...o.r.notas].sort((a, b) => b - a).slice(0, 2).map(n => n.toFixed(2)).join(" + ") || "sem onda"}</small></span><span class="tot">${o.tot.toFixed(2)}</span></div>`).join("");
   BAT.ult = { pos: pos + 1, tot: R[pos].tot }; abrirTela("resBat");
 }
 $("resDeNovo").addEventListener("click", () => iniciarBateria());
 $("resLivre").addEventListener("click", () => { fecharTela(); comecar(false); });
 $("resMandar").addEventListener("click", () => compartilhar(`🏁 ${JOG.nome} ficou em ${BAT.ult.pos}º na bateria do ViSurf com ${BAT.ult.tot.toFixed(2)} pontos. Quem encara?`));
 $("bvTreino").addEventListener("click", () => { fecharTela(); comecar(true); });
-$("bvMar").addEventListener("click", fecharTela);
+$("bvMar").addEventListener("click", () => { fecharTela(); comecar(false); });
 
 /* =================== foto, compartilhar, tela cheia =================== */
 const LINK_JOGO = () => location.origin + location.pathname.replace(/[^/]*$/, "");
@@ -8437,8 +8350,8 @@ $("btnMandar").addEventListener("click", () => compartilhar(melhor > 0 ? `🏄 $
 function tirarFoto() {
   composer.render(); const o = renderer.domElement, [c, g] = canvas(o.width, o.height), h = o.height; g.drawImage(o, 0, 0);
   const gr = g.createLinearGradient(0, h * 0.82, 0, h); gr.addColorStop(0, "rgba(4,18,31,0)"); gr.addColorStop(1, "rgba(4,18,31,.75)"); g.fillStyle = gr; g.fillRect(0, h * 0.82, o.width, h * 0.18);
-  g.fillStyle = "#fff"; g.font = `italic 900 ${h * 0.05}px 'Segoe UI', sans-serif`; g.fillText("ViSurf 3D", h * 0.03, h * 0.95);
-  g.font = `700 ${h * 0.028}px 'Segoe UI', sans-serif`; g.textAlign = "right"; g.fillText(`${JOG.nome} · Quebra-Mar, Santos`, o.width - h * 0.03, h * 0.95);
+  g.fillStyle = "#fff"; g.font = `900 ${h * 0.055}px 'Archivo Variable', sans-serif`; g.fillText("ViSurf", h * 0.03, h * 0.95);
+  g.font = `600 ${h * 0.028}px 'Archivo Variable', sans-serif`; g.textAlign = "right"; g.fillText(`${JOG.nome} · Quebra-Mar, Santos`, o.width - h * 0.03, h * 0.95);
   c.toBlob(async b => { if (!b) return; const nome = `visurf-${JOG.id}-${Date.now()}.jpg`, arq = new File([b], nome, { type: "image/jpeg" });
     try { if (TOQUE && navigator.canShare && navigator.canShare({ files: [arq] })) { await navigator.share({ files: [arq] }); return; } } catch (e) { if (e.name === "AbortError") return; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast("📸 Foto salva!", "#7dffb2"); }, "image/jpeg", 0.92);
@@ -8479,6 +8392,22 @@ if (TOQUE) { $("teclas").innerHTML = adTxt($("teclas").innerHTML); $("guiaTudo")
 
 
 let _sairVis = true;
+/* MENU AO VIVO: atrás do menu a cena continua lá, com a câmera dando a volta no surfista; ao fechar, ela volta exatamente pra onde estava */
+const MENU_CAM = { on: false, t: 0, p: V3(), q: new THREE.Quaternion(), fov: 58, a: 0 }, _mc = V3(), _ma = V3(), _mq = new THREE.Quaternion(), _mcM = new THREE.Matrix4();
+function cameraMenu(dt) {
+  const c = camera, m = MENU_CAM, p = surfista.position, abre = configAberta || telaAberta === "bv";
+  if (!abre) { if (m.on) { m.on = false; c.position.copy(m.p); c.quaternion.copy(m.q); c.fov = m.fov; c.updateProjectionMatrix(); } return; }
+  const naOnda = estado === "surfando" || estado === "aereo" || estado === "pegando";
+  if (!m.on) { Object.assign(m, { on: true, t: 0, fov: c.fov }); m.p.copy(c.position); m.q.copy(c.quaternion); if (corpoEscondido) { corpoVisivel(true); corpoEscondido = false; }
+    if (naOnda) m.a = onda.dir > 0 ? 0.95 : Math.PI - 0.95; else { _mc.set(0, 0, 1).applyQuaternion(surfista.quaternion); _ma.set(1, 0, 0).applyQuaternion(surfista.quaternion); m.a = Math.atan2(_ma.z, _ma.x) + 0.55; } }   // de frente pra ele, do lado da praia
+  m.t += dt; const k = suave(Math.min(1, m.t / 1.3)), a = m.a + 0.3 * Math.sin(m.t * 0.16), lar = innerWidth / innerHeight, R = naOnda ? 4.3 : 3.7, alto = p.y + (naOnda ? 0.85 : 0.55);
+  _mc.set(p.x + Math.cos(a) * R, alto + 0.45, p.z + Math.sin(a) * R);
+  const yS = superficie(_mc.x, _mc.z - onda.z).y + marOndas(_mc.x, _mc.z, tempo) + 0.4; superficie(sf.x, sf.z - onda.z); if (_mc.y < yS) _mc.y = yS;
+  const lado = lar > 1.5 && innerWidth > 1000 ? 1.25 : 0;                    // ele fica à direita, o menu à esquerda
+  _ma.set(p.x + Math.sin(a) * -lado, alto - (lar < 1 ? 0.7 : 0), p.z + Math.cos(a) * lado);
+  _mcM.lookAt(_mc, _ma, _cimaMundo); _mq.setFromRotationMatrix(_mcM);
+  c.position.lerpVectors(m.p, _mc, k); c.quaternion.slerpQuaternions(m.q, _mq, k); c.fov = lerp(m.fov, 40, k); c.updateProjectionMatrix();
+}
 function loop() {
   requestAnimationFrame(loop);
   const sv = estado === "surfando"; if (sv !== _sairVis) { _sairVis = sv; $("btnSair").hidden = $("btnManobra").hidden = !sv; }
@@ -8486,6 +8415,8 @@ function loop() {
   const bruto = relogio.getDelta(), dt = Math.min(bruto, 0.05);
   medirFluidez(bruto);
   lerControle();
+  if (telaAberta === "bv" && !pausado && !emAula) { passo(dt); onda.z = Math.min(onda.z, -92); }   // boas-vindas: o mar fica vivo atrás do cartão, sem a série chegar
+  cameraMenu(dt);
   if (!pausado && !emAula && !configAberta && !telaAberta) passo(performance.now() < lentaAte ? dt * 0.35 : dt);   // câmera lenta na manobra perfeita
   atualizarNET(dt);
   composer.render();
@@ -8511,7 +8442,7 @@ const primeiraVez = !localStorage.getItem("visurf3d-visitou") && !melhor;
 comecar(false);                                                     // sem menu: já começa no mar (só na primeiríssima visita aparece o cartão de boas-vindas)
 atualizarPlacar(); hudCarreira(true);
 if (primeiraVez) { for (let i = 0; i < 90; i++) passo(1 / 60); abrirTela("bv"); }   // a câmera já se posiciona: o mar aparece atrás do cartão
-else setTimeout(() => toast("⚙️ Bateria, desafios e opções no canto de cima", "#bfe9ff"), 1800);
+else setTimeout(() => toast(TOQUE ? "O menu fica no canto de cima" : "Aperte Esc para abrir o menu", "#bfe9ff"), 1800);
 localStorage.setItem("visurf3d-visitou", "1");
 if (TOQUE && innerHeight > innerWidth) setTimeout(() => toast("📱 Deitado fica muito melhor", "#ffcc4d"), 5200);
 loop();

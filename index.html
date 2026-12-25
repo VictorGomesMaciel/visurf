@@ -265,6 +265,8 @@
         <p class="mDica" id="onLista"></p>
         <div class="sec">Quem é você na água? <small>a galera toda fica no mar</small></div>
         <div id="escolhaSurf" class="galera"></div>
+        <div class="sec">Modalidade <small>cada um guarda a sua</small></div>
+        <div class="horarios" id="modalidades"><button data-mod="surf"><i>🏄</i>Surf<small>em pé</small></button><button data-mod="bodyboard"><i>🤙</i>Bodyboard<small>deitado, com nadadeira</small></button></div>
         <div class="sec">Prancha</div>
         <div class="horarios"><button id="btnOficina" class="largo"><i>🛠️</i>Oficina de pranchas <small id="resumoPrancha"></small></button></div>
       </section>
@@ -323,6 +325,7 @@
         <li><b>Manobra fácil: <kbd>X</kbd></b> (ou <kbd>Shift</kbd>) faz a manobra do lugar onde o Will está: <b>embaixo = cavada</b> · <b>em cima = batida</b> · <b>no meio, longe da espuma = cutback</b>. Olhe o aviso embaixo da tela: quando ficar <b>verde ✨</b>, é o ponto perfeito (+35% na nota)</li>
         <li><b>Sair da onda:</b> <kbd>E</kbd> (no celular, o botão 🚪)</li>
         <li><b>Aéreo:</b> suba reto até a crista e aperte <kbd>Espaço</kbd> chegando lá (fora da hora, o Espaço não faz nada). No ar: <kbd>←</kbd>/<kbd>→</kbd> gira · <kbd>↑</kbd> flip · <kbd>↓</kbd> grab</li>
+        <li id="ajudaBB"><b>🤙 Bodyboard</b> (escolha a modalidade na aba Surfista): <b>El rollo</b> = suba de frente e chegue no lip segurando <kbd>↑</kbd> · <b>ARS</b> = no meio do rolo, segure <kbd>↓</kbd> · <b>360</b> = <kbd>↓</kbd> + a seta da parede · <b>360 reverso</b> = <kbd>↓</kbd> + a seta da praia (vale mais no tubo) · no ar: <kbd>←</kbd>/<kbd>→</kbd> volta inteira, <kbd>↑</kbd> rola, <kbd>↓</kbd> invert (solte antes de cair) · <kbd>X</kbd> faz a do lugar</li>
         <li>Depois de cada onda, <b>reme de volta pro outside</b> (<kbd>↑</kbd>) e pegue a próxima · <kbd>C</kbd> troca a câmera · <kbd>P</kbd> pausa · <kbd>Esc</kbd> abre/fecha este painel</li>
         </ul>
       </section>
@@ -332,6 +335,7 @@
       <button class="btn ouro" id="btnTreino">📘 Treino com o Will</button>
       <button class="btn alt" id="btnComecar">🔄 Nova bateria</button>
       <button class="btn alt" id="btnApoiar">💛 Apoiar</button>
+      <small style="flex-basis:100%;text-align:center;opacity:.55;font-size:.72rem">Posições da orla: © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap</a></small>
     </footer>
   </div>
 </div>
@@ -554,6 +558,7 @@ const luzSol = new THREE.DirectionalLight(0xffe2bd, 2.6); scene.add(luzSol); sce
   luzSol.shadow.bias = -0.0004; luzSol.shadow.normalBias = 0.025; luzSol.shadow.radius = 3; }
 const luzHemi = new THREE.HemisphereLight(0xd6e9ff, 0x6f6146, 0.8); scene.add(luzHemi);
 const U_NOITE = { value: 0 };                         // acende janelas, navios e postes no pôr do sol
+const U_COPA = { value: 0 };                          // vento nas copas das árvores
 const materiaisAgua = [], nuvens = [], aoMudarHorario = [];
 // COR DA ÁGUA (escolha do jogador): verde = Santos de verdade · azul = mar de revista · cristalina = transparente (vê a areia e os peixes)
 let corAgua = localStorage.getItem("visurf3d-agua") === "azul" ? "azul" : "verde", cristal = localStorage.getItem("visurf3d-cristal") !== "0";
@@ -1394,22 +1399,48 @@ function materialJanelas(cor = 0xffffff, rough = 0.75, fachada = "branco") {
           vVar = vec4(0.0); vWN2 = normalize(mat3(modelMatrix) * objectNormal); vWPos2 = (modelMatrix * wp2).xyz;
         #endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos2; varying vec3 vWN2; varying vec4 vVar; uniform float uNoite;")
+      .replace("#include <common>", `#include <common>
+        varying vec3 vWPos2; varying vec3 vWN2; varying vec4 vVar; uniform float uNoite;
+        float hP(vec2 p){ return fract(sin(dot(p, vec2(41.31, 289.17))) * 43758.5453); }
+        float rP(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hP(i), hP(i + vec2(1, 0)), f.x), mix(hP(i + vec2(0, 1)), hP(i + vec2(1, 1)), f.x), f.y); }`)
       .replace("#include <map_fragment>", `#include <map_fragment>
         vec3 an = abs(vWN2);
-        float parede = step(an.y, 0.5);
+        float paredeT = step(an.y, 0.5), parede = paredeT, eDoPredio = step(0.001, vVar.y);
         float horiz = an.x > an.z ? vWPos2.z : vWPos2.x;
+        // EMPENA: em boa parte dos prédios a lateral é um paredão cego, só com a coluna de janelinhas no meio
+        float empena = eDoPredio * step(vVar.y, 0.62) * step(0.9, an.x);
+        parede *= 1.0 - empena * step(2.2, abs(horiz - vVar.y * 40.0 - 200.0));
+        diffuseColor.rgb *= mix(1.0, 0.66, eDoPredio);
         float passoJ = 3.6 * (1.0 + vVar.x);
         float fy = fract(vWPos2.y / 3.1), fx = fract(horiz / passoJ);
         vec2 celula = floor(vec2(horiz / passoJ, vWPos2.y / 3.1));
         float acesa = step(0.82, fract(sin(dot(celula, vec2(12.9898, 78.233))) * 43758.5453));
         float acesaNoite = step(0.66, fract(sin(dot(celula, vec2(39.3468, 11.135))) * 24634.6345));
         ${FACHADAS[fachada]}
+        if (eDoPredio > 0.5) {
+          float nitJ = clamp(1.0 - fwidth(horiz) * 1.6, 0.0, 1.0), nitL = clamp(1.0 - fwidth(horiz) * 0.35, 0.0, 1.0);
+          // cortinas e persianas: cada apartamento do seu jeito
+          float hc = hP(celula + floor(vVar.y * 97.0)), aberta = hP(celula + 5.3);
+          float cort = janela * step(0.5, hc) * mix(0.5, max(step(fx, 0.12 + aberta * 0.5), step(0.9 - aberta * 0.35, fy) * step(0.8, hc)), nitL);
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.5, 0.48, 0.43), vec3(0.34, 0.37, 0.38), aberta), cort * 0.75);
+          float caix = janela * step(0.93, fract(horiz / 1.2)) * nitJ;  // caixilho
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.56, 0.56), caix * 0.7);
+          // maresia: escorridos embaixo das janelas, manchas grandes e pé do prédio na sombra das árvores
+          float esc = smoothstep(0.52, 0.9, rP(vec2(horiz * 1.7, vWPos2.y * 0.09 + vVar.z * 50.0))), man = rP(vec2(horiz, vWPos2.y) * 0.13 + vVar.w * 30.0);
+          diffuseColor.rgb *= 1.0 - (1.0 - janela) * paredeT * (esc * 0.2 * (0.4 + vVar.w) + (1.0 - man) * 0.13);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.03, 0.98, 0.9), man * 0.6);
+          diffuseColor.rgb *= mix(1.0, mix(0.68, 1.0, smoothstep(2.0, 20.0, vWPos2.y)), paredeT);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.29, 0.27), step(0.5, 1.0 - paredeT) * 0.6);   // laje do telhado
+        }
         float laje = parede * (1.0 - step(0.1, fy)) * step(6.0, vWPos2.y);
         diffuseColor.rgb *= 1.0 - laje * 0.18;
         float terreo = parede * (1.0 - step(5.5, vWPos2.y)) * step(2.5, vWPos2.y);
+        float pilT = eDoPredio * step(0.88, fract(horiz / 4.6)), loja = floor(horiz / 4.6), corL = hP(vec2(loja, 3.7));
+        terreo *= 1.0 - pilT;
+        float toldo = eDoPredio * terreo * step(4.75, vWPos2.y) * step(0.45, hP(vec2(loja, 9.1)));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.12, 0.13), terreo * 0.8);
-        janela = max(janela, terreo * 0.85);
+        diffuseColor.rgb = mix(diffuseColor.rgb, corL < 0.3 ? vec3(0.42, 0.09, 0.07) : corL < 0.55 ? vec3(0.07, 0.22, 0.3) : corL < 0.8 ? vec3(0.5, 0.46, 0.36) : vec3(0.1, 0.27, 0.13), toldo);
+        terreo *= 1.0 - toldo; janela = max(janela, terreo * 0.85);
         float sombraLaje = parede * step(0.1, fy) * (1.0 - step(0.2, fy)) * step(6.0, vWPos2.y);
         diffuseColor.rgb *= 1.0 - sombraLaje * 0.14;`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
@@ -1502,6 +1533,9 @@ const plano = (w, d, cor, x, y, z, rough = 0.95) => {
   g.setAttribute("color", new THREE.Float32BufferAttribute(cores, 3)); g.computeVertexNormals();
   decor.add(new THREE.Mesh(g, comFoto(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), "areia", { esc: 0.3, forca: 0.75, relevo: 0.7 })));
 }
+// marcos reais: posição ao longo da praia, em metros a partir do Quebra-Mar (x = 160), medida no OpenStreetMap
+const CANAIS = [-308, -945], UNIVERSO_X = -106, POSTO_X = -258;
+const livre = (x, f = 6) => CANAIS.every(c => Math.abs(x - c) > f) && Math.abs(x - POSTO_X) > f + 5;
 // JARDIM DA ORLA (o maior jardim de praia do mundo): gramado largo cheio de árvores e palmeiras, calçadão e ciclovia
 comTex(plano(3200, 30, 0x5c8f43, 0, 2.2, 244), T_GRAMA, 400, 3.75);
 comTex(plano(3200, 4, 0xe6dfcd, 0, 2.23, 227.5), T_PISO, 400, 0.5);                         // calçadão na beira da areia
@@ -1520,7 +1554,7 @@ plano(3200, 1400, 0x767c78, 0, 2.15, 973);
   const cores = [0xe8453c, 0xffc83d, 0x2a8bd8, 0xf2f2f2, 0x37b26c, 0xff7a2f, 0x7b4fd6];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), cor = new THREE.Color();
   for (let i = 0; i < n; i++) {
-    const x = rnd(-750, 110), z = rnd(186, 221), y = (z - 160) * 0.025;
+    const x0 = rnd(-750, 110), x = Math.abs(x0 - CANAIS[0]) < 11 ? x0 + 24 : x0, z = rnd(186, 221), y = (z - 160) * 0.025;
     q.setFromEuler(e.set(rnd(-0.12, 0.12), 0, rnd(-0.12, 0.12)));
     m.compose(V3(x, y, z), q, V3(1, 1, 1)); pols.setMatrixAt(i, m); cops.setMatrixAt(i, m); cops.setColorAt(i, cor.set(cores[i % cores.length]));
   }
@@ -1562,7 +1596,7 @@ const sortearR = pesos => { let r = rnd() * Object.values(pesos).reduce((a, b) =
     ultEstilo = estilo; ultForma = forma;
     const cor = CORES[estilo][Math.floor(rnd(0, CORES[estilo].length))], vari = [rnd(-0.3, 0.45), rnd(), rnd(), rnd()];
     const rot = [0, incl ? 0 : rnd(-0.07, 0.07), incl], sA = Math.sin(rot[2]);              // prédio torto: cai de lado, como na orla (dá pra ver do mar)
-    const add = (tipo, px, py, pz, sw, sh, sd) => partes[estilo][tipo].push({ px: px - sA * (py - 2), py, pz, sw, sh, sd, cor, rot, vari });
+    const add = (tipo, px, py, pz, sw, sh, sd) => partes[estilo][tipo].push({ px: px - sA * (py - 2), py, pz, sw, sh, sd, cor, rot, vari: tipo === "cil" ? [vari[0], vari[1] + 1, vari[2], vari[3]] : [vari[0], vari[1] + 0.002, vari[2], vari[3]] });
     const topo = (px, py, pz, sw, sd) => topos.push([px - sA * (py - 2), py, pz, sw, sd]);
     const comSacada = estilo !== "vidro" && estilo !== "tijolo" && estilo !== "brise" && z < 345 && rnd() < (estilo === "sacada" ? 1 : 0.6);
     const tipoSac = Math.floor(rnd(0, 5)), corSac = rnd() < 0.55 ? 0xf4f2ec : cor;         // 0 corrida · 1 duas colunas · 2 mureta cheia · 3 alternada · 4 coluna no meio
@@ -1603,6 +1637,8 @@ const sortearR = pesos => { let r = rnd() * Object.values(pesos).reduce((a, b) =
         predio(x + w1 + vao + w2 / 2, 287, w2, 18, h2, true, um ? 0.0001 : junto * a2);
         x += w1 + vao + w2 + (junto > 0 ? 2 : h2 * a2 + 2); continue;
       }
+      { const c = CANAIS.find(c => x > c - 40 && x < c + 15); if (c !== undefined) { x = c + 15; continue; } }                       // a avenida do canal abre um vão entre os prédios
+      if (zMin < 400 && x > UNIVERSO_X - 74 && x < UNIVERSO_X + 44) { x = UNIVERSO_X + 44; continue; }       // terreno do Universo Palace
       const w = rnd(14, 27), d = rnd(16, 24), z = rnd(zMin, zMax), sorte = rnd(), h = !podio ? rnd(hMin, hMax) : sorte < 0.2 ? rnd(13, 24) : sorte < 0.62 ? rnd(34, 50) : sorte < 0.92 ? rnd(52, 76) : rnd(84, 108);
       predio(x + w / 2, z, w, d, h, podio);
       if (podio && rnd() < 0.7) podios.push({ x: x + w / 2, z: z - 2, w: w + rnd(4, 10), d: d + rnd(6, 10), h: rnd(6, 10) });
@@ -1613,6 +1649,11 @@ const sortearR = pesos => { let r = rnd() * Object.values(pesos).reduce((a, b) =
   fileira(320, 338, 34, 96, [2, 7], false);
   fileira(362, 382, 28, 92, [4, 14], false);
   fileira(412, 442, 22, 74, [6, 20], false);
+  { // UNIVERSO PALACE: a planta em Y (como no mapa), com o pé voltado pra avenida; altura e cores são aproximadas
+    const Z = 322, H = 66, cor = 0xefe9dc, bra = (ang, L) => partes.faixas.caixa.push({ px: UNIVERSO_X + Math.sin(ang) * L / 2, py: 2, pz: Z + Math.cos(ang) * L / 2, sw: 15, sh: H, sd: L, cor, rot: [0, ang, 0], vari: [0.05, 1.31, 0.5, 0.25] });
+    bra(Math.PI, 26); bra(1.0, 40); bra(-1.0, 40); partes.faixas.cil.push({ px: UNIVERSO_X, py: 2, pz: Z, sw: 17, sh: H + 5, sd: 17, cor, rot: [0, 0, 0], vari: [0.05, 1.31, 0.5, 0.25] });
+    sacadas3d.push({ x: UNIVERSO_X, z: Z - 13, fz: Z - 26, sw: 15, top: 2 + H, rot: [0, 0, 0], tipo: 0, cor: 0xf4f2ec }); topos.push([UNIVERSO_X, 7 + H, Z, 12, 12]); podios.push({ x: UNIVERSO_X, z: 292, w: 46, d: 20, h: 6 });
+  }
   const geoCaixa = new THREE.BoxGeometry(1, 1, 1); geoCaixa.translate(0, 0.5, 0);
   const geoCil = new THREE.CylinderGeometry(0.5, 0.5, 1, 28); geoCil.translate(0, 0.5, 0);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), cc = new THREE.Color();
@@ -1661,7 +1702,13 @@ const sortearR = pesos => { let r = rnd() * Object.values(pesos).reduce((a, b) =
     antenas.forEach(([x, y, z, h], i) => { m.compose(V3(x, y, z), q.identity(), V3(1, h, 1)); mA.setMatrixAt(i, m); });
     decor.add(mC, mA);
   }
-  const instP = new THREE.InstancedMesh(geoCaixa, materialJanelas(0xd6d0c4, 0.85, "branco"), podios.length);
+  {                                                       // PLATIBANDA: a mureta que arremata o topo de cada bloco (quebra o corte seco da caixa)
+    const L = ESTILOS.flatMap(s => partes[s].caixa).filter(p => p.sh > 9), up = V3(), im = new THREE.InstancedMesh(geoCaixa, new THREE.MeshStandardMaterial({ roughness: 0.9 }), L.length);
+    L.forEach((p, i) => { q.setFromEuler(e.set(...p.rot)); up.set(0, p.sh - 0.5, 0).applyQuaternion(q); m.compose(V3(p.px + up.x, p.py + up.y, p.pz + up.z), q, V3(p.sw + 0.6, 1.1, p.sd + 0.6)); im.setMatrixAt(i, m); im.setColorAt(i, cc.set(p.cor).multiplyScalar(0.72)); });
+    decor.add(im);
+  }
+  const geoPod = geoCaixa.clone(); geoPod.setAttribute("aVar", new THREE.InstancedBufferAttribute(new Float32Array(podios.flatMap((p, i) => [0.1, 1 + (i * 0.618) % 1, (i * 0.37) % 1, (i * 0.73) % 1])), 4));
+  const instP = new THREE.InstancedMesh(geoPod, materialJanelas(0xd6d0c4, 0.85, "branco"), podios.length);
   podios.forEach((p, i) => { m.compose(V3(p.x, 2, p.z), q.identity(), V3(p.w, p.h, p.d)); instP.setMatrixAt(i, m); });
   decor.add(instP);
 }
@@ -1824,53 +1871,167 @@ function geoPedra() {
   const anel = new THREE.Mesh(new THREE.RingGeometry(R + 4, R + 10, 96), new THREE.MeshBasicMaterial({ map: manchas, color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }));
   anel.rotation.x = -Math.PI / 2; anel.position.set(IX, 0.05, IZ); decor.add(anel);
 }
-// palmeiras
+// palmeiras (a maioria jerivá, como na orla): copa cheia, folha arqueada
+for (let i = palmeiras.length - 1; i >= 0; i--) if (palmeiras[i][2] > 226 && !livre(palmeiras[i][0], 8)) palmeiras.splice(i, 1);
+for (let x = -900; x < 100; x += rnd(35, 90)) if (livre(x, 12)) for (let k = 0; k < 3; k++) palmeiras.push([x + k * 3.5, 1.4, 220 + rnd(-1.5, 1.5), rnd(6, 9)]);   // tufos na areia, na frente da mureta
 {
+  const NF = 14;
   const gTronco = new THREE.CylinderGeometry(0.15, 0.28, 1, 10, 8); gTronco.translate(0, 0.5, 0);
   const pt = gTronco.attributes.position; for (let i = 0; i < pt.count; i++) pt.setX(i, pt.getX(i) + 0.06 * pt.getY(i) ** 2);
   gTronco.computeVertexNormals();
-  const gFolha = new THREE.PlaneGeometry(4.6, 1.3, 12, 1); gFolha.rotateX(-Math.PI / 2); gFolha.translate(2.3, 0, 0);
-  const pf2 = gFolha.attributes.position; for (let i = 0; i < pf2.count; i++) { const x = pf2.getX(i); pf2.setY(i, -0.09 * x * x); }
+  const gFolha = new THREE.PlaneGeometry(4.4, 1.7, 10, 2); gFolha.rotateX(-Math.PI / 2); gFolha.translate(2.3, 0, 0);
+  const pf2 = gFolha.attributes.position; for (let i = 0; i < pf2.count; i++) { const x = pf2.getX(i), zz = pf2.getZ(i); pf2.setY(i, 0.42 * x - 0.2 * x * x - Math.abs(zz) * 0.5); }
   gFolha.computeVertexNormals();
   const troncos = new THREE.InstancedMesh(gTronco, new THREE.MeshStandardMaterial({ color: 0x7d6a52, roughness: 1 }), palmeiras.length);
-  const folhas = new THREE.InstancedMesh(gFolha, new THREE.MeshStandardMaterial({ map: texturaFolha(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.8 }), palmeiras.length * 9);
+  const folhas = new THREE.InstancedMesh(gFolha, new THREE.MeshStandardMaterial({ map: texturaFolha(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.8 }), palmeiras.length * NF);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   palmeiras.forEach(([x, y, z, h], i) => {
     const inc = new THREE.Euler(rnd(-0.07, 0.07), rnd(0, 6.28), rnd(-0.07, 0.07));
     q.setFromEuler(inc); m.compose(V3(x, y, z), q, V3(1, h, 1)); troncos.setMatrixAt(i, m);
     const topo = V3(0.06 * h, h, 0).applyEuler(inc).add(V3(x, y, z));
-    for (let k = 0; k < 9; k++) {
-      q.setFromEuler(e.set(rnd(-0.3, 0.3), k / 9 * 6.283 + rnd(0, 0.4), rnd(-0.1, 0.35), "YZX"));
-      m.compose(topo, q, V3(1, 1, 1)); folhas.setMatrixAt(i * 9 + k, m);
+    for (let k = 0; k < NF; k++) {
+      q.setFromEuler(e.set(rnd(-0.3, 0.3), k * 2.4 + rnd(0, 0.3), 0.75 - 1.15 * (k / NF) + rnd(-0.12, 0.12), "YZX")); const tf = rnd(0.85, 1.1);
+      m.compose(topo, q, V3(tf, tf, tf)); folhas.setMatrixAt(i * NF + k, m);
     }
   });
   decor.add(troncos, folhas);
 }
-// ÁRVORES DO JARDIM: copas grandes e cheias (é o que faz a orla de Santos parecer uma faixa verde vista do mar)
+// ÁRVORES DO JARDIM: copa feita de ramos de folha (recortados), com miolo escuro, galhos e 3 espécies da orla:
+// 0 copa redonda (ingá/fícus) · 1 chapéu-de-sol (andares de folha, a cara de Santos) · 2 flamboyant (copa aberta, florido em dezembro)
 {
-  const arv = [];
-  for (let x = -1150; x < 950; x += rnd(6, 10)) {
-    const z = rnd(236, 254); if (x > 132 && x < 188) continue;
-    arv.push([x + rnd(-2, 2), z, rnd(9, 14)]);
-    if (rnd() < 0.6) arv.push([x + rnd(-3, 3), z > 245 ? z - rnd(8, 11) : z + rnd(8, 11), rnd(8, 12)]);
-  }
-  const gTr = new THREE.CylinderGeometry(0.22, 0.38, 1, 7); gTr.translate(0, 0.5, 0);
-  const gCo = new THREE.IcosahedronGeometry(1, 1);
-  const troncos = new THREE.InstancedMesh(gTr, new THREE.MeshStandardMaterial({ color: 0x5c4a38, roughness: 1 }), arv.length);
-  const NB = 7, copas = new THREE.InstancedMesh(gCo, new THREE.MeshStandardMaterial({ roughness: 1 }), arv.length * NB);
-  const verdes = [0x2b5525, 0x37662d, 0x24471f, 0x41733a, 0x2e5b29, 0x3b6631, 0x4a7a35];
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), cor = new THREE.Color();
-  arv.forEach(([x, z, h], i) => {
-    const tr = h * 0.42; m.compose(V3(x, 2.2, z), q.identity(), V3(1, tr, 1)); troncos.setMatrixAt(i, m);
-    const larg = h * 0.55, base = cor.set(verdes[Math.floor(rnd(0, verdes.length))]).clone();
-    for (let k = 0; k < NB; k++) {
-      const a = k / NB * 6.283 + rnd(0, 1), r = k === 0 ? 0 : larg * rnd(0.35, 0.6), s = larg * (k === 0 ? 0.75 : rnd(0.45, 0.62));
-      m.compose(V3(x + Math.cos(a) * r, 2.2 + tr + h * 0.22 + rnd(-0.4, 0.8) * (k ? 1 : 0), z + Math.sin(a) * r), q.identity(), V3(s, s * 0.72, s));
-      copas.setMatrixAt(i * NB + k, m); copas.setColorAt(i * NB + k, cor.copy(base).offsetHSL(rnd(-0.01, 0.01), 0, rnd(-0.04, 0.04)));
+  let sem = 77; const ra = (a = 0, b = 1) => { sem = (sem * 16807) % 2147483647; return a + (b - a) * sem / 2147483647; };   // sorteio próprio: não muda o resto do mapa
+  function texturaRamo(flor) {
+    const T = 256, [c, g] = canvas(T, T);
+    for (let i = 0; i < (flor ? 150 : 210); i++) {
+      const an = ra(0, 6.283), r = Math.sqrt(ra()) * 104, x = 128 + Math.cos(an) * r, y = 128 + Math.sin(an) * r, L = flor ? ra(5, 10) : ra(11, 21), v = Math.floor(ra(120, 245) * (0.72 + 0.28 * i / 210));
+      g.save(); g.translate(x, y); g.rotate(an + ra(-0.9, 0.9)); g.fillStyle = `rgb(${v},${v},${Math.floor(v * 0.9)})`;
+      g.beginPath(); g.ellipse(0, 0, L, L * (flor ? 0.8 : 0.42), 0, 0, 7); g.fill();
+      if (!flor) { g.strokeStyle = `rgba(255,255,225,.35)`; g.lineWidth = 1; g.beginPath(); g.moveTo(-L, 0); g.lineTo(L, 0); g.stroke(); }
+      g.restore();
     }
+    g.fillStyle = "#a5a598"; g.fillRect(124, 124, 8, 8);
+    const d = g.getImageData(0, 0, T, T).data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 40) { d[i] = d[i + 1] = 150; d[i + 2] = 135; }
+    const t = new THREE.DataTexture(new Uint8Array(d.buffer.slice(0)), T, T); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+  const matCopa = flor => { const mt = new THREE.MeshStandardMaterial({ map: texturaRamo(flor), alphaTest: 0.36, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 });
+    mt.customProgramCacheKey = () => "copa";                                                    // a folha usa a normal da COPA (luz macia, sem carta piscando)
+    mt.onBeforeCompile = sh => { sh.uniforms.uT = U_COPA; sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>", THREE.ShaderChunk.normal_fragment_begin.replace("gl_FrontFacing ? 1.0 : - 1.0", "1.0"));
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uT;").replace("#include <begin_vertex>", `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          { float fz = instanceMatrix[3].x * 0.37 + uv.x * 2.0 + position.y * 9.0; transformed += vec3(sin(uT * 1.3 + fz), 0.4 * sin(uT * 2.1 + fz * 1.7), cos(uT * 1.1 + fz)) * 0.008 * smoothstep(0.35, 1.0, position.y); }
+        #endif`); };
+    return mt; };
+  function geoCopa(tipo, flor) {
+    const P = [], N = [], U = [], C = [], I = [], cen = V3(0, 0.62, 0), n = V3(), t1 = V3(), t2 = V3(), p = V3();
+    const carta = (pos, dir, tam, luz) => {
+      n.copy(dir).add(p.set(ra(-0.55, 0.55), ra(-0.35, 0.55), ra(-0.55, 0.55))).normalize(); t1.set(ra(-1, 1), ra(-1, 1), ra(-1, 1)).cross(n).normalize(); t2.crossVectors(n, t1);
+      const b0 = P.length / 3;
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const f = -0.16 * tam * (u * v > 0 ? 1 : 0); P.push(pos.x + (t1.x * u + t2.x * v) * tam + n.x * f, pos.y + (t1.y * u + t2.y * v) * tam + n.y * f, pos.z + (t1.z * u + t2.z * v) * tam + n.z * f);
+        N.push(dir.x, dir.y, dir.z); U.push(u * 0.5 + 0.5, v * 0.5 + 0.5); C.push(luz, luz, luz * 0.95);
+      }
+      I.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
+    };
+    const bolo = (cx, cy, cz, rx, ry, nc, tam) => {                                             // um tufo: miolo escuro + cartas em volta
+      if (!flor) { const g = new THREE.IcosahedronGeometry(1, 1), gp = g.attributes.position, b0 = P.length / 3;
+        for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), y = gp.getY(i), z = gp.getZ(i), k = 0.8 + 0.09 * Math.sin(x * 5 + cx * 40) * Math.cos(z * 4 + y * 3); P.push(cx + x * rx * k, cy + y * ry * k, cz + z * rx * k); N.push(x, y, z); U.push(0.5, 0.5); const l = 0.3 + 0.22 * Math.max(0, y); C.push(l, l, l); I.push(b0 + i); } }
+      for (let i = 0; i < nc; i++) {
+        const y = flor ? ra(0.25, 1) : 1 - 2 * (i + 0.5) / nc, a = i * 2.39996 + ra(0, 0.5), r = Math.sqrt(1 - y * y), d = V3(Math.cos(a) * r, y, Math.sin(a) * r);
+        const pos = V3(cx + d.x * rx * ra(0.82, 1.06), cy + d.y * ry * ra(0.82, 1.06), cz + d.z * rx * ra(0.82, 1.06)), dir = pos.clone().sub(cen).multiplyScalar(0.8).add(d.multiplyScalar(0.35)).normalize();
+        carta(pos, dir, tam * ra(0.8, 1.25), flor ? ra(0.8, 1.2) : (0.62 + 0.5 * clamp((y + 1) / 2, 0, 1)) * ra(0.8, 1.15));
+      }
+    };
+    if (tipo === 0) { bolo(0, 0.68, 0, 0.3, 0.25, 30, 0.15); for (let k = 0; k < 5; k++) { const a = k * 1.257 + ra(0, 0.5); bolo(Math.cos(a) * 0.25, 0.6 + ra(-0.07, 0.12), Math.sin(a) * 0.25, ra(0.18, 0.24), ra(0.14, 0.18), 17, 0.125); } }
+    else if (tipo === 1) for (const [y, r, nk] of [[0.48, 0.46, 6], [0.67, 0.37, 5], [0.84, 0.24, 3], [0.95, 0.1, 1]]) for (let k = 0; k < nk; k++) { const a = k / nk * 6.283 + y * 7; bolo(Math.cos(a) * r * 0.6, y + ra(-0.02, 0.02), Math.sin(a) * r * 0.6, r * 0.48, 0.05, nk > 1 ? 11 : 9, 0.11); }
+    else for (let k = 0; k < 8; k++) { const a = k * 0.9 + ra(0, 0.3), r = k ? 0.38 : 0; bolo(Math.cos(a) * r, 0.78 - r * 0.32 + ra(-0.03, 0.04), Math.sin(a) * r, 0.24, 0.1, flor ? 9 : 17, flor ? 0.09 : 0.12); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); return g;
+  }
+  function geoGalhos(tipo) {                                                                    // tronco torto + galhos que entram na copa
+    const P = [], N = [], I = [], NS = 7;
+    const tubo = (pts, r0, r1) => pts.forEach((p, j) => { const r = r0 + (r1 - r0) * j / (pts.length - 1), b0 = P.length / 3; for (let i = 0; i < NS; i++) { const a = i / NS * 6.283, q = r * (1 + 0.15 * Math.sin(a * 3 + j)); P.push(p[0] + Math.cos(a) * q, p[1], p[2] + Math.sin(a) * q); N.push(Math.cos(a), 0, Math.sin(a)); if (j) { const k = (i + 1) % NS; I.push(b0 + i, b0 + k - NS, b0 + i - NS, b0 + i, b0 + k, b0 + k - NS); } } });
+    const f = tipo === 1 ? 0.9 : tipo === 2 ? 0.36 : 0.4, x = ra(-0.03, 0.03), z = ra(-0.03, 0.03);
+    tubo([[0, 0, 0], [x * 0.4, 0.04, 0], [x, f * 0.5, z], [x * 0.5, f, 0]], 0.042, tipo === 1 ? 0.012 : 0.026);
+    if (tipo === 1) for (let k = 0; k < 7; k++) { const a = k * 2.4, y = k < 4 ? 0.42 : 0.62; tubo([[x * 0.6, y, 0], [Math.cos(a) * 0.3, y + 0.05, Math.sin(a) * 0.3]], 0.014, 0.006); }
+    else for (let k = 0; k < 5; k++) { const a = k * 1.257 + 0.3, r = tipo === 2 ? 0.4 : 0.25; tubo([[x * 0.5, f - 0.05, 0], [Math.cos(a) * r * 0.45, f + 0.1, Math.sin(a) * r * 0.45], [Math.cos(a) * r, tipo === 2 ? 0.66 : 0.6, Math.sin(a) * r]], 0.02, 0.008); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
+  }
+  const arv = [[], [], []];
+  const planta = (x, z, h) => { const s = ra(); arv[s < 0.3 ? 0 : s < 0.88 ? 1 : 2].push([x, z, h]); };
+  for (let x = -1150; x < 950; x += ra(6.5, 10.5)) {
+    const z = ra(236, 254); if ((x > 132 && x < 188) || !livre(x, 15)) continue;
+    planta(x + ra(-2, 2), z, ra(8.5, 14)); if (ra() < 0.55) planta(x + ra(-3, 3), z > 245 ? z - ra(8, 11) : z + ra(8, 11), ra(7, 11));
+  }
+  const folha = matCopa(false), flor = matCopa(true), casca = comFoto(new THREE.MeshStandardMaterial({ color: 0x8a7863, roughness: 1 }), "rocha", { esc: 0.5, forca: 0.8, relevo: 0.8, cinza: 0.9 });
+  const TONS = [[0x3d6b2c, 0x4a7a33, 0x35602a, 0x557f3a], [0x4f7f35, 0x5d8a3a, 0x467433, 0x6d8c3c], [0x4c7d38, 0x5a8a40]];
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), cor = new THREE.Color();
+  arv.forEach((L, t) => {
+    const cp = new THREE.InstancedMesh(geoCopa(t), folha, L.length), tr = new THREE.InstancedMesh(geoGalhos(t), casca, L.length), fl = t === 2 ? new THREE.InstancedMesh(geoCopa(2, true), flor, L.length) : null;
+    L.forEach(([x, z, h], i) => {
+      const lg = h * (t === 2 ? ra(1, 1.25) : ra(0.85, 1.15)), hh = t === 2 ? h * 0.85 : h;
+      m.compose(V3(x, 2.15, z), q.setFromEuler(e.set(ra(-0.04, 0.04), ra(0, 6.283), ra(-0.04, 0.04))), V3(lg, hh, lg)); cp.setMatrixAt(i, m); tr.setMatrixAt(i, m);
+      cp.setColorAt(i, cor.set(TONS[t][Math.floor(ra(0, TONS[t].length))]).multiplyScalar(1.45).offsetHSL(ra(-0.015, 0.015), 0, ra(-0.03, 0.03)));
+      if (fl) { fl.setMatrixAt(i, m); fl.setColorAt(i, cor.set(ra() < 0.75 ? 0xe8391c : 0xf08a1e).multiplyScalar(1.3)); }
+    });
+    decor.add(cp, tr); if (fl) decor.add(fl);
   });
-  troncos.castShadow = copas.castShadow = false;
-  decor.add(troncos, copas);
+  // CANTEIROS: moitas e flores na beira do calçadão e no meio do gramado
+  const can = []; for (let x = -1100; x < 900; x += ra(3, 9)) { if ((x > 132 && x < 188) || !livre(x, 14)) continue; can.push([x, ra() < 0.6 ? ra(230.4, 233.5) : ra(236, 254), ra(1.2, 2.6), ra()]); }
+  const gM = geoCopa(2); gM.translate(0, -0.62, 0); const mo = new THREE.InstancedMesh(gM, folha, can.length), fo = new THREE.InstancedMesh(geoCopa(2, true).translate(0, -0.6, 0), flor, can.length), FL = [0xe04a6a, 0xf2c230, 0xf4f0e8, 0xd9382a, 0xb45ad0];
+  can.forEach(([x, z, r, k], i) => { m.compose(V3(x, 2.2, z), q.setFromEuler(e.set(0, k * 6.28, 0)), V3(r * 1.5, r * 1.6, r)); mo.setMatrixAt(i, m); mo.setColorAt(i, cor.set(0x4c7d34).multiplyScalar(1.4)); if (k > 0.6) m.makeScale(0, 0, 0); fo.setMatrixAt(i, m); fo.setColorAt(i, cor.set(FL[Math.floor(k * 8) % 5])); });
+  decor.add(mo, fo);
+}
+// SANTOS DE VERDADE: marcos da orla nas distâncias do mapa (posições: © colaboradores do OpenStreetMap), modelados por código
+{
+  let sem = 4321; const ra = (a = 0, b = 1) => { sem = (sem * 16807) % 2147483647; return a + (b - a) * sem / 2147483647; };
+  const conc = comFoto(new THREE.MeshStandardMaterial({ color: 0xb5ad9d, roughness: 0.95 }), "rocha", { esc: 0.25, forca: 0.5, relevo: 0.4, cinza: 0.8 });
+  const pecas = [], branco = new THREE.MeshStandardMaterial({ color: 0xa8a69f, roughness: 0.85, envMapIntensity: 0.6 }), torre = new THREE.MeshStandardMaterial({ color: 0x8d8a82, roughness: 0.9, envMapIntensity: 0.6 }), verm = new THREE.MeshStandardMaterial({ color: 0xb01e22, roughness: 0.6 }), azul = new THREE.MeshStandardMaterial({ color: 0x1f62a8, roughness: 0.6 }), escuro = new THREE.MeshStandardMaterial({ color: 0x20262a, roughness: 0.3 }), aco = new THREE.MeshStandardMaterial({ color: 0x6a7074, roughness: 0.5, metalness: 0.5 }), madeira = new THREE.MeshStandardMaterial({ color: 0x5d4634, roughness: 0.9 });
+  const cx = (mat, w, h, d, x, y, z, pai = decor) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); pai.add(m); pecas.push(m); return m; };
+  const cil = (mat, r0, r1, h, x, y, z, pai = decor, n = 24) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, n), mat); m.position.set(x, y, z); pai.add(m); pecas.push(m); return m; };
+  // CANAIS 1 e 2 (Saturnino de Brito): muretas baixas cortando o jardim e a areia até o mar, com a pontezinha em arco
+  const agua = new THREE.MeshStandardMaterial({ color: 0x2f4a48, roughness: 0.08, metalness: 0.2 }), limo = new THREE.MeshStandardMaterial({ color: 0x4a5a34, roughness: 1 });
+  for (const X of CANAIS) {
+    const inc = Math.atan(0.025), trecho = (mat, w, h, dx, dy) => { const m = cx(mat, w, h, 68, X + dx, (191 - 160) * 0.025 + dy, 191); m.rotation.x = -inc; cx(mat, w, h, 34, X + dx, 2.2 + dy, 242); };
+    for (const l of [-1, 1]) { trecho(conc, 0.7, 1.7, l * 3.6, 0); trecho(limo, 0.5, 0.5, l * 3.05, 0.02); }
+    trecho(agua, 5.8, 0.12, 0, 0.05);
+    cx(conc, 9, 0.35, 5, X, 2.35, 227.5);
+    for (const zP of [204, 184]) { const yB = (zP - 160) * 0.025; for (let k = 0; k < 11; k++) { const u = (k - 5) / 5, y = yB + 0.5 + 1.75 * (1 - u * u), a = Math.atan(-2 * 1.75 * u / 8); const t = cx(madeira, 1.72, 0.18, 2.2, X + u * 8, y, zP); t.rotation.z = a; if (k % 2 === 0) for (const l of [-1, 1]) cx(aco, 0.07, 1.1, 0.07, X + u * 8, y + 0.6, zP + l * 1.05); for (const l of [-1, 1]) { const r = cx(aco, 1.72, 0.08, 0.08, X + u * 8, y + 1.15, zP + l * 1.05); r.rotation.z = a; } } }
+    for (const l of [-1, 1]) for (const z of [233, 246]) { cx(branco, 6, 2.9, 4, X + l * 11, 3.65, z); cx(verm, 7.4, 0.25, 5.4, X + l * 11, 5.2, z); cx(escuro, 5, 1.2, 0.1, X + l * 11, 4.1, z - 2.02); }       // quiosques
+  }
+  // POSTO DE SALVAMENTO: bloco branco baixo, guarda-corpo vermelho no terraço e a torrezinha no meio
+  { const g = new THREE.Group(); g.position.set(POSTO_X, 2.2, 233); decor.add(g);
+    cx(branco, 17, 4.2, 9, 0, 2.1, 0, g); cx(verm, 17.6, 0.3, 9.6, 0, 4.3, 0, g); cx(escuro, 4.4, 2.6, 0.1, -4.6, 2, -4.52, g); cx(escuro, 4.4, 1.2, 0.1, 4.6, 2.6, -4.52, g);
+    for (const y of [4.9, 5.45]) { for (const l of [-1, 1]) { cx(verm, 17, 0.08, 0.08, 0, y, l * 4.5, g); cx(verm, 0.08, 0.08, 9, l * 8.5, y, 0, g); } }
+    for (let k = -4; k <= 4; k++) for (const l of [-1, 1]) cx(verm, 0.09, 1.1, 0.09, k * 2.1, 4.95, l * 4.5, g);
+    cx(branco, 3.2, 5.6, 3.2, 0, 7, 0, g); cx(verm, 3.6, 0.3, 3.6, 0, 9.9, 0, g); cil(verm, 3.1, 3.1, 0.22, 0, 7.5, 0, g); cil(aco, 0.05, 0.08, 5, 0, 12.4, 0, g, 6);
+    const [c, k] = canvas(256, 256); k.fillStyle = "#f3f1ea"; k.fillRect(0, 0, 256, 256); k.fillStyle = "#b01e22"; k.textAlign = "center"; k.font = "bold 50px sans-serif"; k.fillText("POSTO 1", 128, 60); k.font = "bold 28px sans-serif"; k.fillText("GUARDA-VIDAS", 128, 236);
+    k.lineWidth = 24; k.strokeStyle = "#b01e22"; k.beginPath(); k.arc(128, 140, 42, 0, 7); k.stroke(); k.strokeStyle = "#fff"; for (let i = 0; i < 4; i++) { k.beginPath(); k.arc(128, 140, 42, i * 1.571 - 0.2, i * 1.571 + 0.2); k.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(3, 2.2), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })); pl.rotation.y = Math.PI; pl.position.set(0, 8.75, -1.62); g.add(pl); }
+  // PARQUE DO QUEBRA-MAR: os dois arcos brancos da entrada, a torre de concreto do emissário, a tenda branca e as duas torres azuis
+  for (const [z, gi, R, H] of [[214, 0.28, 8.2, 10], [222, -0.28, 8.8, 11.5]]) {
+    const N = 40, P = [], I = [], c = Math.cos(gi), s = Math.sin(gi);
+    for (let i = 0; i <= N; i++) { const a = Math.PI * i / N, x = -Math.cos(a) * R, y = Math.sin(a) * H, e = 0.45 + 0.35 * Math.abs(Math.cos(a)), nx = -Math.cos(a), ny = Math.sin(a), q = [[e, 0.75], [e, -0.75], [-e, -0.75], [-e, 0.75]];
+      for (let k = 0; k < 4; k++) for (const [o, w] of [q[k], q[(k + 1) % 4]]) { const lx = x + nx * o; P.push(160 + lx * c + w * s, 2.3 + y + ny * o, z - lx * s + w * c); } }
+    for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) { const a = i * 8 + k * 2; I.push(a, a + 8, a + 1, a + 1, a + 8, a + 9); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xb2b0a9, roughness: 0.8, envMapIntensity: 0.6, side: THREE.DoubleSide })); decor.add(m);
+  }
+  cil(torre, 1.7, 1.7, 25, 164.6, 15, 158); for (let k = 0; k < 5; k++) cil(torre, 1.8, 1.8, 0.25, 164.6, 6 + k * 5, 158); cil(torre, 2, 2, 0.6, 164.6, 27.6, 158);
+  for (const x of [154.6, 156.4]) cil(azul, 0.6, 0.6, 11, x, 8, 132); cx(azul, 4, 0.5, 2, 155.5, 13.6, 132);
+  { const te = new THREE.Mesh(new THREE.ConeGeometry(6.4, 2.4, 8), new THREE.MeshStandardMaterial({ color: 0xb4b3ad, roughness: 0.7, envMapIntensity: 0.6, side: THREE.DoubleSide, flatShading: true })); te.position.set(160, 7.4, 142); decor.add(te); for (let k = 0; k < 8; k++) { const a = k * 0.785 + 0.393; cil(aco, 0.09, 0.09, 3.7, 160 + Math.sin(a) * 5.6, 4.4, 142 + Math.cos(a) * 5.6, decor, 6); } }
+  // REFLETORES altos da areia + caminhos curvos de pedra portuguesa no jardim
+  { const xs = []; for (let x = -1080; x < 880; x += 88) if (livre(x, 12)) xs.push(x);
+    const pg = new THREE.CylinderGeometry(0.14, 0.3, 21, 8); pg.translate(0, 10.5, 0); const po = new THREE.InstancedMesh(pg, aco, xs.length), lu = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.5, 0.5), new THREE.MeshBasicMaterial({ color: 0x888888 }), xs.length * 2), m = new THREE.Matrix4();
+    xs.forEach((x, i) => { m.makeTranslation(x, 1.4, 221); po.setMatrixAt(i, m); for (const k of [0, 1]) { m.makeTranslation(x, 21.6 + k * 0.8, 220.8); lu.setMatrixAt(i * 2 + k, m); } }); decor.add(po, lu);
+    aoMudarHorario.push(h => lu.material.color.setRGB(h.noite ? 3 : 0.5, h.noite ? 2.8 : 0.5, h.noite ? 2.4 : 0.5));
+    const fita = (cen, larg, y, cor) => { const P = [], U = [], I = []; let n = 0; for (let x = -1150; x <= 950; x += 3) { const z = cen(x); P.push(x, y, z - larg, x, y, z + larg); U.push(x / 5, 0, x / 5, larg / 2.5); if (n) I.push(n * 2 - 2, n * 2 - 1, n * 2, n * 2, n * 2 - 1, n * 2 + 1); n++; } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); decor.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: pedra, color: cor, roughness: 0.95, side: THREE.DoubleSide }))); };
+    const [c, k] = canvas(256, 128); k.fillStyle = "#d9cfbd"; k.fillRect(0, 0, 256, 128); for (let i = 0; i < 1800; i++) { const v = ra(-16, 16); k.fillStyle = `rgba(${200 + v},${190 + v},${170 + v},.7)`; k.fillRect(ra(0, 256), ra(0, 128), 4, 4); } k.fillStyle = "#b0705a"; for (const [x, y] of [[50, 40], [150, 90], [215, 30]]) { k.beginPath(); for (let i = 0; i < 10; i++) { const a = i * 0.628, r = i % 2 ? 9 : 22; k.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } k.fill(); }
+    const pedra = new THREE.CanvasTexture(c); pedra.colorSpace = THREE.SRGBColorSpace; pedra.wrapS = pedra.wrapT = THREE.RepeatWrapping; pedra.anisotropy = 8;
+    fita(x => 242.5 + 5.5 * Math.sin(x * 0.045) + 2 * Math.sin(x * 0.11), 1.5, 2.222, 0xe0d8c8); fita(x => 241 - 6 * Math.sin(x * 0.038 + 1), 1.2, 2.218, 0xe0d8c8);
+  }
+  // junta as peças paradas num desenho só por material (mais leve no celular)
+  for (const mat of new Set(pecas.map(p => p.material))) {
+    const P = [], N = []; for (const p of pecas) if (p.material === mat) { p.updateWorldMatrix(true, false); const g = p.geometry.toNonIndexed().applyMatrix4(p.matrixWorld); for (const v of g.attributes.position.array) P.push(v); for (const v of g.attributes.normal.array) N.push(v); p.parent.remove(p); p.geometry.dispose(); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); decor.add(new THREE.Mesh(g, mat));
+  }
 }
 /* =================== CÉU: nuvens, teto de nuvens, brilho do sol, arco-íris e chuva =================== */
 function texturaNuvemReal() {                              // cúmulo FOFO: várias "couves-flor" empilhadas, topo iluminado, base chata e mais escura
@@ -2829,14 +2990,21 @@ const FORMAS = {
   gun: { nome: "Gun", emoji: "🗡️", pes: [6.8, 8.0], padrao: 7.2, W: 0.47, T: 0.066, rocker: [0.05, 0.12], rabeta: "pin",
     contorno: [[-1, 0], [-.95, .28], [-.8, .62], [-.45, .93], [-.05, 1], [.35, .92], [.65, .7], [.85, .42], [.96, .15], [1, 0]], vel: 1, giro: 0.4, remada: 0.75, dica: "Feita pra onda grande: segura a velocidade." },
 };
+// BODYBOARD: prancha curta de espuma, deitado, com nadadeiras. A modalidade é guardada por personagem (o amigo do bodyboard já começa nela)
+FORMAS.bodyboard = { bb: true, nome: "Bodyboard", emoji: "🤙", pes: [37 / 12, 45 / 12], padrao: 3.5, W: 0.56, T: 0.058, rocker: [0, 0.045], rabeta: "crescente",
+  contorno: [[-1, .7], [-.6, .86], [-.2, .96], [.15, 1], [.45, .98], [.72, .87], [.9, .72], [1, .62]], vel: 0.72, giro: 0.85, remada: 0.6, dica: "Deitado, com nadadeiras: 360, rollo e ARS." };
+const MOD_ID = localStorage.getItem("visurf3d-surfista") || "will", MOD_CH = "visurf3d-modalidade-p-" + MOD_ID;
+const BB = (localStorage.getItem(MOD_CH) || (MOD_ID === "marcelo" ? "bodyboard" : "surf")) === "bodyboard";
+const PRANCHA_BB = { forma: "bodyboard", pes: 3.5, quilhas: "tri", estampa: "lisa", cor1: "#f2c811", cor2: "#0e0f12", corLogo: "#0e0f12", logo: "", img: null };   // a das fotos: deck amarelo liso, borda preta, rabeta crescente
 const QUILHAS = { mono: { nome: "Monoquilha", n: 1, giro: -0.12, vel: 0.05 }, bi: { nome: "Biquilha", n: 2, giro: 0.05, vel: 0.06 }, tri: { nome: "Triquilha", n: 3, giro: 0, vel: 0 }, quad: { nome: "Quadriquilha", n: 4, giro: -0.03, vel: 0.08 } };
 const ESTAMPAS = { lisa: "Lisa", zebra: "Zebra", faixas: "Faixas", degrade: "Degradê", chamas: "Chamas", xadrez: "Xadrez", ondas: "Ondas", respingos: "Respingos", brasil: "Brasil", degrade3: "Degradê 3 cores" };
 const PRANCHA_PADRAO = { forma: "pranchinha", pes: 6.0, quilhas: "tri", estampa: "faixas", cor1: "#fbf8f1", cor2: "#0a8fb8", corLogo: "#0b4f6a", logo: "WILL PRO TUBE RIDER", img: null };
 let cfgPrancha = (() => { try { return { ...PRANCHA_PADRAO, ...JSON.parse(localStorage.getItem("visurf3d-prancha") || "{}") }; } catch { return { ...PRANCHA_PADRAO }; } })();
 if (!FORMAS[cfgPrancha.forma]) cfgPrancha.forma = "pranchinha";
-function salvarPrancha() { const ch = "visurf3d-prancha-p-" + JOG.id;   // uma prancha por personagem
+function salvarPrancha() { const ch = (BB ? "visurf3d-prancha-bb-p-" : "visurf3d-prancha-p-") + JOG.id;   // uma prancha por personagem
   try { localStorage.setItem(ch, JSON.stringify(cfgPrancha)); } catch { cfgPrancha.img = null; localStorage.setItem(ch, JSON.stringify(cfgPrancha)); } }
-const pesTxt = p => { const f = Math.floor(p + 1e-6), pol = Math.round((p - f) * 12); return pol === 12 ? `${f + 1}'0"` : `${f}'${pol}"`; };
+const pesTxt = p => { if (p < 4) return Math.round(p * 12) + '"';   // bodyboard se mede em polegadas
+  const f = Math.floor(p + 1e-6), pol = Math.round((p - f) * 12); return pol === 12 ? `${f + 1}'0"` : `${f}'${pol}"`; };
 // a física da prancha: formato + tamanho + quilhas
 const FIS = { vel: 1, giro: 1, remada: 1, L: 1.83, rabetaX: -0.88 };
 function calcularFisica(c = cfgPrancha) {
@@ -2853,8 +3021,27 @@ function aplicarFisica() {
   FIS.velOnda = esc => FIS.velBase * (F === "fish" ? 1 + 0.12 * (1 - esc) : F === "gun" ? 1 + 0.1 * esc - 0.06 : F === "longboard" ? 1 - 0.08 * esc : 1);
 }
 // geometria de verdade: contorno, borda (rail), espessura e rocker de cada formato
-const temBordaPrancha = c => !!(c.corBorda || c.estampa === "degrade3");
+const temBordaPrancha = c => !FORMAS[c.forma].bb && !!(c.corBorda || c.estampa === "degrade3");
+function geoBodyboard(c) {                                  // deck plano, bico quadrado, bordas chanfradas 60/40 e rabeta crescente; borda e fundo usam o cantinho da textura na cor 2
+  const F = FORMAS.bodyboard, L = c.pes * 0.3048, W = F.W * (0.9 + 0.1 * c.pes / F.padrao), T = F.T, NU = 60, pos = [], uv = [], idx = [], K = F.contorno;
+  const hw = u => { let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++; const t = clamp((u - K[i][0]) / (K[i + 1][0] - K[i][0]), 0, 1); return lerp(K[i][1], K[i + 1][1], lerp(t, t * t * (3 - 2 * t), 0.4)) * W / 2; };
+  const yt = T * 0.6, yb = -T * 0.4, ym = lerp(yb, yt, 0.42), SW = [0.985, 0.97];
+  const P = (u, z, y, w, deck) => { let x = u * L / 2; const q = clamp(z / w, -1, 1);
+    if (u < -0.72) x += 0.062 * (1 - q * q) * suave((-0.72 - u) / 0.28); if (u > 0.8) x -= 0.02 * q * q * suave((u - 0.8) / 0.2);
+    y += F.rocker[1] * Math.pow(Math.max(0, (u - 0.45) / 0.55), 2); pos.push(x, y, z); if (deck) uv.push(x / L + 0.5, 0.5 - z / W); else uv.push(...SW); };
+  const faixa = (pts, deck, inv) => { const n = pts(0.1, 0.2).length, b0 = pos.length / 3;   // uma tira ao longo da prancha (cada tira com a sua normal: quinas vivas)
+    for (let i = 0; i <= NU; i++) { const u = -1 + 2 * i / NU, w = hw(u); for (const [z, y] of pts(w, u)) P(u, z, y, w, deck); }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < n - 1; j++) { const a = b0 + i * n + j, b = a + n; idx.push(a, b, a + 1, b, b + 1, a + 1); } };
+  const lin = (z0, z1, y, n) => Array.from({ length: n + 1 }, (_, j) => [lerp(z0, z1, j / n), y]), ct = 0.016, cb = 0.012;
+  faixa(w => lin(w - ct, -(w - ct), yt, 12), true); faixa(w => lin(-(w - cb), w - cb, yb, 12), false);
+  faixa(w => [[w, ym], [w - ct, yt]], false); faixa(w => [[w - cb, yb], [w, ym]], false);
+  faixa(w => [[-(w - ct), yt], [-w, ym]], false); faixa(w => [[-w, ym], [-(w - cb), yb]], false);
+  for (const u of [1, -1]) { const w = hw(u), b0 = pos.length / 3, n = 13; for (let j = 0; j < n; j++) { const q = 1 - 2 * j / (n - 1); P(u, q * (w - ct), yt, w, false); P(u, q * (w - cb), yb, w, false); }
+    for (let j = 0; j < n - 1; j++) { const a = b0 + j * 2; if (u > 0) idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); else idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+  const g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
+}
 function geoPranchaCfg(c) {
+  if (FORMAS[c.forma].bb) return geoBodyboard(c);
   const F = FORMAS[c.forma], L = c.pes * 0.3048, W = F.W * (0.92 + 0.08 * c.pes / F.padrao), T = F.T * (0.94 + 0.06 * c.pes / F.padrao);
   const NU = 90, NA = 28, pos = [], uv = [], idx = [], cor = [];
   const bd = new THREE.Color(c.corBorda || "#15171f"), temBorda = temBordaPrancha(c);
@@ -2896,12 +3083,19 @@ function texturaPrancha(c, aoCarregar) {
   else if (e === "ondas") { g.fillStyle = B; for (let k = 0; k < 3; k++) { g.globalAlpha = 0.45 + 0.25 * k; g.beginPath(); g.moveTo(0, 256); for (let x = 0; x <= 1024; x += 8) g.lineTo(x, 150 + k * 32 + 18 * Math.sin(x * 0.02 + k * 1.3)); g.lineTo(1024, 256); g.fill(); } g.globalAlpha = 1; }
   else if (e === "respingos") { for (let k = 0; k < 90; k++) { g.fillStyle = k % 3 ? B : c.corLogo; g.globalAlpha = 0.5 + Math.random() * 0.5; g.beginPath(); g.arc(Math.random() * 1024, Math.random() * 256, 3 + Math.random() * Math.random() * 22, 0, 7); g.fill(); } g.globalAlpha = 1; }
   else if (e === "brasil") { g.fillStyle = "#009c3b"; g.fillRect(0, 0, 1024, 256); g.fillStyle = "#ffdf00"; g.beginPath(); g.moveTo(140, 128); g.lineTo(560, 12); g.lineTo(980, 128); g.lineTo(560, 244); g.fill(); g.fillStyle = "#002776"; g.beginPath(); g.arc(560, 128, 92, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 12; g.beginPath(); g.arc(560, 260, 160, -2.1, -1.05); g.stroke(); }
-  if (e !== "brasil") { g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(0, 126, 1024, 4); }   // longarina (stringer)
+  const bb = FORMAS[c.forma].bb;
+  if (e !== "brasil" && !bb) { g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(0, 126, 1024, 4); }   // longarina (stringer)
+  if (bb) {                                                 // espuma: grãozinho, três sóis em relevo perto do bico e o cantinho da cor da borda
+    for (let k = 0; k < 2600; k++) { g.fillStyle = k % 2 ? "rgba(255,255,255,.05)" : "rgba(60,40,0,.05)"; g.fillRect(Math.random() * 1024, Math.random() * 256, 3, 2); }
+    for (const [x, y] of [[905, 92], [905, 128], [905, 164]]) for (const [d, cor] of [[1.5, "rgba(255,255,255,.35)"], [0, "rgba(80,55,0,.5)"]]) { g.strokeStyle = cor; g.lineWidth = 2; g.beginPath(); g.arc(x + d, y + d, 5, -1.57, 1.57); g.stroke();
+      for (let r = 0; r < 7; r++) { const a = -1.57 + r * 0.523; g.beginPath(); g.moveTo(x + d + Math.cos(a) * 8, y + d + Math.sin(a) * 8); g.lineTo(x + d + Math.cos(a) * 14, y + d + Math.sin(a) * 14); g.stroke(); } }
+  }
   // logo: imagem do jogador no meio + texto rumo ao bico
   const txt = (c.logo || "").trim();
   if (txt) { g.save(); g.translate(c.img ? 790 : 640, 128); g.textAlign = "center"; g.textBaseline = "middle";
     let tam = 74; g.font = `italic 900 ${tam}px 'Segoe UI', sans-serif`; while (g.measureText(txt).width > (c.img ? 380 : 560) && tam > 22) { tam -= 4; g.font = `italic 900 ${tam}px 'Segoe UI', sans-serif`; }
     g.lineWidth = Math.max(3, tam * 0.08); g.strokeStyle = "rgba(255,255,255,.55)"; g.strokeText(txt, 0, 0); g.fillStyle = c.corLogo; g.fillText(txt, 0, 0); g.restore(); }
+  if (bb) { g.fillStyle = B; g.fillRect(976, 0, 48, 20); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   if (c.img) {
     const desenhar = im => { const s = Math.min(200 / im.width, 200 / im.height); g.drawImage(im, 470 - im.width * s / 2, 128 - im.height * s / 2, im.width * s, im.height * s); t.needsUpdate = true; aoCarregar && aoCarregar(); };
@@ -2912,15 +3106,16 @@ function texturaPrancha(c, aoCarregar) {
 }
 const geoQuilha = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0.115, 0); s.quadraticCurveTo(0.02, -0.04, -0.035, -0.115); s.quadraticCurveTo(0.0, -0.05, 0, 0);
   const g = new THREE.ExtrudeGeometry(s, { depth: 0.006, bevelEnabled: false }); g.translate(0, 0, -0.003); return g; })();
+const PLUG = new THREE.Vector3(0.27, 0.038, 0.15);
 function montarPrancha(grupo, c = cfgPrancha) {
   for (const o of [...grupo.children]) { grupo.remove(o); o.geometry?.dispose(); if (o.material?.map) o.material.map.dispose(); o.material?.dispose(); }
   const F = FORMAS[c.forma], L = c.pes * 0.3048, geo = geoPranchaCfg(c);
   const mat = new THREE.MeshPhysicalMaterial({ map: texturaPrancha(c), roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.1, vertexColors: temBordaPrancha(c) });
-  grupo.add(new THREE.Mesh(geo, mat));
+  grupo.add(new THREE.Mesh(geo, mat)); if (F.bb) { mat.roughness = 0.6; mat.clearcoat = 0.12; mat.clearcoatRoughness = 0.5; const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.012, 18), new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.5 })); pl.position.copy(PLUG); grupo.add(pl); }   // copinho da cordinha
   const matQ = new THREE.MeshStandardMaterial({ color: new THREE.Color(c.cor2).multiplyScalar(0.55), roughness: 0.35 });
   const n = (QUILHAS[c.quilhas] || QUILHAS.tri).n, xr = -L / 2, yb = -F.T * 0.3;
   const pos = n === 1 ? [[xr + 0.17, 0, 0, 1.6]] : n === 2 ? [[xr + 0.2, 0.13, 0.12, 1.1]] : n === 3 ? [[xr + 0.1, 0, 0, 1], [xr + 0.24, 0.15, 0.1, 0.95]] : [[xr + 0.12, 0.16, 0.08, 0.85], [xr + 0.25, 0.17, 0.1, 0.95]];
-  for (const [x, z, toe, esc] of pos) for (const s of z ? [1, -1] : [1]) {
+  if (!F.bb) for (const [x, z, toe, esc] of pos) for (const s of z ? [1, -1] : [1]) {
     const q = new THREE.Mesh(geoQuilha, matQ); q.position.set(x, yb, z * s * F.W / 0.5 * 0.9); q.rotation.y = -toe * s * 0.35; q.scale.setScalar(esc); grupo.add(q);
   }
   // sombra suave na água
@@ -3411,8 +3606,99 @@ function pernasVivas() {
     _iA.multiplyScalar(novo / D - 1); for (const v of [P.pelvis, P.peito, P.maoF, P.maoT]) v.add(_iA);
   }
 }
+/* ===== BODYBOARD: O CORPO DEITADO =====
+   Técnica (guias de treinadores): mão de DENTRO (lado da onda) no canto do bico, mão de fora no meio da borda de fora, cotovelo de dentro cravado no deck — ele é o eixo.
+   O quadril fica na rabeta. Peso pra frente = velocidade, pra trás = freia. A curva sai da cabeça e dos ombros, o peito rola pra borda, a prancha vem depois.
+   Nos giros as pernas sobem e cruzam e as costas arqueiam (junta o peso no centro e tira as nadadeiras da água). Cada parte é uma mola: chega, passa um tiquinho e assenta. */
+const BBP = { t: -1, fk: 0, esp: 0, ws: -1, s: {}, ant: "", ph: 0 };
+for (const [k, w, z] of [["bx", 11, 0.8], ["rl", 15, 0.72], ["tor", 17, 0.7], ["olh", 21, 0.85], ["oy", 12, 0.85], ["arq", 13, 0.75], ["pern", 14, 0.8], ["comp", 19, 0.5], ["maos", 9, 0.95], ["brac", 7, 1], ["arr", 9, 0.9], ["kick", 7, 1]]) BBP.s[k] = { x: k === "arq" ? 0.3 : 0, v: 0, w, z };
+const _bbA = V3(), _bbB = V3(), _bbC = V3(), _BBPE = V3();
+// alvo de cada ponto do corpo no referencial da prancha (x = bico, y = cima, z = direita dele). o = estado das molas; serve pro jogador e pra quem está na água
+function alvoBB(A, o, t) {
+  const col = COMP.coluna, wL = clamp(0.5 - o.ws * 0.5, 0, 1), esp = o.esp || 0;                                        // wL = 1: a onda está à esquerda dele
+  A.pelvis.set(-0.43 + o.bx, 0.142 - 0.022 * o.comp + 0.008 * o.quic, o.rl * 0.06);
+  const inc = clamp(0.4 + 0.2 * (o.arq - 0.3) - 0.24 * o.comp + 0.06 * esp, 0.1, 0.75);
+  _bbA.set(Math.cos(inc), Math.sin(inc), 0).applyAxisAngle(_yEq, -o.tor * 0.26);
+  A.peito.copy(_bbA).multiplyScalar(col).add(A.pelvis); A.peito.z += o.rl * 0.05;
+  A.frente.set(0, -1, -o.rl * 0.42).normalize();
+  A.flex = -0.3 - 0.42 * o.arq + 0.25 * o.comp; A.lat = o.tor * 0.16; A.torcao = o.rl * 0.12;
+  // mãos: nariz da prancha (dentro) e meio da borda (fora); remando ou esperando, as duas no bico
+  const n1 = Math.max(o.maos, 0), X = -0.02;
+  const pos = (V, z, noBico) => V.set(lerp(0.13, 0.4, noBico), lerp(0.08, 0.092, noBico), z * lerp(0.232, 0.165, noBico));
+  const bF = Math.max(wL, n1), bT = Math.max(1 - wL, n1); pos(A.maoF, -1, bF); pos(A.maoT, 1, bT);
+  A.poloF ??= V3(); A.poloT ??= V3();
+  A.poloF.set(lerp(-0.75, -0.25, bF), lerp(0.55, -1, bF), lerp(-0.75, -0.5, bF)).normalize(); A.poloT.set(lerp(-0.75, -0.25, bT), lerp(0.55, -1, bT), lerp(0.75, 0.5, bT)).normalize();
+  (A.dedF ??= V3()).set(lerp(0.62, 1, bF), lerp(-0.42, -0.1, bF), lerp(-0.75, -0.08, bF)).normalize(); (A.dedT ??= V3()).set(lerp(0.62, 1, bT), lerp(-0.42, -0.1, bT), lerp(0.75, 0.08, bT)).normalize();   // de dentro: palma no canto do bico · de fora: dedos abraçando a borda
+  if (o.brac > 0.01) for (const [V, z, d, pl, dd] of [[A.maoF, -1, 0, A.poloF, A.dedF], [A.maoT, 1, Math.PI, A.poloT, A.dedT]]) {   // braçada (a mão entra ao lado do bico, puxa até o quadril e volta por cima)
+    const u = (((o.fb + d) / 6.2832) % 1 + 1) % 1, ida = u < 0.58, k = ida ? u / 0.58 : (u - 0.58) / 0.42, e = k * k * (3 - 2 * k), sk = Math.sin(Math.PI * k);
+    _bbB.set(ida ? lerp(0.56, -0.22, e) : lerp(-0.22, 0.56, e), ida ? -0.05 - 0.3 * sk : 0.03 + 0.3 * sk, z * (ida ? 0.42 - 0.08 * sk : 0.42 + 0.08 * sk)); V.lerp(_bbB, o.brac);
+    pl.lerp(_bbC.set(0, 0.8, z), o.brac).normalize(); dd.lerp(_bbC.set(ida ? 0.5 : 0.9, -0.7, 0), o.brac).normalize(); }
+  if (o.solta > 0.01) { const V = wL > 0.5 ? A.maoT : A.maoF; V.lerp(_bbB.set(0.05, 0.5, wL > 0.5 ? 0.55 : -0.55), o.solta); }        // estilo no ar: a mão de fora solta
+  // pernas: esticadas atrás, roçando a água · giro: sobem e cruzam · freio: abrem e arrastam · esperando: penduradas
+  const kF = Math.sin(o.fk) * o.kick, kT = -kF, ab = 0.085 + 0.1 * o.arr, p = clamp(o.pern, 0, 1.15);
+  const pe = (V, D, z, k, cruz) => { V.set(-1.27 + o.bx * 0.8, 0.05 + 0.19 * k - 0.15 * o.arr + 0.05 * (o.arq - 0.3), z * ab - o.tor * 0.16); D.set(-1, -0.02 - 0.55 * k - 0.35 * o.arr, z * 0.12 * o.arr);
+    if (p > 0.01) { V.lerp(_BBPE.set(-0.9 + o.bx * 0.8 + cruz * 0.05, 0.5 + cruz * 0.05, -z * 0.045 - o.tor * 0.12), p); D.lerp(_BBPE.set(-0.55, 0.83, -z * 0.12), p); }
+    if (esp > 0.01) { V.lerp(_BBPE.set(-0.98 + 0.05 * Math.sin(t * 1.1 + z), -0.46 + 0.06 * Math.sin(t * 1.5 + z * 1.4), z * 0.17), esp); D.lerp(_BBPE.set(-0.55, -0.83, z * 0.1), esp); }
+    D.normalize(); };
+  pe(A.peF, A.dirPeF, -1, kF, 0); pe(A.peT, A.dirPeT, 1, kT, 1);
+  A.olhar.set(1, 0.03 + o.oy, o.olh).normalize();
+}
+function impactoBB(f) { BBP.s.comp.v += f; }
+function molasBB(t) {
+  const dt = clamp(t - BBP.t, 0, 0.05), S = BBP.s; BBP.t = t; const ws = -onda.dir, naOnda = estado === "surfando" || estado === "saindo", vt = vTrimOnda();
+  BBP.ws = estado === "remando" ? lerp(BBP.ws, ws, 1 - Math.exp(-3 * dt)) : lerp(BBP.ws, ws, 1 - Math.exp(-14 * dt));
+  BBP.esp = lerp(BBP.esp, estado === "remando" && sf.sentado ? 1 : 0, 1 - Math.exp(-4 * dt));
+  const A = { bx: 0, rl: 0, tor: 0, olh: 0, oy: 0.04, arq: 0.3, pern: 0, comp: 0, maos: 0, brac: 0, arr: 0, kick: 0.05 }; let solta = 0;
+  if (naOnda) {
+    const b = clamp((sf.bordaIn || 0) * 0.85 + 0.25 * (sf.phiVis || 0) / PHI_MAX, -1.1, 1.1), sobe = Math.sin(sf.th), G = clamp(Math.abs(sf.aLat || 0) / 22, 0, 1);
+    A.rl = ws * (0.2 + 0.85 * b); A.tor = ws * (0.12 + 0.95 * b); A.olh = ws * (0.12 + 0.95 * b);                       // a cabeça chega antes (mola mais rápida), depois ombros, depois o peito
+    A.bx = (tec.bomba ? 0.075 : 0) - (tec.freia ? 0.15 : 0) + (b > 0.25 && sf.v < 0.5 ? 0.05 * b : 0) - (sf.tDrop < 0.5 ? 0.05 : 0);
+    A.arq = 0.3 + 0.35 * G + 0.25 * Math.max(0, sobe); A.oy = 0.04 + 0.22 * Math.max(0, sobe) - 0.12 * Math.max(0, -sobe); A.arr = tec.freia ? 1 : 0;
+    A.comp = 0.28 * G + (tec.bomba ? 0.18 + 0.2 * Math.sin(pose.faseB) : 0); A.kick = tec.bomba && sf.sp < 0.75 * vt ? 0.35 : 0.045;
+    A.pern = 0.22 + 0.4 * (pose.tubo || 0) + 0.15 * G; if (tec.freia) A.pern = 0;                                            // na linha as canelas ficam dobradas pra cima, fora da água (no tubo, mais ainda)
+    if (sf.costas || sf.rebate) { A.arq += 0.2; A.olh = clamp(A.olh * 1.35, -1.3, 1.3); }
+    if (pose.tubo > 0.3) { A.comp += 0.25 * pose.tubo; A.arq += 0.1; A.oy = 0; A.bx += 0.02; }
+    if (sf.batida) { const u = sf.batida.u; A.pern = porChaves(u, [[0, 0], [0.4, 0.55], [0.75, 0.2], [1, 0]]); A.arq = 0.8; A.tor = -ws * 1.1 * porChaves(u, [[0, 0.5], [0.35, 1], [1, 0.1]]); A.olh = -ws * 1.3 * porChaves(u, [[0, 0.8], [0.4, 1], [1, 0]]); A.rl = -ws * 0.7 * porChaves(u, [[0, 0.3], [0.4, 1], [1, 0]]); }
+    if (sf.spin) { const u = sf.spin.u, k = porChaves(u, [[0, 1], [0.6, 1], [0.95, 0]]), l = ws * sf.spin.dir; A.pern = porChaves(u, [[0, 0.3], [0.22, 1], [0.72, 1], [0.95, 0]]); A.arq = lerp(0.3, 1.05, k); A.tor = l * 1.05 * k; A.olh = l * 1.5 * k; A.rl = l * 0.12 * k; A.bx = 0.07 * k; A.arr = 0; A.comp = 0; A.oy = 0.08; }
+    if (sf.rolo) { const r = sf.rolo, u = r.u, k = porChaves(u, [[0, 0.6], [0.2, 1], [0.7, 1], [0.95, 0]]); A.pern = porChaves(u, [[0, 0.2], [0.25, 1], [0.7, 1], [0.93, 0]]); A.arq = lerp(0.35, 1.1, k); A.olh = -ws * 1.1 * porChaves(u, [[0, 0.9], [0.5, 0.7], [0.8, 0]]) + (r.ars ? ws * 1.6 * porChaves(u, [[0.4, 0], [0.6, 1], [0.95, 0]]) : 0); A.tor = -ws * 0.7 * porChaves(u, [[0, 1], [0.4, 0.6], [0.7, 0]]) + (r.ars ? ws * 1.1 * porChaves(u, [[0.4, 0], [0.6, 1], [0.95, 0]]) : 0); A.rl = -ws * 0.5 * porChaves(u, [[0, 1], [0.5, 0.4], [0.9, 0]]); A.oy = porChaves(u, [[0, 0.3], [0.5, 0.25], [1, -0.05]]); A.bx = 0.04; A.arr = 0; A.comp = u > 0.9 ? 0.5 : 0; }
+    if (sf.floater) { A.comp = 0.35; A.pern = 0.25; }
+    if (estado === "saindo") { A.rl = A.tor = A.olh = 0; A.pern = 0; }
+  } else if (estado === "aereo" && sf.ar) { const a = sf.ar, g = (tec.sobe ? 1 : 0) - (tec.desce ? 1 : 0), desce = a.vy < -2.5 && a.ya < 1.1 ? 1 : 0;
+    A.pern = desce ? 0.15 : 1; A.arq = desce ? 0.5 : 0.95; A.tor = -g; A.olh = -g * 1.4; A.oy = desce ? -0.15 : 0.1; A.bx = 0.05; A.comp = 0; solta = 0; if (a.inv > 0.2) { A.pern = 0.8; A.arq = 1.2; A.tor = ws * 0.8; }
+  } else if (estado === "pegando") { A.maos = 0.55; A.kick = 1; A.bx = 0.07; A.comp = 0.2; A.oy = 0.02; }
+  else {
+    const f = clamp(Math.abs(sf.vRema || 0) / 1.6 + (sf.pv || 0) / 4, 0, 1.3), giro = (tec.sobe ? 1 : 0) - (tec.desce ? 1 : 0);
+    A.maos = 1; A.kick = sf.sentado ? 0 : Math.max(0.12, Math.min(1, f), giro ? 0.5 : 0); A.brac = !sf.sentado && ((sf.sprint || 0) > 0.25 || sf.pv > 1.2) ? 1 : 0; A.tor = -giro * 0.4; A.olh = -giro * 0.6; A.arq = sf.sentado ? 0.45 : 0.35;
+    if (sf.sentado) A.olh = 0.45 * Math.sin(t * 0.27);
+    if (estado === "tomando") { A.pern = 0.6; A.kick = 0.3; }
+  }
+  const n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n;
+  for (const k in S) { const s = S[k]; for (let i = 0; i < n; i++) { s.v += ((A[k] - s.x) * s.w * s.w - 2 * s.z * s.w * s.v) * h; s.x += s.v * h; } if (!Number.isFinite(s.x)) { s.x = A[k]; s.v = 0; } }
+  S.comp.x = clamp(S.comp.x, -0.35, 1.3);
+  BBP.fk += dt * (5 + 9 * S.kick.x); const sp = naOnda ? sf.sp : 1;
+  const o = BBP.o ??= {}; for (const k in S) o[k] = S[k].x; o.ws = BBP.ws; o.esp = BBP.esp; o.fk = BBP.fk; o.fb = pose.remada; o.solta = BBP.solta = lerp(BBP.solta || 0, solta, 1 - Math.exp(-8 * dt));
+  o.quic = naOnda && !sf.spin && !sf.rolo ? (Math.sin(t * 17 + sf.x) + 0.7 * Math.sin(t * 26.3)) * clamp(sp / 14, 0, 1) : 0;                      // a espuma da prancha vibra na água rápida
+  return o;
+}
+const _PB = {}; for (const k of ["pelvis", "peito", "frente", "peF", "peT", "maoF", "maoT", "dirPeF", "dirPeT", "olhar"]) _PB[k] = V3();
+const PONTOS_BB = Object.keys(_PB);
+function calcularPoseBB(t) {
+  const o = molasBB(t), k = Math.max(estado === "remando" ? pose.joelho : 0, pose.voa ? Math.min(1, pose.voa * 1.3) : 0);
+  if (k < 0.001) alvoBB(P, o, t);
+  else { calcularPose(t); alvoBB(_PB, o, t); for (const q of PONTOS_BB) P[q].lerp(_PB[q], 1 - k); P.frente.normalize(); P.olhar.normalize(); P.dirPeF.normalize(); P.dirPeT.normalize();
+    P.flex = _PB.flex * (1 - k); P.lat = _PB.lat * (1 - k); P.torcao = _PB.torcao * (1 - k); if (k > 0.5) { P.poloF = P.poloT = P.dedF = P.dedT = null; } }
+  P.base = 0; P.vida = 0; P.calc = 0; P.arF = P.arT = null; (P.upPe ??= V3()).set(0, 1, 0);
+}
+/* cordinha em espiral: do copinho no deck até a braçadeira */
+const espiralBB = (() => { const pts = []; for (let i = 0; i <= 260; i++) { const u = i / 260, a = u * 16 * 6.2832, r = 0.0125 * Math.min(1, Math.min(u, 1 - u) * 12); pts.push(V3(Math.cos(a) * r, u, Math.sin(a) * r)); }
+  class C extends THREE.Curve { getPoint(u, v = V3()) { const x = u * 260, i = Math.min(259, Math.floor(x)); return v.lerpVectors(pts[i], pts[i + 1], x - i); } }
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new C(), 260, 0.0032, 5), new THREE.MeshStandardMaterial({ color: 0x0d0e11, roughness: 0.5 })); m.frustumCulled = false; m.visible = false; return m; })();
+if (BB) surfista.add(espiralBB);
+const _espA = V3(), _espB = V3();
+function braceleteBB(out) { return out.lerpVectors(WILL.ossos.upperarm_r.getWorldPosition(_espA), WILL.ossos.lowerarm_r.getWorldPosition(_espB), 0.66); }
 function aplicarPose(t) {
-  calcularPose(t); if (estado === "surfando" && pose.deitado < 0.3 && !(pose.voa > 0.1)) pernasVivas(); inerciaCorpo(t);
+  if (BB) { calcularPoseBB(t); if (WILL.ok) { poseModelo(); return; } }
+  else calcularPose(t); if (!BB && estado === "surfando" && pose.deitado < 0.3 && !(pose.voa > 0.1)) pernasVivas(); if (!BB) inerciaCorpo(t);
   if (WILL.ok) { poseModelo(); return; }
   const { corpo: c, tronco, cabeca, quadril, leash } = surfista.userData;
   const eixoY = V3().subVectors(P.peito, P.pelvis).normalize();
@@ -3494,25 +3780,35 @@ const GALERA = [
     top: "lycra", manga: "longa", corTop: 0xf06aa8, corBaixo: 0xf06aa8, corBaixo2: 0xf06aa8, baixo: "biquini", forma: "funboard", corPr: 0xffd75a },
   { id: "marcella", nome: "Marcella", semFoto: true, chama: ["Marcella", "Marcellinha", "Marcella"], tipo: "f", pele: "light", tom: 0.86, cabelo: "Hair_Long", corCab: 0x1a110c,   // pelas fotos: bronzeada, cabelo comprido escuro e ondulado, biquíni amarelo-mostarda
     top: "biquini", corTop: 0xd9b25a, corBaixo: 0xd9b25a, corBaixo2: 0xd9b25a, baixo: "biquini", forma: "funboard", corPr: 0xbfe6ff },
+  { id: "marcelo", nome: "Marcelo", semFoto: true, avatar: "🤙", bodyboard: true, chama: ["Marcelo", "Marcelão", "Biczyk"], tipo: "m", pele: "light", tom: 0.98, cabelo: "Hair_Buzzed", corCab: 0x2a1c14, barba: true, corBarba: 0x24160e, altura: 1.02,   // pelas fotos: cabeça raspada, barba cheia, olhos claros, forte, lycra preta, bodyboard amarelo e pé de pato preto alvinegro
+    top: "lycra", manga: "curta", corTop: 0x111215, corBaixo: 0x15171c, corBaixo2: 0x22252c, baixo: "bermuda", forma: "pranchinha", corPr: 0xf2c811, pranchaBB: { ...PRANCHA_BB },
+    prancha: { ...PRANCHA_PADRAO, estampa: "lisa", cor1: "#f2c811", cor2: "#14161a", corLogo: "#14161a", logo: "" } },
   // convidado especial: só entra na água quando alguém joga com ele (não faz parte da galera que fica no pico)
   { id: "noel",    nome: "Papai Noel", especial: true, semFoto: true, avatar: "🎅", chama: ["Papai Noel", "Noel", "bom velhinho"], tipo: "m", pele: "light", tom: 1, cabelo: "Hair_Buzzed", corCab: 0xf4f2ee, barba: true, corBarba: 0xf4f2ee, magro: 0, barriga: 1,
     top: "lycra", manga: "curta", pelo: true, noel: true, corTop: 0xd0101c, corBaixo: 0xa80d16, corBaixo2: 0xa80d16, baixo: "bermuda", forma: "pranchinha", corPr: 0xfbf8f1,
     prancha: { forma: "pranchinha", pes: 6.2, quilhas: "tri", estampa: "faixas", cor1: "#fbfaf6", cor2: "#c8141e", corLogo: "#c8141e", logo: "HO HO HO!", img: null } },
 ];
 const JOG = GALERA.find(p => p.id === localStorage.getItem("visurf3d-surfista")) || GALERA[0];
+if (BB && JOG.baixo === "biquini") Object.assign(JOG, { top: "lycra", manga: JOG.top === "lycra" ? JOG.manga : "curta", corTop: JOG.top === "lycra" ? JOG.corTop : 0x16181c, baixo: "bermuda", corBaixo: 0x16181c, corBaixo2: 0x16181c });   // deitado na espuma: lycra e bermuda por causa do atrito
 // cada um da galera tem a SUA prancha guardada (trocar de personagem troca a prancha);
 // quem tem prancha das fotos (o Vitão) começa com ela; os outros, com a que já estava na Oficina — menos a do Vitão
 {
-  let base = null; try { base = JSON.parse(localStorage.getItem("visurf3d-prancha-p-" + JOG.id) || "null"); } catch {}
+  let base = null; try { base = JSON.parse(localStorage.getItem((BB ? "visurf3d-prancha-bb-p-" : "visurf3d-prancha-p-") + JOG.id) || "null"); } catch {}
+  if (BB) base = { ...PRANCHA_BB, ...(JOG.pranchaBB || (JOG.id === "will" ? { cor1: "#22a6e0" } : { cor1: "#" + new THREE.Color(JOG.corPr).getHexString() })), ...base, forma: "bodyboard" };
   if (!base) { const velha = cfgPrancha, eraDoVitao = velha.estampa === "degrade3" && (velha.logo || "").includes("VIT");
     base = JOG.prancha || (eraDoVitao ? {} : velha); }
-  cfgPrancha = { ...PRANCHA_PADRAO, ...base }; if (!FORMAS[cfgPrancha.forma]) cfgPrancha.forma = "pranchinha";
+  cfgPrancha = { ...PRANCHA_PADRAO, ...base }; if (!FORMAS[cfgPrancha.forma] || (!BB && FORMAS[cfgPrancha.forma].bb)) cfgPrancha.forma = "pranchinha";
   montarPrancha(surfista.userData.pranchaG); aplicarFisica();
 }
 const NPCS_GALERA = GALERA.filter(p => p !== JOG && !p.especial);          // na água: SEMPRE só a galera (menos quem você é)
+document.querySelectorAll("#modalidades button").forEach(b => { const eu = (b.dataset.mod === "bodyboard") === BB; b.classList.toggle("ativo", eu);
+  b.addEventListener("click", () => { if (eu) return; localStorage.setItem(MOD_CH, b.dataset.mod); location.reload(); }); });
+if (BB) { document.querySelector(".mAbas button i").textContent = "🤙"; const m = document.querySelector("#medidorAr svg"); m.querySelectorAll("path")[1].remove(); m.querySelectorAll("text")[1].remove(); m.querySelector("text").textContent = "volta inteira"; }
 function escolherSurfista(id) { localStorage.setItem("visurf3d-surfista", id); location.reload(); }
 // textos do jogo falam do "Will": troca pelo nome (e pelo gênero) de quem está jogando
+const TXT_BB = [["pra ele ficar de pé e <b>dropar</b> (descer a onda)", "pra ele <b>dropar</b> (descer a onda), deitado mesmo"], ["para ele ficar de pé e <b>dropar</b> (descer a onda)", "para ele <b>dropar</b> (descer a onda), deitado mesmo"], ["pra ficar de pé", "pra dropar"], ["pra levantar", "pra dropar"], ["a prancha pivota na rabeta", "a prancha gira no quadril"], ["solta a rabeta", "solta a borda"]];
 function txtJog(s) {
+  if (BB && typeof s === "string") for (const [a, b] of TXT_BB) s = s.split(a).join(b);
   if (JOG.id === "will" || typeof s !== "string") return s;
   const f = JOG.tipo === "f", N = JOG.nome, art = { O: "A", o: "a", do: "da", Do: "Da", no: "na", No: "Na", pro: "pra", Pro: "Pra", ao: "à", Ao: "À" };
   s = s.replace(/\b(O|o|do|Do|no|No|pro|Pro|ao|Ao) Will\b/g, (m, a) => (f ? art[a] : a) + " " + N).replace(/\bWill\b/g, N);
@@ -3849,6 +4145,7 @@ const LOOK_RB = {
   paulo:   { pele: [0.93, 0.86, 0.8], porte: 0, vol: 0.2, cachos: true, volCachos: 1.02, barba: 0.55, rosto: { nariz: 1.1, maxilar: -0.002, queixo: 0.97, boca: 1.05 } },
   enzo:    { pele: [0.99, 0.93, 0.89], porte: -0.55, vol: 0.3, malha: "Hair_Long", barba: 0.28, bigode: 0.95, corBarba: 0x5a3d26, rosto: { nariz: 0.98, maxilar: -0.005, queixo: 1.0, bochecha: -0.004, sobr: 0.002 } },
 };
+LOOK_RB.marcelo = { pele: [1.03, 0.95, 0.9], porte: 0.75, vol: 0, careca: 1, barba: 1, bigode: 1, barbaLonga: 1.5, corBarba: 0x2b1a10, corBigode: 0x6a3a1c, olho: 0x5f7684, rosto: { nariz: 1.08, maxilar: 0.005, queixo: 1.04, sobr: -0.002, bochecha: 0.002 } };
 LOOK_RB.noel = { pele: [1.06, 0.93, 0.88], porte: 1, vol: 0.7, barba: 1, bigode: 1, rosto: { nariz: 1.16, bochecha: 0.007, maxilar: 0.004, queixo: 1.02, sobr: 0.003 } };
 Object.assign(LOOK_RB, {      // meninas: coque = usa o coque do próprio modelo · maio = maiô inteiro
   monique:  { pele: [0.97, 0.92, 0.88], porte: 0.1, vol: 1.5, rosto: { nariz: 1.05, maxilar: 0.003, queixo: 1.02 } },
@@ -3911,12 +4208,15 @@ async function montarRB(L0) {                               // uma pessoa pronta
   const cenaCab = K.malha ? await R.cabelo(K.malha) : null;
   const raiz = R.SU.clone(T.cena), O = {}; let corpo = null; raiz.traverse(o => { if (o.isBone) O[o.name] = o; if (o.isMesh) { o.frustumCulled = false; corpo = o; } }); raiz.updateMatrixWorld(true);
   corpo.material = new THREE.MeshPhysicalMaterial({ map: R.pele, normalMap: R.relevo, roughnessMap: R.rug, roughness: 1, metalness: 0, specularIntensity: 0.6 });
+  { const ol = O.Bip01_LEye || O.Bip01_LEyeNub; if (ol && K.olho) { const p = ol.getWorldPosition(V3()); L.olhoP = [Math.abs(p.x), p.y, p.z - 0.02];
+    const b = corpo.geometry.attributes.aBind, uvT = corpo.geometry.attributes.uv; let m = 1e9; for (let i = 0; i < b.count; i++) { if (b.getZ(i) < p.z - 0.03) continue; const d = Math.hypot(b.getX(i) - 0.02, b.getY(i) - p.y - 0.045); if (d < m) { m = d; L.testaUV = [uvT.getX(i), uvT.getY(i)]; } } } }   // um pontinho da testa: é a cor da pele que vai pra cabeça raspada
   vestirNPC(corpo.material, T.M, L);
   if (cenaCab) cabeloMalhaRB(cenaCab, O, corpo, L);
   if (K.cachos) cachosWill(O.Head, corpo, !!K.pontas, K.pontas ? null : L.corCab, K.volCachos ?? 1, true);
   if (L.oculos) oculosNPC(O.Head, corpo, L.oculos);
   if (L.numero) numeroCostas(O, corpo, L);
   if (L.noel) vestirNoel(O.Head, corpo);
+  const nad = vestirNadadeiras(O, L.id === "marcelo" ? 0x17181b : 0x20242c, L.id === "marcelo");
   { // ROSTO de cada um: empurra e escala os ossos da face (x = pro lado, y = pra cima, z = pra frente)
     const r = K.rosto || {}, mexe = (n, x, y, z, e) => { const b = O["Bip01_" + n]; if (!b) return; b.position.add(V3(x, y, z).applyQuaternion(b.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); if (e) b.scale.setScalar(e); };
     if (r.nariz) mexe("MNose", 0, 0, (r.nariz - 1) * 0.02, r.nariz);
@@ -3933,10 +4233,41 @@ async function montarRB(L0) {                               // uma pessoa pronta
     const b = O[`${f}_${k}_${lado}`]; if (!b) continue; const eixo = zM.clone().applyQuaternion(T.B[b.name].clone().invert());
     b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(eixo, s * (k === "01" ? 0.2 : 0.28))); }
   raiz.updateMatrixWorld(true);
-  return { raiz, O, C: T.C, B: T.B };
+  return { raiz, O, C: T.C, B: T.B, nad };
+}
+/* NADADEIRAS: sapata no pé e pala larga, presas no osso do pé (e a braçadeira da cordinha no braço direito) */
+const texPeixe = (() => {                                   // emblema alvinegro em homenagem ao Peixe (desenho nosso: escudo listrado, faixa e peixinho)
+  const [c, g] = canvas(256, 256), esc = k => { g.beginPath(); g.moveTo(128 - 92 * k, 128 - 96 * k); g.lineTo(128 + 92 * k, 128 - 96 * k); g.lineTo(128 + 92 * k, 128 + 6 * k); g.quadraticCurveTo(128 + 84 * k, 128 + 74 * k, 128, 128 + 116 * k); g.quadraticCurveTo(128 - 84 * k, 128 + 74 * k, 128 - 92 * k, 128 + 6 * k); g.closePath(); };
+  esc(1); g.fillStyle = "#fff"; g.fill(); esc(0.93); g.fillStyle = "#0b0b0d"; g.fill(); esc(0.85); g.save(); g.clip(); g.fillStyle = "#fff"; g.fillRect(0, 0, 256, 256); g.fillStyle = "#0b0b0d"; for (let i = 0; i < 4; i++) g.fillRect(58 + i * 42, 0, 21, 256);
+  g.fillStyle = "#0b0b0d"; g.fillRect(0, 40, 256, 52); g.fillStyle = "#fff"; g.font = "900 40px 'Segoe UI', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SANTOS", 128, 68, 142); g.restore();
+  g.fillStyle = "#fff"; g.strokeStyle = "#0b0b0d"; g.lineWidth = 7; g.beginPath(); g.moveTo(74, 150); g.quadraticCurveTo(116, 108, 158, 146); g.lineTo(188, 122); g.lineTo(182, 150); g.lineTo(188, 180); g.lineTo(158, 156); g.quadraticCurveTo(116, 192, 74, 150); g.closePath(); g.stroke(); g.fill(); g.fillStyle = "#0b0b0d"; g.beginPath(); g.arc(97, 144, 5, 0, 7); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+function vestirNadadeiras(O, cor, peixe) {
+  const mat = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.42, side: THREE.DoubleSide }), pretas = new THREE.MeshStandardMaterial({ color: 0x101114, roughness: 0.6 }), sai = [];
+  const prender = (osso, g) => { const p = new THREE.Group(); p.matrixAutoUpdate = false; p.matrix.copy(osso.matrixWorld).invert(); p.add(g); osso.add(p); g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true; }); p.visible = false; sai.push(p); };
+  for (const [l, s] of [["l", 1], ["r", -1]]) {
+    const a = O["foot_" + l].getWorldPosition(V3()), b = O["ball_" + l].getWorldPosition(V3()), d = b.clone().sub(a).setY(0).normalize(), lat = V3(d.z, 0, -d.x).multiplyScalar(s), g = new THREE.Group();
+    const pt = (f, z, y) => V3(b.x, 0, b.z).addScaledVector(d, f).addScaledVector(lat, z).setY(y);                    // f = pra frente da ponta do pé, z = pra fora
+    { // sapata: tubo achatado do calcanhar até os dedos
+      const N = 10, M = 16, pos = [], idx = []; for (let i = 0; i <= N; i++) { const t = i / N, f = lerp(-0.1, 0.125, t), w = lerp(0.052, 0.07, Math.min(1, t * 1.5)), h = lerp(0.062, 0.031, t); for (let j = 0; j < M; j++) { const q = j / M * 6.2832; const v = pt(f, 0.013 + Math.cos(q) * (w + 0.004), -0.012 + h + Math.sin(q) * h); pos.push(v.x, v.y, v.z); } }
+      for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const p = i * M + j, q = i * M + (j + 1) % M; idx.push(p, p + M, q, q, p + M, q + M); }
+      const ge = new THREE.BufferGeometry(); ge.setIndex(idx); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.computeVertexNormals(); g.add(new THREE.Mesh(ge, mat)); }
+    { // pala: abre pra frente, mais comprida do lado de dentro, com duas nervuras
+      const N = 10, M = 12, pos = [], idx = []; for (const lado of [1, -1]) { const b0 = pos.length / 3; for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) { const t = i / N, q = j / M * 2 - 1, w = lerp(0.058, 0.108, Math.pow(t, 0.8)), f = 0.05 + t * (0.27 - 0.045 * q - 0.02 * q * q), nerv = Math.exp(-(((Math.abs(q) - 0.9) / 0.09) ** 2)); const v = pt(f, q * w, 0.022 - 0.012 * t + lado * (0.004 + 0.008 * nerv * (1 - 0.5 * t))); pos.push(v.x, v.y, v.z); }
+        for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const p = b0 + i * (M + 1) + j; lado > 0 ? idx.push(p, p + 1, p + M + 1, p + 1, p + M + 2, p + M + 1) : idx.push(p, p + M + 1, p + 1, p + 1, p + M + 1, p + M + 2); } }
+      const ge = new THREE.BufferGeometry(); ge.setIndex(idx); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.computeVertexNormals(); g.add(new THREE.Mesh(ge, mat)); }
+    if (peixe) for (const lado of [1, -1]) {                // escudo em cima e embaixo da pala, de pé pra quem olha por trás
+      const c = [pt(0.305, -0.072, 0), pt(0.305, 0.072, 0), pt(0.161, 0.072, 0), pt(0.161, -0.072, 0)], y = [0.012, 0.012, 0.017, 0.017], ge = new THREE.BufferGeometry(), pos = []; c.forEach((v, i) => pos.push(v.x, y[i] + lado * 0.0065, v.z));
+      const inv = (lado > 0) === (s > 0) ? 0 : 1; ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute("uv", new THREE.Float32BufferAttribute([inv, 0, 1 - inv, 0, 1 - inv, 1, inv, 1], 2)); ge.setIndex([0, 1, 2, 0, 2, 3]); ge.computeVertexNormals();
+      g.add(new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ map: texPeixe, alphaTest: 0.5, roughness: 0.45, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }))); }
+    prender(O["foot_" + l], g);
+  }
+  { const a = O.upperarm_r.getWorldPosition(V3()), b = O.lowerarm_r.getWorldPosition(V3()), g = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.056, 0.05, 22, 1, true), pretas); c.material.side = THREE.DoubleSide;
+    c.position.lerpVectors(a, b, 0.66); c.quaternion.setFromUnitVectors(V3(0, 1, 0), b.clone().sub(a).normalize()); g.add(c); prender(O.upperarm_r, g); }
+  return sai;
 }
 async function carregarCorpoRB() {
-  const R = await montarRB(JOG); WILL.ossos = R.O; WILL.bindQ = R.B; WILL.comp = R.C; WILL.rb = true;
+  const R = await montarRB(JOG); WILL.ossos = R.O; WILL.bindQ = R.B; WILL.comp = R.C; WILL.rb = true; WILL.nad = R.nad; if (BB) R.nad.forEach(n => n.visible = true);
   if (JOG.altura) surfista.scale.setScalar(JOG.altura);
   const u = surfista.userData; surfista.children.forEach((o, i) => { if (i >= u.nPrancha && o !== u.leash) o.visible = false; });
   surfista.add(R.raiz); WILL.raiz = R.raiz; WILL.ok = true;
@@ -4012,6 +4343,8 @@ function poloFirme(osso, A, T, polo) {
 }
 function poseModelo() {
   poseRig({ g: surfista, O: WILL.ossos, C: WILL.comp, B: WILL.bindQ }, P, pose.deitado * (1 - (pose.senta || 0)));
+  if (BB) { const l = surfista.userData.leash; l.material.visible = false; espiralBB.visible = l.visible;
+    if (l.visible) { braceleteBB(_vw); surfista.worldToLocal(_vw); entre(espiralBB, _espA.copy(PLUG).applyQuaternion(qRelPr), _vw); } return; }
   // leash: tornozelo de trás até a rabeta
   const lp = surfista.userData.leash.geometry.attributes.position, tz = posM(WILL.ossos.foot_r);
   lp.setXYZ(0, tz.x, tz.y, tz.z); lp.setXYZ(1, (tz.x + FIS.rabetaX) / 2, 0.02, (tz.z + 0.05) / 2); lp.setXYZ(2, FIS.rabetaX, 0.04, 0.05); lp.needsUpdate = true;
@@ -4087,7 +4420,7 @@ function poseRig(R, P, deitado) {                          // R = { g: grupo, O:
     const ombro = posM(O["upperarm_" + o]);
     const dicaEmPe = V3().addScaledVector(eixoY, -0.62).addScaledVector(eixoZ, -0.8).addScaledVector(eixoX, 0.4 * s);   // cotovelo pra trás, pra baixo e um pouco pra fora
     const dicaDeitado = V3(0, 0.8, 0).addScaledVector(eixoX, s);
-    const polo = poloFirme(O["upperarm_" + o], ombro, mao, dicaEmPe.lerp(dicaDeitado, deitado)), cot = V3();
+    const polo = poloFirme(O["upperarm_" + o], ombro, mao, (lado === "F" ? P.poloF : P.poloT) || dicaEmPe.lerp(dicaDeitado, deitado)), cot = V3();
     ik(ombro, mao, C.braco, C.antebraco, polo, cot);
     mirar(O["upperarm_" + o], cot.clone().sub(ombro), polo.clone().negate(), C.dirBraco[o], Z);
     dobrar(O["lowerarm_" + o], O["hand_" + o], mao.clone().sub(cot));
@@ -4095,7 +4428,8 @@ function poseRig(R, P, deitado) {                          // R = { g: grupo, O:
     if (hn) { hn.userData.q0 ??= hn.quaternion.clone(); hn.quaternion.copy(hn.userData.q0); hn.updateMatrixWorld(true);
       if (P.vida && ar && O["middle_01_" + o]) {           // PUNHO solto: a mão fica pra trás do movimento e relaxa com o peso
         const dA = mao.clone().sub(cot).normalize(), ax = ar.clone().addScaledVector(dA, -ar.dot(dA)); if (ax.length() > 4) ax.setLength(4);
-        dobrar(hn, O["middle_01_" + o], dA.addScaledVector(ax, -0.14 * P.vida).addScaledVector(cimaM, -0.1 * P.vida)); } }
+        dobrar(hn, O["middle_01_" + o], dA.addScaledVector(ax, -0.14 * P.vida).addScaledVector(cimaM, -0.1 * P.vida)); }
+      const ded = lado === "F" ? P.dedF : P.dedT; if (ded && O["middle_01_" + o]) dobrar(hn, O["middle_01_" + o], ded); }
   }
   _rG = null; _rB = null;
 }
@@ -4111,7 +4445,7 @@ rastroMesh.frustumCulled = false; scene.add(rastroMesh);
 function atualizarRastro() {
   if (estado !== "surfando") { rastroMesh.visible = false; rastro.length = 0; return; }
   rastroMesh.visible = true;
-  const novo = { x: sf.x - Math.cos(sf.th) * 0.85 * onda.dir, v: sf.v, s: clamp(sf.sp / 12, 0.3, 1), t: tempo, c: Math.abs(sf.giroCarve || 0) };
+  const novo = { x: sf.x - Math.cos(sf.th) * 0.85 * onda.dir, v: sf.v, s: clamp(sf.sp / 12, 0.3, 1), t: tempo, c: Math.abs(sf.giroCarve || 0), a: sf.rolo ? 0 : 1 };
   const ult = rastro[1];   // a marca [0] acompanha a rabeta; quando ela se afasta o bastante da [1], fixa uma nova
   if (!rastro.length || !ult || Math.hypot(novo.x - ult.x, (novo.v - ult.v) * 6) > RASTRO_PASSO) rastro.unshift(novo); else rastro[0] = novo;
   while (rastro.length > RASTRO || (rastro.length > 2 && tempo - rastro[rastro.length - 1].t > RASTRO_VIDA)) rastro.pop();
@@ -4120,7 +4454,7 @@ function atualizarRastro() {
     face(r.x, r.v);
     const idade = clamp((tempo - r.t) / RASTRO_VIDA, 0, 1);
     const larg = (0.16 + 0.6 * idade + 0.38 * Math.min(r.c, 1.4)) * r.s, base = onda.z + FA.dz;     // espalha com o tempo · na curva forte a borda abre mais espuma
-    const a = Math.pow(1 - idade, 1.4) * Math.min(0.85, 0.34 + 0.42 * r.c) * Math.max(r.s, 0.55) * clamp(i / 3, 0.3, 1) * (i < rastro.length ? 1 : 0) * (1 - 0.85 * clamp((FA.c - 0.6) / 0.3, 0, 1) * clamp((FA.ty - 0.6) * 3, 0, 1));   // na parede em pé do tubo o rastro some
+    const a = Math.pow(1 - idade, 1.4) * Math.min(0.85, 0.34 + 0.42 * r.c) * r.a * Math.max(r.s, 0.55) * clamp(i / 3, 0.3, 1) * (i < rastro.length ? 1 : 0) * (1 - 0.85 * clamp((FA.c - 0.6) / 0.3, 0, 1) * clamp((FA.ty - 0.6) * 3, 0, 1));   // na parede em pé do tubo o rastro some
     const nx = -FA.tz * 0.05, ny = FA.ty * 0.05;
     for (const [k, s] of [[0, 1], [1, 0], [2, -1]]) {
       const o = (i * 3 + k) * 3; rUV[(i * 3 + k) * 2] = r.x * 0.35 + r.v * 2.1; rUV[(i * 3 + k) * 2 + 1] = s * 0.22 + r.t * 0.13;
@@ -4141,7 +4475,7 @@ ctMesh.frustumCulled = false; ctMesh.renderOrder = 3; ctMesh.visible = false; sc
 const _ct = V3(), _ctO = V3(), _ctN = V3(), _ctF = V3(), _ctL = V3(), _ctB = V3(); let ctCorre = 0;
 function meiaLarg(u) { const K = FORMAS[cfgPrancha.forma].contorno; let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++; const [a, x] = K[i], [b, y] = K[i + 1]; return lerp(x, y, clamp((u - a) / (b - a), 0, 1)) * FORMAS[cfgPrancha.forma].W / 2; }
 function atualizarContato(dt) {
-  const on = estado === "surfando" && surfista.visible && !solta.on; ctMesh.visible = on; if (!on) return;
+  const on = estado === "surfando" && surfista.visible && !solta.on && !sf.rolo; ctMesh.visible = on; if (!on) return;
   ctCorre = (ctCorre + sf.sp * dt * 0.35) % 100;
   _ctN.copy(_vNF); _ctO.set(sf.x, sf.y, sf.z);                                    // o plano da água embaixo dele
   _ctF.set(1, 0, 0).applyQuaternion(qPrW); _ctF.addScaledVector(_ctN, -_ctF.dot(_ctN)).normalize(); _ctL.crossVectors(_ctF, _ctN).normalize();   // lado z+ da prancha
@@ -4343,7 +4677,8 @@ function abrirOficina() {
     cv.addEventListener("pointerdown", e => { ofArrasto = e.clientX; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener("pointermove", e => { if (ofArrasto !== null) { ofAng += (e.clientX - ofArrasto) * 0.012; ofArrasto = e.clientX; } });
     cv.addEventListener("pointerup", () => ofArrasto = null);
-    botoesOficina("ofForma", Object.entries(FORMAS).map(([k, F]) => [k, F.emoji + " " + F.nome]), "forma");
+    if (BB) { $("ofQuilhas").hidden = true; $("ofQuilhas").previousElementSibling.hidden = true; }
+    botoesOficina("ofForma", Object.entries(FORMAS).filter(([, F]) => !!F.bb === BB).map(([k, F]) => [k, F.emoji + " " + F.nome]), "forma");
     botoesOficina("ofQuilhas", Object.entries(QUILHAS).map(([k, Q]) => [k, Q.nome]), "quilhas");
     botoesOficina("ofEstampa", Object.entries(ESTAMPAS), "estampa");
     $("ofPes").oninput = e => { cfgPrancha.pes = +e.target.value; atualizarOficina(); };
@@ -4354,7 +4689,7 @@ function abrirOficina() {
     $("ofImg").onchange = e => { const arq = e.target.files[0]; if (!arq) return; const im = new Image(), url = URL.createObjectURL(arq);
       im.onload = () => { const s = Math.min(1, 256 / Math.max(im.width, im.height)), [c, g] = canvas(Math.round(im.width * s), Math.round(im.height * s)); g.drawImage(im, 0, 0, c.width, c.height); cfgPrancha.img = c.toDataURL("image/png"); URL.revokeObjectURL(url); atualizarOficina(); };
       im.src = url; e.target.value = ""; };
-    $("ofPadrao").onclick = () => { cfgPrancha = { ...PRANCHA_PADRAO }; atualizarOficina(); };
+    $("ofPadrao").onclick = () => { cfgPrancha = BB ? { ...PRANCHA_BB } : { ...PRANCHA_PADRAO }; atualizarOficina(); };
     $("ofPronto").onclick = fecharOficina;
   }
   atualizarOficina();
@@ -4386,7 +4721,7 @@ function acao() {
   else if (estado === "tomando") { /* tomando a onda na cabeça */ }
   else if (estado === "pegando") {
     if (onda.aFrame) { const l = ladoAFrame(); if (l !== onda.dir) { onda.dir = l; if (onda.quebrou) { const t = onda.bx; onda.bx = onda.bxB; onda.bxB = t; } } }
-    splash(0.35, 0.4, 0.3); estado = "surfando"; sf.guia = null; sf.perfeita = null; sf.batida = null; sf.rasg = null; sf.lift = 0; sf.th = -0.8; sf.sp = Math.max(4.5, vTrimOnda() * 0.95); sf.v = 0.7; sf.tDrop = 0; sf.costas = false; sf.giroCarve = 0; sf.w = -0.6; sf.tSuave = 0; sf.bordaIn = 0; sf.enterra = 0; sf.avisoBorda = false; sf.rebate = null; sf._fhAnt = null; sf.yawR = 0; pose.mola = 0.5; pose.molaV = 2;
+    splash(0.35, 0.4, 0.3); estado = "surfando"; sf.spin = null; sf.rolo = null; sf.giroV = 0; sf.spinSolto = true; if (BB) impactoBB(3); sf.guia = null; sf.perfeita = null; sf.batida = null; sf.rasg = null; sf.lift = 0; sf.th = -0.8; sf.sp = Math.max(4.5, vTrimOnda() * 0.95); sf.v = 0.7; sf.tDrop = 0; sf.costas = false; sf.giroCarve = 0; sf.w = -0.6; sf.tSuave = 0; sf.bordaIn = 0; sf.enterra = 0; sf.avisoBorda = false; sf.rebate = null; sf._fhAnt = null; sf.yawR = 0; pose.mola = 0.5; pose.molaV = 2;
     if (!modoTreino) ondasPegas++;
     $("acao").textContent = "AÉREO ✈️"; msg(""); toast(modoTreino ? "Dropou! 🤙" : `Dropou! Onda #${ondasPegas} 🤙`, "#7dffb2"); atualizarPlacar();
   }
@@ -4417,7 +4752,7 @@ function iniciarSaida(tipo, completa, titulo, caiu = false) {
   sairDoTubo(false); tuboVisual(false); $("tuboBarra").hidden = true; $("medidorAr").hidden = true; msg("");
   face(sf.x, sf.v);
   Object.assign(SAI, { tipo, t: 0, ar: false, dz: FA.dz, vz: onda.vel, vx: sf.sp * Math.cos(sf.th) * onda.dir, vy: 0, ang: clamp(sf.th, -1.2, 1.5), args: [completa, titulo, caiu], passou: 0, som: false });
-  Object.assign(sf, { batida: null, rasg: null, rebate: null, floater: null, guia: null, lift: 0, beta: 0, costas: false });
+  Object.assign(sf, { spin: null, rolo: null, giroV: 0, batida: null, rasg: null, rebate: null, floater: null, guia: null, lift: 0, beta: 0, costas: false });
   estado = "saindo";
 }
 function atualizarSaida(dt) {
@@ -4486,7 +4821,10 @@ function sairDaOnda() {                                   // "kick out": sai por
 const _mR = V3(), _vR = V3();
 function remadaNaAgua(dt, vAnda) {
   const deitado = pose.deitado > 0.8 && !(pose.senta > 0.2) && !(sf.duck > 0), forca = clamp(Math.abs(sf.vRema || 0) / 1.6 + (sf.pv || 0) / 3, 0, 1.4);
-  for (const [lado, des] of [[-1, 0], [1, Math.PI]]) {
+  if (BB && deitado && BBP.s.kick.x > 0.25 && !sf.sentado) { const f = BBP.s.kick.x, m = Math.floor(BBP.fk / Math.PI);       // cada pernada da nadadeira levanta água atrás
+    if (m !== BBP.ph) { BBP.ph = m; surfista.localToWorld(_mR.set(-1.42, 0.05, m % 2 ? 0.1 : -0.1)); for (let i = 0; i < 9 * f; i++) emitir(_mR.x, sf.y + 0.04, _mR.z, rnd(-0.5, 0.5), rnd(0.7, 2) * f, rnd(-0.5, 0.5), 0.5, rnd(0.03, 0.08));
+      BRANCO.soltar(_mR.x, sf.y + 0.02, _mR.z, 0, 0, 0, rnd(0.08, 0.14) * f, rnd(0.8, 1.3), 0, 0.4, 1.5, 1); } }
+  if (!BB || BBP.s.brac.x > 0.5) for (const [lado, des] of [[-1, 0], [1, Math.PI]]) {
     const u = (((pose.remada + des) / 6.2832) % 1 + 1) % 1, k = lado < 0 ? "uF" : "uT", ant = sf[k] ?? u; sf[k] = u;
     if (!deitado || forca < 0.15) continue;
     if (ant > 0.9 && u < 0.1) {                                                       // a mão entra na água lá na frente
@@ -4515,7 +4853,7 @@ function remadaNaAgua(dt, vAnda) {
 }
 function caixote(txt) {
   if (estado === "caixote") return;
-  $("medidorAr").hidden = true;
+  sf.spin = null; sf.rolo = null; sf.giroV = 0; $("medidorAr").hidden = true;
   const vVoo = estado === "surfando" || estado === "aereo" ? Math.max(sf.sp || 0, 3) : 2;   // VACA: o surfista é arremessado pra frente com a velocidade que tinha
   const thV = estado === "surfando" ? sf.th : 0, fV = clamp(vVoo / 9, 0.4, 1.3);
   sf.voo = { vx: Math.cos(thV) * onda.dir * vVoo * 0.55, vy: 2.6 + 2.6 * fV, vz: 3 + (onda.vel || 4) * 0.45 - Math.sin(thV) * vVoo * 0.2, y: surfista.position.y + 0.45, gx: rnd(2.2, 3.6) * fV * (Math.random() < 0.5 ? -1 : 1), gz: rnd(1, 2) * fV, t: 0 };   // sai da parede pra frente (pra praia), girando devagar no ar
@@ -4629,6 +4967,9 @@ const kSobe = () => ehDireita() ? "<kbd>→</kbd>" : "<kbd>←</kbd>", kDesce = 
 function manobraDaVez() {
   if (estado !== "surfando" || sf.floater || sf.costas) return null;
   const rel = (sf.x - onda.bx) * onda.dir, vt = vTrimOnda();
+  if (BB) { if (sf.rolo || sf.spin || sf.batida) return null;
+    if (sf.v > 0.58 && sf.th > -0.3 && sf.sp > 0.6 * vt) { const ars = (sf.ult?.rolo ?? -99) > tempo - 25 && sf.sp > 0.8 * vt && !((sf.ult?.ars ?? -99) > tempo - 25); return { tipo: "rolo", ars, nome: ars ? "ARS" : "El rollo", icone: "🌀", perfeita: rel < 22 && sf.sp > 0.8 * vt && sf.th > 0.2 }; }
+    if (sf.v >= 0.4 && !(rel > 26 && sf.sp > 0.72 * vt) && sf.sp > 3.5) { const d = sf.ultGiro === -1 ? 1 : -1; return { tipo: "giro", dir: d, nome: d > 0 ? "360" : "360 reverso", icone: "💫", perfeita: sf.noTubo || (sf.sp > 0.85 * vt && sf.v > 0.45 && sf.v < 0.8) }; } }
   if (sf.v < 0.4) return { tipo: "cavada", nome: "Cavada", icone: "↩️", perfeita: sf.v < 0.22 && sf.sp > 0.8 * vt };
   if ((sf.v > 0.62 && sf.th > -0.3) || (sf.v > 0.45 && sf.th > 0.35)) return { tipo: "batida", nome: "Batida", icone: "💥", perfeita: sf.v > 0.72 && sf.th > -0.1 && rel < 30 && sf.sp > 0.5 * vt };
   if (rel > 16 && sf.sp > 0.5 * vt && sf.th > -0.4) return { tipo: "cutback", nome: "Cutback", icone: "🔄", perfeita: rel > 26 && sf.sp > 0.72 * vt };
@@ -4638,7 +4979,7 @@ function pedirManobra() {
   if (emAula || pausado) return;
   const m = manobraDaVez(); if (!m || sf.guia) return;
   sf.guia = { ...m, t: 0, dur: m.tipo === "cutback" ? 1.8 : m.tipo === "descer" ? 1.4 : m.tipo === "cavada" ? 2 : 2.2 };
-  if (m.tipo === "cavada") sf.fundo = true;
+  if (m.tipo === "giro") sf.ultGiro = m.dir; if (m.tipo === "cavada") sf.fundo = true;
   sf.perfeita = m.perfeita ? { tipo: m.tipo, ate: tempo + (m.tipo === "cutback" ? 6 : 2.8) } : null;   // o cutback só termina quando volta da espuma
   if (m.perfeita) for (let k = 0; k < 24; k++) emitir(sf.x, sf.y + 0.3, sf.z - 0.2, rnd(-1.5, 1.5), rnd(2, 5), rnd(-1.5, 0.5), 1.2);
 }
@@ -4673,6 +5014,7 @@ function orientar(F, N, inclinacao, dt, rapidez = 12) {
 /* PRANCHA SOLTA DO CORPO: a prancha segue a água e a borda na hora (rápida, inclinação total);
    o corpo é um grupo mais lento, que inclina menos e chega depois. Os pés ficam plantados no deck girado
    e os joelhos/tornozelos fazem a diferença (angulação) — os dois não se mexem mais como uma peça só. */
+const PIVO = BB ? 0.1 : 0.42;                              // onde a prancha gira: pé de trás (surf) · quadril/cotovelo (bodyboard)
 const _vNF = new THREE.Vector3(), _fPr = new THREE.Vector3(), _nPr = new THREE.Vector3();
 function orientarPrancha(F, N, inclinacao, dt, rapidez) {
   vZ.crossVectors(F, N).normalize(); N.crossVectors(vZ, F).normalize();
@@ -4683,6 +5025,7 @@ function orientarPrancha(F, N, inclinacao, dt, rapidez) {
 function encaixarPrancha() {                       // depois de orientar o corpo: a prancha recebe a diferença
   const pg = surfista.userData.pranchaG; if (!PR_Q0) { PR_Q0 = pg.quaternion.clone(); PR_P0 = pg.position.clone(); }
   if (solta.on) return;
+  if (BB) surfista.quaternion.copy(qPrW);          // deitado, corpo e prancha são um bloco só: quem trabalha são as molas do BBP
   _qInvG.copy(surfista.quaternion).invert(); qRelPr.copy(_qInvG).multiply(qPrW);
   pg.quaternion.copy(qRelPr).multiply(PR_Q0); pg.position.copy(PR_P0).applyQuaternion(qRelPr);
 }
@@ -4791,7 +5134,8 @@ const vTrimBase = (esc = onda.esc) => 1.05 * Math.sqrt(9.8 * (0.5 + 1.3 * esc * 
 const vTrimOnda = () => vTrimBase() * FIS.velOnda(Math.min(onda.esc / 0.7, 1.3));   // meio metro ≈ 19 km/h · 1 m ≈ 27 km/h (pico até ~1,4x)                                                  // inclinação máxima na borda (65°)
 function curvaBorda(wAlvo, dt, comTecla) {
   const gN = 9.8 * (0.55 + 0.45 * Math.cos(FA.ang));                  // a parede subindo empurra a prancha: dá apoio mesmo inclinada
-  const vel = Math.max(sf.sp, 2.5), Rmin = 1.15 * FIS.L / FIS.giro;
+  const vel = Math.max(sf.sp, 2.5), Rmin = BB ? 2 / FIS.giro : 1.15 * FIS.L / FIS.giro;   // bodyboard: sem quilha, quem segura a curva é a borda + o quadril
+
   sf.phi = sf.phi || 0; sf.beta = sf.beta || 0;
   const phiAlvo = clamp(Math.atan(wAlvo * vel / gN), -PHI_MAX, PHI_MAX);
   sf.phi += (phiAlvo - sf.phi) * (1 - Math.exp(-(comTecla ? 9 : 10) * dt));   // passar o peso de uma borda pra outra leva um instante
@@ -4800,7 +5144,7 @@ function curvaBorda(wAlvo, dt, comTecla) {
   const aPede = gN * Math.tan(sf.phi) * FIS.giro * topo;
   const morde = 0.35 + 0.65 * smoothstepJS(1.5, 6, sf.sp);           // devagar, a borda quase não segura
   const agua = 1 - 0.35 * smoothstepJS(0.78, 1.0, sf.v);               // perto da crista tem pouca água sob a rabeta
-  const aGrip = 2.2 * 9.8 * morde * agua * (0.5 + 0.5 * topo) * (sf.crava ? 1.35 : 1), aRaio = vel * vel / (sf.crava ? 0.85 * Rmin : Rmin);   // cravada: a borda enterra e segura mais
+  const aGrip = (BB ? 1.95 : 2.2) * 9.8 * morde * agua * (0.5 + 0.5 * topo) * (sf.crava ? 1.35 : 1), aRaio = vel * vel / (sf.crava ? 0.85 * Rmin : Rmin);   // cravada: a borda enterra e segura mais
   const wPivo = comTecla ? 2.8 * FIS.giro * (1 - smoothstepJS(4.5, 8.5, sf.sp)) : 0;   // devagar a prancha gira na rabeta (pivô): é assim a batida lá em cima
   const lim = Math.max(Math.min(aGrip, aRaio), wPivo * vel), aTraj = clamp(aPede, -lim, lim);
   sf.w = aTraj / vel; sf.th += sf.w * dt; sf.aLat = aTraj;
@@ -4808,7 +5152,7 @@ function curvaBorda(wAlvo, dt, comTecla) {
   // DERRAPAGEM: pediu mais do que a borda segura = a rabeta solta e a prancha gira além da trajetória
   const excesso = Math.abs(aPede) - aGrip;
   if (excesso > 0 && sf.sp > 4.5 && aGrip < aRaio) sf.beta += (Math.sign(aPede) * excesso / vel * 1.2 - sf.beta * 1.4) * dt;   // solta, mas as quilhas já puxam de volta
-  else sf.beta *= Math.exp(-3.2 * dt);                                  // as quilhas engatam de novo e a prancha alinha
+  else sf.beta *= Math.exp(-(BB ? 2.6 : 3.2) * dt);                                  // as quilhas engatam de novo e a prancha alinha
   sf.beta = clamp(sf.beta, -0.95, 0.95);
 }
 /* ---------- BATIDA DE VERDADE ----------
@@ -4817,7 +5161,7 @@ function curvaBorda(wAlvo, dt, comTecla) {
    Vale mais quanto mais alto (perto da crista), mais de frente (vertical) e mais rápido ele chega. Perto da espuma = "no lip".
    ↓ na hora de bater = solta a rabeta (batida rabetando). */
 function iniciarBatida() {
-  const vt = vTrimOnda(), rabeta = tec.freia || sf.sp > 1.15 * vt;
+  const vt = vTrimOnda(), rabeta = !BB && (tec.freia || sf.sp > 1.15 * vt);
   const alto = clamp((sf.v - 0.72) / 0.26, 0, 1);
   sf.batida = { t: 0, dur: clamp(0.86 * (0.82 + 0.12 * onda.esc) / Math.sqrt(FIS.giro), 0.68, 1), th0: sf.th, th1: -0.88 - 0.14 * Math.min(sf.th, 1.3), v0: sf.v, sp0: sf.sp, rabeta, u: 0,
                 solta: rabeta ? 0.8 : 0.45, lift: (0.08 + 0.3 * alto) * clamp(sf.sp / vt, 0.5, 1.2) * clamp(FA.len / 4, 0.3, 1), spray: false };
@@ -4885,6 +5229,64 @@ function rasgada() {
     }
   } else if (tempo - r.t > 2.5) sf.rasg = null;
 }
+/* ---------- 360 NA PAREDE (bodyboard) ----------
+   Alivia a borda, joga cabeça e ombros pro giro, sobe e cruza as pernas: a prancha roda no eixo do quadril enquanto a linha continua. dir +1 = pra parede (360) · -1 = pra praia (reverso) */
+function iniciarSpin(dir) {
+  sf.spin = { t: 0, u: 0, dir, dur: clamp(0.98 - 0.012 * sf.sp, 0.78, 0.95), noTubo: sf.noTubo, v0: sf.v, sp0: sf.sp }; sf.spinSolto = false; sf.manTipo = null; sf.rasg = null; splash(0.35, 0.5, 0.25);
+}
+const chavesGiro = [[0, 0], [0.14, 0.05], [0.5, 0.56], [0.84, 0.965], [1, 1]];
+function atualizarSpin(dt) {
+  const s = sf.spin; s.t += dt; const u = s.u = Math.min(s.t / s.dur, 1), k = Math.exp(-7 * dt);
+  sf.giroV = s.dir * 6.28318 * porChaves(u, chavesGiro);
+  sf.th = lerp(clamp(sf.th, -0.9, 0.9), clamp((0.52 - sf.v) * 0.5, -0.3, 0.2), 1 - Math.exp(-3.2 * dt)); sf.bordaIn *= k; sf.phi = (sf.phi || 0) * k; sf.phiVis = (sf.phiVis || 0) * k; sf.giroCarve = 0; sf.w = 0; sf.beta *= k; sf.aLat = 0;
+  sf.sp -= 0.9 * Math.sin(Math.PI * u) * dt; s.noTubo = s.noTubo || sf.noTubo;
+  { const n = Math.floor(dt * 900 * Math.sin(Math.PI * u) * clamp(sf.sp / 9, 0.4, 1.3) + Math.random()); _latC.set(1, 0, 0).applyQuaternion(qPrW);            // a borda que varre joga um anel de água
+    for (let i = 0; i < n; i++) { const q = rnd(0, 1) < 0.5 ? 1 : -1, r = rnd(0.35, 0.55), z = rnd(-0.22, 0.22); _cC.set(q * r, 0.0, z).applyQuaternion(qPrW).add(surfista.position); const f = rnd(1, 3.4); LEQUE.soltar(_cC.x, _cC.y, _cC.z, _latC.x * q * f + vX.x * sf.sp * 0.35, _latC.y * q * f + rnd(0.6, 2), _latC.z * q * f + onda.vel * 0.85, rnd(0.03, 0.11), rnd(0.4, 0.8)); } }
+  if (u < 1) return;
+  sf.spin = null; sf.giroV = 0; impactoBB(3); const vt = vTrimOnda();
+  manobra((s.dir > 0 ? "360" : "360 reverso") + (s.noTubo ? " no tubo!" : "!"), (s.dir > 0 ? 0.95 : 1.15) + 0.55 * Math.min(s.sp0 / vt, 1.3) + (s.noTubo ? 1.1 : 0) + (s.v0 > 0.7 ? 0.25 : 0), "#c9b6ff", "giro");
+}
+/* ---------- EL ROLLO e ARS ----------
+   Bate no lip subindo, solta a borda e deixa a crista jogar: o corpo rola junto com a curva do lip, a cabeça procura a água e a prancha cai de fundo na parede.
+   ARS: passou do alto do rolo, joga a cabeça pra dentro e ainda gira 360 antes de cair (segure ↓ no meio do rolo). */
+function iniciarElRollo(ars) {
+  const vt = vTrimOnda(), rel = (sf.x - onda.bx) * onda.dir, oco = clamp((FA.c - 0.4) / 0.5, 0, 1), hm = clamp(FA.len / 5, 0.35, 1.25);
+  sairDoTubo(true); sf.rolo = { t: 0, u: 0, ars: false, dur: clamp(0.92 + 0.12 * hm, 0.9, 1.15), v0: Math.min(sf.v, 1), vF: lerp(0.5, 0.3, oco), th0: sf.th, sp0: sf.sp, H: 0.75 + 0.45 * hm * clamp(sf.sp / vt, 0.6, 1.2), O: 0.75 + 0.5 * oco, critica: onda.quebrou && rel < 16, forca: sf.sp / vt, spray: false };
+  if (ars) virarARS(); sf.batida = null; sf.rasg = null; sf.spin = null; sf.giroV = 0; sf.manTipo = null; sf.guia = null; sf.beta = 0; sf.lift = 0;
+}
+function virarARS() { const r = sf.rolo; if (r.ars) return; r.ars = true; r.dur *= 1.22; r.t *= 1.22; r.H *= 1.12; }
+const _qRo = new THREE.Quaternion(), _qRy = new THREE.Quaternion(), _uRo = V3(), _nRo = V3(), _fRo = V3(), _zRo = V3();
+function atualizarElRollo(dt) {
+  const r = sf.rolo; r.t += dt; const u = r.u = Math.min(r.t / r.dur, 1), D = onda.dir;
+  if (tec.freia && u > 0.08 && u < 0.5 && r.forca > 0.62) virarARS();
+  sf.x += sf.sp * lerp(0.62, 0.85, u) * dt * D; sf.tempoSurf += dt; sf.distSurf += sf.sp * dt * 0.8;
+  sf.v = lerp(r.v0, r.vF, suave((u - 0.2) / 0.8)); face(sf.x, sf.v);
+  const arco = Math.pow(Math.sin(Math.PI * u), 0.85);
+  let y0 = FA.y, z0 = FA.dz, ty = FA.ty, tz = FA.tz;
+  if (u < 0.45) { let jt = 0; for (let j = 1; j < NS; j++) if (pf[j * 2 + 1] > pf[jt * 2 + 1]) jt = j; const k = 1 - suave(u / 0.45); y0 = lerp(y0, Math.max(y0, pf[jt * 2 + 1]), k * 0.8); z0 = lerp(z0, Math.max(z0, pf[jt * 2]), k * 0.8); }   // passa por fora do lip, nunca por dentro dele
+  if (ty < 0.25) { ty = 0.25; const l = Math.hypot(ty, tz); ty /= l; tz /= l; }
+  r.ty = r.ty === undefined ? ty : lerp(r.ty, ty, 1 - Math.exp(-14 * dt)); r.tz = r.tz === undefined ? tz : lerp(r.tz, tz, 1 - Math.exp(-14 * dt)); { const l = Math.hypot(r.ty, r.tz) || 1; r.ty /= l; r.tz /= l; }
+  sf.y = y0 + r.H * arco; sf.z = onda.z + z0 + r.O * arco;
+  sf.th = lerp(r.th0, -0.5, suave(u)); sf.w = 0; sf.bordaIn = 0; sf.phi = sf.phiVis = 0; sf.aLat = 0; sf.giroCarve = 0;
+  _uRo.set(0, r.ty, r.tz); _nRo.set(0, -r.tz, r.ty); vX.set(D, 0, 0); vU.copy(_uRo);
+  _fRo.copy(vX).multiplyScalar(Math.cos(sf.th)).addScaledVector(_uRo, Math.sin(sf.th)).normalize(); _zRo.crossVectors(_fRo, _nRo).normalize(); _nRo.crossVectors(_zRo, _fRo).normalize();
+  vF.copy(_fRo); vN.copy(_nRo); _vNF.copy(_nRo);
+  _qRo.setFromRotationMatrix(mBase.makeBasis(_fRo, _nRo, _zRo));
+  if (r.ars) _qRo.multiply(_qRy.setFromAxisAngle(_yEq, D * 6.28318 * porChaves(u, [[0.4, 0], [0.52, 0.12], [0.74, 0.68], [0.94, 1]])));          // gira pra dentro, já descendo
+  _qRo.premultiply(_qRy.setFromAxisAngle(_xEq, 6.28318 * porChaves(u, r.ars ? [[0, 0], [0.12, 0.05], [0.44, 0.55], [0.72, 0.95], [0.84, 1]] : [[0, 0], [0.12, 0.04], [0.5, 0.54], [0.84, 0.96], [0.97, 1]])));
+  if (u < 0.12) surfista.quaternion.slerp(_qRo, 1 - Math.exp(-30 * dt)); else surfista.quaternion.copy(_qRo);
+  qPrW.copy(surfista.quaternion); prIni = true; surfista.position.set(sf.x, sf.y, sf.z).addScaledVector(_nRo, 0.03); encaixarPrancha();
+  if (!r.spray && u > 0.06) { r.spray = true; splash(1, 0.2, 0.55); }
+  if (u < 0.3) { const n = Math.floor(dt * 3200 * (1 - u / 0.3) * clamp(r.forca, 0.5, 1.2) + Math.random()); for (let k = 0; k < n; k++) LEQUE.soltar(sf.x + rnd(-0.6, 0.6), y0 + rnd(-0.1, 0.25), onda.z + z0 + rnd(-0.4, 0.3), D * rnd(-1, 4), rnd(1.5, 6.5), onda.vel * 0.8 + rnd(-1.5, 3), rnd(0.04, 0.2), rnd(0.6, 1.3)); }
+  if (Math.random() < 0.6) emitir(sf.x, sf.y, sf.z, rnd(-1, 1), rnd(-1, 0.5), rnd(0, 2), 0.5);
+  pose.tubo = lerp(pose.tubo || 0, 0, 1 - Math.exp(-8 * dt)); pose.mao = 0; sf.kTopo = 0;
+  if (u < 1) return true;
+  sf.rolo = null; sf.th = -0.5; sf.sp = Math.max(r.sp0 * 0.88, 0.8 * vTrimOnda()); sf.rolS = 0; sf.betaS = 0; sf.pitch = 0; sf.tSuave = 0.3; impactoBB(9); splash(0.75, 0.3, 0.45);
+  for (let k = 0; k < 110; k++) emitir(sf.x + rnd(-0.4, 0.4), sf.y + 0.05, sf.z, rnd(-3, 3), rnd(1.5, 5.5), rnd(-0.5, 3), 1.6);
+  const alt = clamp((r.H - 0.8) / 0.6, 0, 1);
+  if (manobra(r.ars ? "ARS! 🔥" : r.critica ? "El rollo no lip!" : "El rollo!", (r.ars ? 2.9 : 1.75) + 0.6 * Math.min(r.forca, 1.3) + 0.35 * alt + (r.critica ? 0.45 : 0), r.ars ? "#ffd75a" : "#ff8a7d", r.ars ? "ars" : "rolo")) { sf.batidas++; if (r.ars || r.critica) camLenta(0.35); }
+  return true;
+}
 // câmera lenta curtinha na manobra perfeita (tempo real, não do jogo)
 let lentaAte = 0;
 function camLenta(seg) { lentaAte = performance.now() + seg * 1000; }
@@ -4936,8 +5338,8 @@ function atualizarSurfista(dt) {
   if (estado !== "surfando" && estado !== "saindo") { soltarEncaixe(); KP.on = Math.max(0, KP.on - 4 * dt); KP.tw = lerp(KP.tw, 1, 1 - Math.exp(-6 * dt)); KP.oy *= Math.exp(-6 * dt); pose.mao = lerp(pose.mao, 0, 1 - Math.exp(-8 * dt)); pose.tubo = lerp(pose.tubo || 0, 0, 1 - Math.exp(-6 * dt)); sf.rabeta = 0; sf.rabetou = false; sf.beta = 0; sf.phi = 0; sf.phiVis = 0; sf.aLat = 0; }
   if (estado !== "remando") { marcador.visible = false; marcadorProx.visible = false; }
   if (estado !== "remando") sf.sentado = false;
-  pose.senta = lerp(pose.senta || 0, sf.sentado ? 1 : 0, 1 - Math.exp(-4 * dt));
-  pose.deitado = lerp(pose.deitado, (estado === "remando" || estado === "pegando" || estado === "tomando" || saiDeitando()) ? 1 : 0, 1 - Math.exp(-(estado === "surfando" ? 9 : 4) * dt));
+  pose.senta = lerp(pose.senta || 0, sf.sentado && !BB ? 1 : 0, 1 - Math.exp(-4 * dt));
+  pose.deitado = lerp(pose.deitado, (BB ? estado !== "caixote" : false) || (estado === "remando" || estado === "pegando" || estado === "tomando" || saiDeitando()) ? 1 : 0, 1 - Math.exp(-(estado === "surfando" ? 9 : 4) * dt));
   if (estado === "remando") {
     sf.pv = Math.max(0, sf.pv - sf.pv * 0.7 * dt - 0.1 * dt);   // ritmo: toques rápidos = barra alta · toques calmos = barra média
     const D = onda.dir, d = sf.z - onda.z;
@@ -4975,8 +5377,8 @@ function atualizarSurfista(dt) {
       if (t > 0.72 && !sf.duckSaiu) { sf.duckSaiu = true; splash(0.4, 0.35, 0.4); for (let k = 0; k < 40; k++) emitir(sf.x, sf.y + 0.1, sf.z, rnd(-1, 1), rnd(1, 3), rnd(-1.5, 0.5), 0.8); }   // volta à tona
       sf.vRema = Math.max(sf.vRema || 0, 0.9);                                     // o mergulho ainda leva o Will pra frente
     } else { sf.duckSaiu = false; pose.joelho = 0; }
-    surfista.position.set(sf.x, sf.y + 0.09 - 1.05 * fundo - 0.1 * pose.senta, sf.z);   // sentado a rabeta afunda e o bico sobe
-    vF.set(Math.sin(sf.rumo), SP.ty * Math.max(0, Math.cos(sf.rumo)) + bico + 0.22 * pose.senta, Math.cos(sf.rumo)).normalize(); vN.set(0, 1, 0); orientar(vF, vN, 0, dt, sf.duck > 0 ? 12 : 6);
+    surfista.position.set(sf.x, sf.y + 0.09 - 1.05 * fundo - 0.1 * pose.senta - (BB ? 0.03 + 0.03 * BBP.esp : 0), sf.z);   // sentado a rabeta afunda e o bico sobe
+    vF.set(Math.sin(sf.rumo), SP.ty * Math.max(0, Math.cos(sf.rumo)) + bico + 0.22 * pose.senta + (BB ? 0.04 + 0.1 * BBP.esp : 0), Math.cos(sf.rumo)).normalize(); vN.set(0, 1, 0); orientar(vF, vN, 0, dt, sf.duck > 0 ? 12 : 6);
     pose.remada += dt * (2 + 5 * Math.min(1.5, Math.max(sf.pv / 3, (tec.bomba || giro) ? 0.6 + sf.sprint * 0.6 : 0)));
     remadaNaAgua(dt, vAnda);
     // onde o Will está em relação ao pico e à arrebentação
@@ -5000,7 +5402,7 @@ function atualizarSurfista(dt) {
       $("remadaTxt").textContent = d > 14 ? `🌊 ${onda.tipo.nome} · ${nomeLado()} ${seta} · ${pico} · ${zona}`
         : sf.pv < rMin ? (sf.pv < 0.5 ? "REMA AGORA! 🏄 (Espaço no ritmo)" : "REMA MAIS! 💪") : naFaixa ? "ISSO! SEGURA ESSE RITMO 👌" : "CALMA! TÁ REMANDO DEMAIS 😬";
     }
-    if (sf.sentado) $("remadaTxt").textContent = "🪑 Sentado · ↑ ou Espaço deita pra remar · " + $("remadaTxt").textContent.replace(/^🪑 Sentado · ↑ ou Espaço deita pra remar · /, "");
+    if (sf.sentado) $("remadaTxt").textContent = "" + (BB ? "🤙 Esperando a série · ↑ rema · " : "🪑 Sentado · ↑ ou Espaço deita pra remar · ") + $("remadaTxt").textContent.replace(/^(🪑 Sentado · ↑ ou Espaço deita pra remar|🤙 Esperando a série · ↑ rema) · /, "");
     if (coachLigado && !sf.perdeu) {                      // o coach empurra o Will na medida certa
       $("remadaTxt").textContent = d > 14 ? `🤝 Coach vai te empurrar · ${Math.abs(onda.xQuebra - sf.x) < 5 ? "pico AQUI 🎯" : "vá pro pico " + (onda.xQuebra > sf.x ? "➡" : "⬅")}` : "🤝 SEGURA QUE ELE VAI EMPURRAR!";
       if (d < 7 && !sf.empurrado) { sf.empurrado = true; coach.userData.empurrao = 1; toast("Coach: VAI, WILL! 💪", "#ffc21a"); }
@@ -5038,8 +5440,8 @@ function atualizarSurfista(dt) {
     } else if (d < 7 && d > 0.8 && !sf.perdeu && noPico && naFaixa) {
       if (!onda.quebrou) { onda.quebrou = true; onda.bx = onda.aFrame || relP > 30 ? onda.xQuebra : sf.x - 14 * D; onda.bxB = onda.bx; onda.tQ = 0; }   // no pico: quebra atrás dele · no ombro: quebra no pico mesmo
       if (relP > 30) toast(relP > 70 ? "Pegou lá no ombro! 👌" : "Pegou no ombro! 👌", "#bfe9ff");
-      estado = "pegando"; coach.userData.acenando = true; sf.janela = modoTreino ? 3 : 1.3; sf.v = 0.55; $("remada").hidden = true; $("acao").textContent = "LEVANTAR";
-      marcador.visible = false; msg("LEVANTA! 🏄<small>Aperte Espaço</small>");
+      estado = "pegando"; coach.userData.acenando = true; sf.janela = modoTreino ? 3 : 1.3; sf.v = 0.55; $("remada").hidden = true; $("acao").textContent = BB ? "DROPAR" : "LEVANTAR";
+      marcador.visible = false; msg(BB ? "DROPA! 🤙<small>Aperte Espaço</small>" : "LEVANTA! 🏄<small>Aperte Espaço</small>");
       aula("levanta", "Você pegou a onda! 🌊", "A onda está levando o Will. Agora aperte <kbd>Espaço</kbd> <b>uma vez</b> para ele ficar de pé e <b>dropar</b> (descer a onda).<br><br>No modo livre você tem pouco tempo pra isso. Se demorar, é caixote!", "<kbd>Espaço</kbd> pra ficar de pé!");
     } else if (d <= 0.8 && !sf.perdeu) {
       sf.perdeu = true; msg("");
@@ -5074,6 +5476,7 @@ function atualizarSurfista(dt) {
   if (estado === "surfando") {
     sf.tDrop += dt;
     if (sf.floater && atualizarFloater(dt)) return;
+    if (sf.rolo) { atualizarElRollo(dt); return; }
     face(sf.x, sf.v);
     let sobeK = tSobe(), desceK = tDesce(), querCut = false;
     if (modoCam === "perto" || modoCam === "pov") {           // câmera atrás do Will: ← / → viram pra esquerda/direita da prancha (como num carro)
@@ -5089,6 +5492,8 @@ function atualizarSurfista(dt) {
       }
       else if (g.tipo === "descer") { desceK = sf.th > -1.05; sobeK = false; if (sf.v < 0.2) fim = true; }   // desce até o pé da onda: aí a cavada sai perfeita
       else if (g.tipo === "cutback") { if (sf.costas) fim = true; else { sobeK = false; desceK = true; querCut = true; } }   // vira por baixo, de volta pra espuma; daí até ela já é automático
+      else if (g.tipo === "rolo") { sobeK = true; desceK = false; if (sf.v > 0.84 && sf.th > 0.3) { iniciarElRollo(false); if (g.ars) virarARS(); return; } }   // bodyboard: sobe de frente e bate no lip
+      else if (g.tipo === "giro") { fim = true; if (!sf.spin) iniciarSpin(g.dir); }
       if (fim) sf.guia = null;
     }
     const giro = (sobeK ? 1 : 0) - (desceK ? 1 : 0);
@@ -5112,7 +5517,12 @@ function atualizarSurfista(dt) {
     sf.giroAnt = giro;
     const viraNoLip = giro < 0 && (sf.v > 0.72 && tempo - (sf.tDesceIni ?? -9) < 0.15 || sf.v > 0.88 && sf.th > 0.8);   // ou começou a rasgada tarde e a crista chegou: bate nela, em vez de ficar escorregando em cima
       // virou JÁ lá em cima = batida · começou a virar antes = rasgada (arco na borda)
-    if (!sf.batida && !sf.costas && !sf.floater && sf.th > 0.45 && sf.sp > 2.5 && viraNoLip) { const jaVirando = sf.w < -0.8; iniciarBatida(); if (jaVirando) sf.batida.t = 0.16 * sf.batida.dur; }   // só com a seta: chegou no lip e virou pra baixo
+    if (BB && !sf.batida && !sf.costas && !sf.rebate && !sf.spin) {
+      const quer = tec.freia && giro; if (!quer) { sf.spinSolto = true; sf.tSpin = 0; } else sf.tSpin = (sf.tSpin || 0) + dt;   // segurar as duas juntas: um toque só corrige a linha (no tubo ↓ é o freio, então pede mais tempo)
+      if (quer && sf.tSpin > (sf.noTubo ? 0.4 : 0.12) && sf.spinSolto && sf.sp > 3 && sf.v > 0.06 && !sf.guia) iniciarSpin(giro);                                  // ↓ + seta = 360 pro lado da seta
+      else if (tec.bomba && !sf.guia && !(sf.pedeAereo > 0) && sf.v > 0.86 && sf.th > 0.42 && sf.sp > 0.55 * vTrimOnda()) { iniciarElRollo(false); return; }   // chegou no lip com ↑ = el rollo
+    }
+    if (!sf.batida && !sf.spin && !sf.costas && !sf.floater && sf.th > 0.45 && sf.sp > 2.5 && viraNoLip) { const jaVirando = sf.w < -0.8; iniciarBatida(); if (jaVirando) sf.batida.t = 0.16 * sf.batida.dur; }   // só com a seta: chegou no lip e virou pra baixo
     // RABETADA (vídeo "batida rabetando"): no snap lá em cima a rabeta solta e escorrega, a prancha gira além da trajetória e joga um leque de água
     const rabetando = Math.abs(sf.beta || 0) > 0.28 && sf.v > 0.7 && sf.sp > Math.min(4.5, 0.55 * vTrimOnda());   // a rabeta derrapou de verdade (ver curvaBorda)
     if (rabetando && !sf.rabetou) {
@@ -5130,7 +5540,7 @@ function atualizarSurfista(dt) {
     if (pose.mao > 0.6 && Math.random() < 0.7) { const m = surfista.localToWorld(V3(-0.2, 0.05, onda.dir < 0 ? 0.5 : -0.34)); emitir(m.x, m.y, m.z, -vF.x * 2, rnd(0.8, 2), rnd(-0.5, 0.5), 0.6); }
     // CUTBACK DE VERDADE: lá no ombro, longe da espuma, você continua a curva pra baixo e a prancha dá a volta até apontar pra espuma
     // (na direita: ← vai até a espuma, → traz de volta · na esquerda, o contrário). Subindo ninguém passa da vertical: ali é batida.
-    if (!sf.costas && !sf.rebate && !sf.batida) {
+    if (!sf.costas && !sf.rebate && !sf.batida && !sf.spin) {
       const longe = !sf.noTubo && (sf.x - onda.bx) * onda.dir > 9 && sf.sp > 0.45 * vTrimOnda();
       if (sf.th > -0.3 || giro >= 0) sf.cutOk = false; else if (sf.th < -0.5 && sf.th > -1.2 && sf.v > 0.28 && longe) sf.cutOk = true;   // o arco começou do meio da parede pra cima e você continua segurando
       const podeCut = longe && sf.cutOk;
@@ -5145,6 +5555,7 @@ function atualizarSurfista(dt) {
     if (sf.costas && (sf.w || 0) > 0.6 && sf.bordaIn > 0) { if (!sf.cutVolta) { sf.cutVolta = true; sf.cutQ = 0; } }
     if (sf.costas && Math.cos(sf.th) > 0.25) sf.costas = false;
     if (sf.batida) atualizarBatida(dt);
+    else if (sf.spin) atualizarSpin(dt);
     else {
       if (sf.costas) sf.rasg = null;
       const gN = 9.8 * (0.55 + 0.45 * Math.cos(FA.ang)), velC = Math.max(sf.sp, 2.5), sentCos = Math.cos(sf.th) >= 0 ? 1 : -1;
@@ -5223,10 +5634,12 @@ function atualizarSurfista(dt) {
     if (sf.v < -0.6) sf.v = lerp(sf.v, -0.6, 1 - Math.exp(-3 * dt));
     if (sf.v < -5) sf.v = -5;
     // dentro do barril o teto é o lip girando: o Will fica no meio da parede (não anda de ponta-cabeça no teto)
-    if (onda.quebrou && onda.esc >= ESC_TUBO && rel < ZONA_TUBO && rel > -1 && FA.c > 0.85 && sf.v > 0.74) { sf.v = lerp(sf.v, 0.74, 1 - Math.exp(-4 * dt)); if (sf.th > 0 && !sf.costas) sf.th *= 1 - 1.5 * dt; }
+    if (onda.quebrou && onda.esc >= ESC_TUBO && rel < ZONA_TUBO && rel > -1 && FA.c > 0.85 && sf.v > 0.74 && !(BB && sf.th > 0.42 && sf.sp > 0.55 * vTrimOnda() && (tec.bomba || sf.guia?.tipo === "rolo"))) {   // bodyboard: com ↑ ele vai pro lip de propósito (el rollo)
+      sf.v = lerp(sf.v, 0.74, 1 - Math.exp(-4 * dt)); if (sf.th > 0 && !sf.costas) sf.th *= 1 - 1.5 * dt; }
     if (sf.v > 1) {
       sf.v = 1;
       if (sf.th > 0 && !sf.batida && !sf.costas && onda.quebrou && rel < ZONA_TUBO + 6 && FA.c > 0.5) {
+        if (BB && sf.th > 0.35 && sf.sp > 0.55 * vTrimOnda()) { iniciarElRollo(false); return; }                       // deitado, o lip que joga vira el rollo
         if (!sf.noTubo && Math.cos(sf.th) > 0.5 && sf.sp > 0.7 * vTrimOnda()) { iniciarFloater(); return; }   // chegou rápido e de lado: passa POR CIMA da espuma
         if (modoTreino) { resgatarTreino("lip", "Cuidado com o lip! 💥", "Perto do tubo, se o Will sobe até o topo, a crista (o <b>lip</b>) joga ele pra frente: é caixote.<br><br>Faça as <b>batidas</b> mais longe da espuma, onde a onda ainda não está quebrando."); return; }
         caixote("Foi pro lip! 💥"); return;
@@ -5308,7 +5721,7 @@ function atualizarSurfista(dt) {
     { const pm = smoothstepJS(0.93, 0.995, -FA.tz) * (1 - smoothstepJS(1.0, 2.2, FA.y + 0.05)); if (pm > 0.001) sf.y += marOndas(sf.x, sf.z, tempo) * pm; }   // igual ao shader da onda
     vU.set(0, FA.ty, FA.tz);
     vX.set(onda.dir, 0, 0);
-    const thV = sf.th + (sf.beta || 0);                              // visual: na rabetada o bico vai mais pra baixo que a trajetória
+    const thV = sf.th + (sf.beta || 0) + (sf.spin ? sf.giroV : 0);                              // visual: na rabetada o bico vai mais pra baixo que a trajetória
     vF.copy(vX).multiplyScalar(Math.cos(thV)).addScaledVector(vU, Math.sin(thV)).normalize();
     vN.set(0, -vU.z, vU.y);
     // lá em cima a parede fica quase vertical: o corpo do surfista não deita junto (ele fica mais em pé, como na batida de verdade)
@@ -5317,6 +5730,7 @@ function atualizarSurfista(dt) {
     if (kEmPe > 0) { _nAux.copy(vN).lerp(_cimaMundo, kEmPe); _nAux.addScaledVector(vF, -_nAux.dot(vF)); if (_nAux.lengthSq() > 0.09) vN.copy(_nAux.normalize()); }   // sem deixar o "pra cima" do corpo paralelo à prancha
     const giroAnim = sf.giroCarve ?? sf.giro;
     let rolPr = sf.batida ? sf.batida.rol ?? 0 : clamp((0.5 * (sf.phi || 0) + 0.5 * (sf.phiVis || 0)) * 0.84, -0.92, 0.92);
+    if (BB) rolPr = sf.spin ? 0 : sf.batida ? rolPr * 0.8 : rolPr * 0.86 + 0.09;                          // bodyboard: a borda de dentro sempre um pouco cravada (é ela que faz o trim)
     rolPr = sf.rolS = lerp(sf.rolS ?? rolPr, rolPr, 1 - Math.exp(-22 * dt));                                                  // trocar de borda leva um instante
     const DIR = onda.dir;                                             // na direita (dir -1) o eixo do bico é espelhado: sem isso a prancha deitava pra FORA da curva   // a prancha deita na borda (no máx. ~40°: a parede da onda já inclina o resto; antes ficava quase em pé)
     // lá em cima a parede é quase vertical: a borda + a parede não podem deitar o corpo na horizontal (ele "cairia" de lado)
@@ -5324,12 +5738,13 @@ function atualizarSurfista(dt) {
     surfista.position.set(sf.x, sf.y + (sf.lift || 0), sf.z - 0.35 * (sf.lift || 0)).addScaledVector(_vNF, 0.012 + (0.07 + 0.22 * (sf.kTopo || 0)) * Math.abs(Math.sin(rolPr)) + 0.06 * (sf.kTopo || 0));   // deitada na borda: só o trilho de dentro entra na água (antes afundava a prancha inteira)      // e a borda de dentro afunda na água · na batida a prancha sai um pouco do lip
     // ASSENTO DA PRANCHA: planando, o bico anda um pouco levantado; peso na rabeta (cavada, freio, batida) levanta mais; bombando ou no drop ele abaixa
     { const crv = Math.min(1, Math.abs(rolPr) / 0.6), pit = 0.035 + 0.075 * crv * (sf.v < 0.55 ? 1 : 0.5) + (tec.freia ? 0.1 : 0) - (tec.bomba ? 0.03 : 0) - (sf.tDrop < 0.6 ? 0.03 : 0);
-      sf.pitch = lerp(sf.pitch || 0, sf.batida ? sf.batida.pit ?? pit : pit, 1 - Math.exp(-(sf.batida ? 20 : 7) * dt)); }
+      if (BB) { sf.pitBB = 0.05 + 0.05 * crv + (tec.freia && !sf.spin ? 0.14 : 0) - (tec.bomba ? 0.035 : 0) + (sf.spin ? 0.02 : 0); }
+      sf.pitch = lerp(sf.pitch || 0, BB && !sf.batida ? sf.pitBB : sf.batida ? sf.batida.pit ?? pit : pit, 1 - Math.exp(-(sf.batida ? 20 : 7) * dt)); }
     _fPr.copy(vF).multiplyScalar(Math.cos(sf.pitch)).addScaledVector(_vNF, Math.sin(sf.pitch)); _nPr.copy(_vNF).multiplyScalar(Math.cos(sf.pitch)).addScaledVector(vF, -Math.sin(sf.pitch));
     // PIVÔ NO PÉ DE TRÁS: quem segue a linha é a rabeta; o bico é que varre (antes girava pelo meio, igual ponteiro de relógio)
     sf.betaS = lerp(sf.betaS || 0, sf.beta || 0, 1 - Math.exp(-20 * dt));
-    { const cb = Math.cos(sf.th), sb = Math.sin(sf.th); surfista.position.addScaledVector(vX, 0.42 * (Math.cos(thV) - cb)).addScaledVector(vU, 0.42 * (Math.sin(thV) - sb)); }
-    surfista.position.addScaledVector(_vNF, 0.42 * Math.sin(Math.max(sf.pitch, 0)));                       // gira em cima da rabeta: o meio sobe um tiquinho, a rabeta fica na água
+    { const cb = Math.cos(sf.th), sb = Math.sin(sf.th); surfista.position.addScaledVector(vX, PIVO * (Math.cos(thV) - cb)).addScaledVector(vU, PIVO * (Math.sin(thV) - sb)); }
+    surfista.position.addScaledVector(_vNF, (BB ? 0.3 : 0.42) * Math.sin(Math.max(sf.pitch, 0)));                       // gira em cima da rabeta: o meio sobe um tiquinho, a rabeta fica na água
     orientarPrancha(_fPr, _nPr, -rolPr * DIR, dt, sf.batida ? 40 : 24);   // na batida a prancha fica na parede (antes ficava em pé, espetada na água com as quilhas de lado)                 // prancha: rápida, borda inteira
     { // CORPO COMO MOTO NA CURVA: em pé em relação à GRAVIDADE (não à parede) e inclinado pra DENTRO da curva pelo quanto ela "puxa" (v²/r = giro × velocidade)
       // o que o corpo sente = gravidade + a curva (puxa pra dentro) − o tanto que ele já está subindo/caindo junto com a prancha
@@ -5480,10 +5895,11 @@ function decolar() {
   const sobeV = sf.sp * s;
   sf.ar = { y: FA.y + 0.1, z: FA.dz, vy: clamp(sobeV * Math.max(FA.ty, 0.3) * 0.8 + 1.3, 3.5, 8.5), vz: sobeV * FA.tz * 0.35 + 1.6,
     ya: 0.1, vx: Math.max(3, sf.sp * c * 0.95), giro: 0, flip: 0, grab: 0, t: 0, hmax: 0, sp: sf.sp, cimaSolto: false };
-  estado = "aereo"; sairDoTubo(false); tuboVisual(false); $("tuboBarra").hidden = true;
+  sf.spin = null; sf.giroV = 0; estado = "aereo"; sairDoTubo(false); tuboVisual(false); $("tuboBarra").hidden = true;
   toast("NO AR! ✈️", "#9ad8ff");
   for (let k = 0; k < 90; k++) emitir(sf.x, FA.y + 0.2, onda.z + FA.dz - 0.3, rnd(-2, 2), rnd(3, 8), rnd(-3, 0.5), 2);
-  aula("aereo", "No AR! ✈️ Hora do aéreo", "O Will saiu voando da crista! Enquanto ele está no ar:<br>" +
+  if (BB) aula("aereo", "No AR! ✈️ Hora do aéreo", "<kbd>←</kbd> ou <kbd>→</kbd> <b>giram</b>: volta inteira = <b>Air reverse</b> (pra praia) ou <b>Air 360</b> (pra onda).<br><kbd>↑</kbd> <b>rola</b> (El rollo aéreo; com giro vira <b>ARS</b>) · <kbd>↓</kbd> = <b>Invert</b> (solte antes de cair).<br><br>Olhe o <b>medidor à direita</b>: <b style='color:#3ddc97'>verde</b> = pode cair.", "No ar: <kbd>←</kbd>/<kbd>→</kbd> gira · <kbd>↑</kbd> rola · <kbd>↓</kbd> invert");
+  else aula("aereo", "No AR! ✈️ Hora do aéreo", "O Will saiu voando da crista! Enquanto ele está no ar:<br>" +
     "<kbd>←</kbd> ou <kbd>→</kbd> <b>giram</b>: meia volta = <b>Air Reverse</b>, volta inteira = <b>Full Rotation 360</b> (girando pro outro lado é <b>Alley-oop</b>).<br>" +
     "<kbd>↑</kbd> faz um <b>flip</b> (Rodeo) · <kbd>↓</kbd> <b>segura a borda</b> (grab = mais estilo).<br><br>Olhe o <b>medidor à direita</b>: ponteiro <b style='color:#3ddc97'>verde</b> = pode cair, <b style='color:#ff8080'>vermelho</b> = vai cair torto. Solte a tecla no verde que a prancha encaixa sozinha!",
     "No ar: <kbd>←</kbd>/<kbd>→</kbd> gira · <kbd>↑</kbd> flip · <kbd>↓</kbd> grab");
@@ -5495,25 +5911,34 @@ function atualizarAereo(dt) {
   const sup = chaoDoAr(sf.x, a.z); a.ya = a.y - sup.y; a.hmax = Math.max(a.hmax, a.ya); a.sup = sup;
   const livre = a.floater === undefined;                  // caindo do floater: sem giro, só a queda
   const g = livre ? (tec.sobe ? 1 : 0) - (tec.desce ? 1 : 0) : 0;
-  if (g) a.giro += g * 6.0 * dt;                          // gira só enquanto segura (sem embalo)
+  if (BB) { if (g) a.giro += g * 7.6 * dt; else { const alvo = Math.round(a.giro / 6.28318) * 6.28318; if (Math.abs(a.giro - alvo) < 1.5) a.giro = lerp(a.giro, alvo, 1 - Math.exp(-7 * dt)); }   // bodyboard cai sempre de bico pra frente: volta inteira
+    a.inv = lerp(a.inv || 0, livre && tec.freia ? 1 : 0, 1 - Math.exp(-(tec.freia ? 7 : 9) * dt)); if (a.inv > 0.7) a.invT = (a.invT || 0) + dt; }
+  else if (g) a.giro += g * 6.0 * dt;                          // gira só enquanto segura (sem embalo)
   else { const alvo = Math.round(a.giro / Math.PI) * Math.PI; if (Math.abs(a.giro - alvo) < 0.9) a.giro = lerp(a.giro, alvo, 1 - Math.exp(-7 * dt)); }   // encaixe
   if (!tec.bomba) a.cimaSolto = true;
-  if (livre && tec.bomba && a.cimaSolto) a.flip += 6.0 * dt;
+  if (livre && tec.bomba && a.cimaSolto) a.flip += (BB ? 7.6 : 6.0) * dt;
   else { const alvoF = Math.round(a.flip / (Math.PI * 2)) * Math.PI * 2; if (Math.abs(a.flip - alvoF) < 1.2) a.flip = lerp(a.flip, alvoF, 1 - Math.exp(-6 * dt)); }
   if (livre) medidorAereo(a);
-  if (livre && tec.freia) a.grab += dt;
+  if (livre && tec.freia && !BB) a.grab += dt;
   pose.agacha = lerp(pose.agacha, 0.85, 1 - Math.exp(-8 * dt)); pose.inclina = lerp(pose.inclina, 0, 1 - Math.exp(-6 * dt));
   pose.mola = pose.agacha; pose.molaV = 0;
-  pose.bomba = 0; pose.grab = lerp(pose.grab, livre && tec.freia ? 1 : 0, 1 - Math.exp(-10 * dt));
+  pose.bomba = 0; pose.grab = lerp(pose.grab, livre && tec.freia && !BB ? 1 : 0, 1 - Math.exp(-10 * dt));
   sf.y = a.y; sf.z = onda.z + a.z;
   surfista.position.set(sf.x, sf.y, sf.z);
   // orientação: prancha apontando pra frente (inclinada pela subida/descida) + giro no eixo vertical + flip no eixo da prancha
   const F = V3(onda.dir, clamp(a.vy / Math.max(a.vx, 3), -0.9, 0.9), 0).normalize(), Nn = V3(0, 1, 0).addScaledVector(F, -F.y).normalize(), Z = V3().crossVectors(F, Nn);
   mAr.makeBasis(F, Nn, Z); qAr.setFromRotationMatrix(mAr);
-  qGiro.setFromAxisAngle(V3(0, 1, 0), a.giro); qFlip.setFromAxisAngle(V3(1, 0, 0), a.flip);
+  qGiro.setFromAxisAngle(V3(0, 1, 0), a.giro); qFlip.setFromAxisAngle(V3(1, 0, 0), BB ? onda.dir * (a.flip + 2.3 * (a.inv || 0)) : a.flip);   // bodyboard: rola pro lado da praia, junto com o lip · invert = barriga da prancha pro céu
+
   surfista.quaternion.copy(qGiro).multiply(qAr).multiply(qFlip);
   if (Math.random() < 0.5) emitir(sf.x, sf.y - 0.1, sf.z, rnd(-1, 1), rnd(-1, 0), rnd(-1, 1), 0.5);
   if (a.ya <= 0 && a.vy < 0) aterrissar();
+}
+function ladoAr(a) {                                       // bodyboard: só vale volta inteira, e o invert tem que ter voltado
+  const v = Math.round(Math.abs(a.giro) / 6.28318), resto = Math.abs(Math.abs(a.giro) - v * 6.28318), f = Math.round(a.flip / 6.28318), restoF = Math.abs(a.flip - f * 6.28318), ok = resto < 0.95 && restoF < 1 && (a.inv || 0) < 0.4, frente = a.giro * onda.dir > 0;
+  let r = f >= 2 ? ["El rollo duplo", 4.3] : f && v ? ["ARS", 3.7] : f ? ["El rollo aéreo", 2.7] : v >= 2 ? [(frente ? "Air 720" : "Air reverse 720"), 3.7] : v ? (frente ? ["Air 360", 2.4] : ["Air reverse", 2.7]) : ["Aéreo", 1.3];
+  if ((a.invT || 0) > 0.18) r = [v || f ? r[0] + " com invert" : "Invert", r[1] + (v || f ? 0.6 : 1.3)];
+  return { ok, nome: r[0], valor: r[1] };
 }
 function nomeAereo(meias, giro, flips) {
   if (flips >= 1) return ["Rodeo Flip", 3.4];
@@ -5525,12 +5950,12 @@ function medidorAereo(a) {                                 // mostra quanto giro
   const m = $("medidorAr"); m.hidden = false;
   const meias = Math.round(Math.abs(a.giro) / Math.PI), resto = Math.abs(Math.abs(a.giro) - meias * Math.PI);
   const flips = Math.round(a.flip / (Math.PI * 2)), restoF = Math.abs(a.flip - flips * Math.PI * 2);
-  const ok = resto < 0.95 && restoF < 1.0;
+  const bb = BB ? ladoAr(a) : null, ok = bb ? bb.ok : resto < 0.95 && restoF < 1.0;
   $("agulha").setAttribute("transform", `rotate(${(-a.giro * 180 / Math.PI).toFixed(1)})`);
   $("agulhaLinha").setAttribute("stroke", ok ? "#3ddc97" : "#ff5c5c");
   $("arGraus").textContent = Math.round(Math.abs(a.giro) * 180 / Math.PI) + "°" + (a.flip > 0.3 ? ` · flip ${Math.round(a.flip * 180 / Math.PI)}°` : "");
   $("arGraus").style.color = ok ? "#7dffb2" : "#ff8080";
-  $("arNome").textContent = ok ? nomeAereo(meias, a.giro, flips)[0] + (a.grab > 0.25 ? " com grab" : "") : "⚠️ vai cair torto!";
+  $("arNome").textContent = ok ? bb ? bb.nome : nomeAereo(meias, a.giro, flips)[0] + (a.grab > 0.25 ? " com grab" : "") : "⚠️ vai cair torto!";
 }
 function aterrissar() {
   const a = sf.ar, PI2 = Math.PI * 2;
@@ -5538,7 +5963,8 @@ function aterrissar() {
   const flips = Math.round(a.flip / PI2), restoFlip = Math.abs(a.flip - flips * PI2);
   pose.grab = 0;
   $("medidorAr").hidden = true;
-  if (restoGiro > 0.95 || restoFlip > 1.0) {             // caiu torto
+  const bb = BB && a.floater === undefined ? ladoAr(a) : null; if (BB) impactoBB(10);
+  if (bb ? !bb.ok : restoGiro > 0.95 || restoFlip > 1.0) {             // caiu torto
     estado = "surfando";
     if (modoTreino) { resgatarTreino("caiuAereo", "Caiu do aéreo! 💥", "Pra aterrissar, o Will precisa estar <b>de frente</b> pra prancha (ou de costas, no Air Reverse).<br>Solte o giro um pouco antes de chegar na água!"); sf.v = 0.8; return; }
     caixote("Caiu do aéreo! 💥"); return;
@@ -5554,7 +5980,7 @@ function aterrissar() {
     if (modoTreino) { resgatarTreino("arFlat", "Caiu no flat! 💥", "O Will caiu de muito alto <b>lá embaixo</b>, onde a água é plana.<br>Aterrisse na <b>parede</b> (a parte inclinada): a queda vira velocidade."); sf.v = 0.8; return; }
     caixote("Caiu no flat! 💥"); return;
   }
-  let [nome, valor] = nomeAereo(meias, a.giro, flips);
+  let [nome, valor] = bb ? [bb.nome, bb.valor] : nomeAereo(meias, a.giro, flips);
   if (a.grab > 0.25) { nome += " com grab"; valor += 0.4; }
   valor += clamp(a.hmax / 3, 0, 0.5);
   if (a.floater !== undefined) manobra("Floater!", 1.0 + a.floater * 0.7 + a.sp / 30, "#b8f0ff", "floater");
@@ -6045,7 +6471,7 @@ function cameraEspecial(dt) {          // devolve true se cuidou da câmera nest
     if (surfandoC) dPos.z += 0.7;
     if (surfandoC) dPos.z = Math.max(dPos.z, p.z + 0.9);
     { // MOMENTO DA MANOBRA: subindo pro lip, a câmera desliza pro lado da praia e sai de baixo da crista: dá pra ver o corpo, a prancha e o leque inteiros
-      const quer = surfandoC && !sf.noTubo && (sf.costas || sf.rebate || sf.batida || (sf.v > 0.55 && sf.th > 0.35) || (sf.v > 0.68 && (sf.manTipo === "rasgada" || sf.th > 0.1))) ? 1 : 0;
+      const quer = surfandoC && !sf.noTubo && (sf.costas || sf.rebate || sf.batida || sf.rolo || (sf.spin && !sf.noTubo) || (sf.v > 0.55 && sf.th > 0.35) || (sf.v > 0.68 && (sf.manTipo === "rasgada" || sf.th > 0.1))) ? 1 : 0;
       sf.camMan = lerp(sf.camMan || 0, quer, 1 - Math.exp(-(quer ? 7 : 2.2) * dt)); if (!surfandoC) sf.camMan = 0;
       const k = sf.camMan; if (k > 0.01) { dPos.x = lerp(dPos.x, p.x - 2.7 * onda.dir, k); dPos.z = lerp(dPos.z, p.z + 4.6, k); dPos.y = lerp(dPos.y, p.y + 0.95, k); } }
     if (surfandoC && onda.quebrou) { const relC = (dPos.x - onda.bx) * onda.dir; if (relC < 4) dPos.y += Math.min(4 - relC, 5) * 0.3; }   // perto da espuma: sobe um pouco por cima dela                                            // nunca atrás da onda (descendo da batida a câmera ia pra trás do lip)                                                                     // um pouco pro lado da praia: a parede fica sempre à vista
@@ -6234,16 +6660,17 @@ function ligarSom(v) {
 addEventListener("pointerdown", iniciarSom); addEventListener("keydown", iniciarSom);
 
 /* =================== caixote com física: a prancha voa e a cordinha puxa de volta =================== */
-const LEASH_L = 2.4;
+const LEASH_L = BB ? 1.5 : 2.4;
 const solta = { on: false, v: V3(), w: V3(), p0: V3(), q0: new THREE.Quaternion(), s0: V3(1, 1, 1), tAgua: 0, puxao: 0 };
 { const g = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 16 }, () => V3()));
   solta.linha = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x0b4f6a })); solta.linha.visible = false; solta.linha.frustumCulled = false; scene.add(solta.linha); }
 const _an = V3(), _tl = V3(), _tw = V3(), _alvoP = V3(), _qa = new THREE.Quaternion(), _qb2 = new THREE.Quaternion(), _ea = new THREE.Euler(), _pv = V3();
 function tornozeloMundo(out) {
+  if (BB && WILL.ok && WILL.ossos.upperarm_r) return braceleteBB(out);
   if (WILL.ok && WILL.ossos.foot_r) return WILL.ossos.foot_r.getWorldPosition(out);
   return surfista.userData.corpo.tornozeloT.getWorldPosition(out);
 }
-function rabetaMundo(pg, out) { return pg.localToWorld(out.set(FIS.rabetaX, 0.04, 0.05).sub(solta.p0)); }
+function rabetaMundo(pg, out) { if (BB) return pg.localToWorld(out.copy(PLUG)); return pg.localToWorld(out.set(FIS.rabetaX, 0.04, 0.05).sub(solta.p0)); }
 function soltarPrancha(forca) {
   const pg = surfista.userData.pranchaG; if (solta.on) return;
   solta.on = true; solta.p0.copy(pg.position); solta.q0.copy(pg.quaternion); solta.s0.copy(pg.scale);
@@ -6479,7 +6906,7 @@ function atualizarNPCs(dt) {
       // empurrado pela espuma
       if (onda.quebrou && relP < 2 && d > -3 && d < 1 && n.est !== "furando") n.z += 2 * dt;
       const sent = n.est === "sentado";
-      posicionarNaAgua(n, sent ? -0.1 : n.est === "furando" ? -0.75 * n.baixo : 0, sent ? 0.22 : n.est === "furando" ? -0.4 * n.baixo : 0);
+      posicionarNaAgua(n, sent ? n.bb ? -0.05 : -0.1 : n.est === "furando" ? -0.75 * n.baixo : 0, sent ? n.bb ? 0.12 : 0.22 : n.est === "furando" ? -0.4 * n.baixo : 0);
     }
     const perto = camera.position.distanceToSquared(n.g.position) < 320 * 320;
     n.g.visible = perto;
@@ -6549,10 +6976,11 @@ function vestirNPC(mat, M, L) {
   if (fem) { u.uSemCoq = { value: L.look.coque ? 0 : 1 }; u.uBiq.value = 0; if (L.look.maio) { u.uLycra.value = 1; u.uManga.value = M.sx * 0.85; } else if (L.top === "biquini") u.uBx.value = 0; }   // biquíni: usa o da própria foto, na cor de cada uma
   if (rb) Object.assign(u, { uCorCab: { value: new THREE.Color(L.corCab) }, uCorBarba: { value: new THREE.Color(L.corBarba ?? L.corCab) }, uYH: { value: L.yCab }, uBarba: { value: L.look.barba ?? (L.barba ? 1 : 0) }, uVolCab: { value: L.look.vol ?? 1 },
     uPele: { value: new THREE.Vector3(...(L.look.pele || [0.93, 0.93, 0.93])) }, uPorte: { value: L.look.porte ?? 0 }, uXM: { value: M.xMao }, uFios: { value: new THREE.Vector4(L.look.bigode ?? 0, L.look.cavan ?? 0, L.look.raspado ?? 0, L.look.barbaLonga ?? 0) } });
+  if (rb) { u.uCareca = { value: L.testaUV ? L.look.careca || 0 : 0 }; u.uTesta = { value: new THREE.Vector2(...(L.testaUV || [0, 0])) }; u.uCorBig = { value: new THREE.Color(L.look.corBigode ?? L.look.corBarba ?? L.corBarba ?? L.corCab) }; u.uOlho = { value: new THREE.Color(L.look.olho ?? 0) }; u.uOlhoP = { value: new THREE.Vector4(...(L.look.olho && L.olhoP ? [...L.olhoP, 1] : [0, 0, 0, 0])) }; }
   if (rb) { u.uCorBarba.value.set(L.look.corBarba ?? L.corBarba ?? L.corCab); u.uTom.value = 1; }
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
-    const decl = (rb ? "uniform vec3 uCorCab; uniform vec3 uCorBarba; uniform float uYH; uniform float uBarba; uniform float uVolCab; uniform vec3 uPele; uniform float uPorte; uniform float uXM; uniform vec4 uFios; varying float vCab;\n" : "") + (fem ? "uniform float uSemCoq;\n" : "") + "uniform float uBx; uniform float uPelo; uniform float uVento; uniform vec3 uCorTop; uniform vec3 uCorManga; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado; uniform float uMagro; uniform float uBarriga; uniform float uSuave; uniform float uFaixa; uniform float uZT; uniform float uYBr; uniform float uZBr; uniform mat3 uWtoL; uniform float uYP; uniform float uYN;";
+    const decl = (rb ? "uniform float uCareca; uniform vec2 uTesta; uniform vec3 uCorBig; uniform vec3 uOlho; uniform vec4 uOlhoP; uniform vec3 uCorCab; uniform vec3 uCorBarba; uniform float uYH; uniform float uBarba; uniform float uVolCab; uniform vec3 uPele; uniform float uPorte; uniform float uXM; uniform vec4 uFios; varying float vCab;\n" : "") + (fem ? "uniform float uSemCoq;\n" : "") + "uniform float uBx; uniform float uPelo; uniform float uVento; uniform vec3 uCorTop; uniform vec3 uCorManga; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado; uniform float uMagro; uniform float uBarriga; uniform float uSuave; uniform float uFaixa; uniform float uZT; uniform float uYBr; uniform float uZBr; uniform mat3 uWtoL; uniform float uYP; uniform float uYN;";
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBind; attribute vec3 aSuave; attribute vec3 aNS; varying vec3 vB;\n" + (rb ? "attribute float aCab;\n" : "") + (fem ? "attribute vec3 aCoqD;\n" : "") + decl + GLSL_TECIDO)
       .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
         objectNormal = normalize(mix(objectNormal, uWtoL * aNS, uSuave));`)
@@ -6588,12 +7016,16 @@ function vestirNPC(mat, M, L) {
             if (vMapUv.x < 0.5) { float bk = smoothstep(0.015, 0.07, c0.b - c0.g), flor = smoothstep(0.12, 0.45, c0.g); diffuseColor.rgb = mix(diffuseColor.rgb, mix(uCorTop * 0.85, uCorTop * 0.5 + 0.42, flor * 0.8) * (1.0 - 0.22 * uMolhado), bk); }
             else if (c0.b > c0.r * 1.04) diffuseColor.rgb = l0 * vec3(1.15, 0.62, 0.32);                       // olhos castanhos
             diffuseColor.rgb = mix(diffuseColor.rgb, uCorCab * clamp(l0 / 0.2, 0.22, 2.3) * (1.0 - 0.25 * uMolhado), vCab); }
-          if (false)` : ""} diffuseColor.rgb = mix(diffuseColor.rgb, uCorCab * (0.55 + 0.7 * fio + 0.5 * tufo), vCab * 0.82 * (1.0 - uFios.z));
+          if (false)` : ""} diffuseColor.rgb = mix(diffuseColor.rgb, uCorCab * (0.55 + 0.7 * fio + 0.5 * tufo), vCab * 0.82 * (1.0 - uFios.z) * (1.0 - uCareca));
+          if (uCareca > 0.0) { vec3 pT = textureLod(map, uTesta, 3.0).rgb * uPele * vec3(0.92, 0.81, 0.74); float lim = mix(0.03, uOlhoP.y - uYH + 0.052, smoothstep(-0.02, 0.06, q.z) * (1.0 - smoothstep(0.054, 0.066, axq))); lim = max(lim, mix(0.03, 0.112, smoothstep(0.0, 0.03, q.z)));     // cabeça raspada: pele da testa no lugar do cabelo da foto, com a sombra do fio por baixo
+            float couro = smoothstep(lim, lim + 0.012, q.y), esc = 1.0 - smoothstep(0.62, 0.9, dot(diffuseColor.rgb, vec3(0.33)) / max(dot(pT, vec3(0.33)), 0.001)), cR = max(smoothstep(0.0, 0.2, vCab), couro * max(esc, smoothstep(0.02, 0.05, q.y - lim)));
+            diffuseColor.rgb = mix(diffuseColor.rgb, pT * mix(vec3(1.0), vec3(0.80, 0.82, 0.86), 0.75 * smoothstep(0.1, 0.9, vCab)) * (0.95 + 0.07 * tufo - 0.05 * fio), uCareca * cR); }
+          if (uOlhoP.w > 0.0) { float rO = length(vec2(axq - uOlhoP.x, vB.y - uOlhoP.y)); diffuseColor.rgb = mix(diffuseColor.rgb, uOlho * (0.8 + 0.5 * smoothstep(0.002, 0.005, rO)), smoothstep(0.0062, 0.0052, rO) * smoothstep(0.002, 0.0026, rO) * step(uOlhoP.z, vB.z)); }
           float teto = mix(0.118, 0.046, smoothstep(0.03, 0.105, q.z)), bar = (1.0 - smoothstep(teto - 0.012, teto + 0.006, q.y)) * smoothstep(-0.022, 0.0, q.y + 0.12 * max(0.0, 0.06 - q.z)) * smoothstep(0.012, 0.035, q.z);
           float cav = bar * (1.0 - smoothstep(0.024, 0.034, axq)) * smoothstep(0.07, 0.085, q.z) * uFios.y; bar *= uBarba;
           bar = max(max(bar, cav), max(uBarba, uFios.x) * (1.0 - smoothstep(0.026, 0.036, axq)) * smoothstep(0.03, 0.036, q.y) * (1.0 - smoothstep(0.05, 0.057, q.y)) * smoothstep(0.09, 0.1, q.z));   // bigode
           bar *= 1.0 - (1.0 - smoothstep(0.7, 1.15, length(vec2(q.x / 0.027, (q.y - 0.026) / 0.0085)))) * step(0.09, q.z);                                  // os lábios ficam de fora
-          diffuseColor.rgb = mix(diffuseColor.rgb, uCorBarba * (0.5 + 0.8 * fio), bar * (0.76 + 0.18 * smoothstep(0.25, 0.65, fio)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(uCorBarba, uCorBig, smoothstep(0.026, 0.036, q.y) * (1.0 - smoothstep(0.03, 0.045, axq))) * (0.5 + 0.8 * fio), bar * (0.76 + 0.18 * smoothstep(0.25, 0.65, fio)));
         }` : ""}
         vec3 corB = mix(uCorB, uCorB2, uBerm * step(0.72, fract(vB.y * 8.0 + vB.x * 1.5)));     // bermuda com listras
         diffuseColor.rgb = mix(diffuseColor.rgb, corB * (1.0 - 0.35 * uMolhado), baixo);
@@ -6624,7 +7056,7 @@ function vestirNPC(mat, M, L) {
   };
   const mg = L.magro ?? (L.tipo === "m" ? 1 : 0.4);
   if (mat.normalMap && !L.rb) mat.normalScale.multiplyScalar(0.3);    // o relevo de músculo (gomos, peitoral) some: pele e roupa lisas, de gente normal
-  mat.customProgramCacheKey = () => fem ? "npc-roupa-rbf" : rb ? "npc-roupa-rb3" : "npc-roupa-2";
+  mat.customProgramCacheKey = () => fem ? "npc-roupa-rbf2" : rb ? "npc-roupa-rb4" : "npc-roupa-2";
   mat.needsUpdate = true;
 }
 async function carregarNPCs() {
@@ -6653,8 +7085,13 @@ async function carregarNPCs() {
     n.deit = 0; n.pPrimeiro = true;
     // prancha no estilo da pessoa
     const pr = n.g.children.find(o => o.isMesh && o !== raiz);
-    if (pr && L.prancha) { const c = { ...PRANCHA_PADRAO, ...L.prancha }; pr.geometry.dispose(); pr.geometry = geoPranchaCfg(c); pr.material = pr.material.clone(); pr.material.map = texturaPrancha(c); pr.material.vertexColors = temBordaPrancha(c); pr.material.color.set(0xffffff); pr.material.needsUpdate = true; n.L = c.pes * 0.3048; }
-    else if (pr) { pr.geometry.dispose(); pr.geometry = geoPranchaCfg({ forma: L.forma, pes: FORMAS[L.forma].padrao }); pr.material.color.set(L.corPr); n.L = FORMAS[L.forma].padrao * 0.3048; }
+    n.modal = v => { if (n.bb === v) return; n.bb = v; RB?.nad?.forEach(o => o.visible = v); if (n.P) { n.P.poloF = n.P.poloT = n.P.dedF = n.P.dedT = undefined; n.P.flex = n.P.lat = n.P.torcao = 0; } if (pr) porPrancha(v); };
+    const porPrancha = v => {
+    if (v) { const c = { ...PRANCHA_BB, ...(L.pranchaBB || { cor1: "#" + new THREE.Color(L.corPr).getHexString() }) }; pr.geometry.dispose(); pr.geometry = geoPranchaCfg(c); pr.material = pr.material.clone(); pr.material.map = texturaPrancha(c); pr.material.vertexColors = false; pr.material.roughness = 0.6; pr.material.clearcoat = 0.12; pr.material.color.set(0xffffff); pr.material.needsUpdate = true; n.L = c.pes * 0.3048; }
+    else if (pr && L.prancha) { const c = { ...PRANCHA_PADRAO, ...L.prancha }; pr.geometry.dispose(); pr.geometry = geoPranchaCfg(c); pr.material = pr.material.clone(); pr.material.map = texturaPrancha(c); pr.material.vertexColors = temBordaPrancha(c); pr.material.color.set(0xffffff); pr.material.needsUpdate = true; n.L = c.pes * 0.3048; }
+    else if (pr) { pr.geometry.dispose(); pr.geometry = geoPranchaCfg({ forma: L.forma, pes: FORMAS[L.forma].padrao }); pr.material.map = null; pr.material.needsUpdate = true; pr.material.color.set(L.corPr); n.L = FORMAS[L.forma].padrao * 0.3048; }
+    };
+    n.bb = undefined; n.modal(!!L.bodyboard);
   };
   npcs.forEach((n, i) => MOD_NPC.vestir(n, NPCS_GALERA[i], rb && rb[NPCS_GALERA[i].id]));
   MOD_NPC.ok = true;
@@ -6667,7 +7104,20 @@ async function chamarConvidado(id) {                        // alguém entrou on
 }
 carregarNPCs().catch(e => console.warn("NPCs 3D não carregaram, ficam os simples:", e));
 const _alvoN = {}; for (const k of ["pelvis", "peito", "frente", "peF", "peT", "maoF", "maoT", "dirPeF", "dirPeT", "olhar"]) _alvoN[k] = V3();
+const _oBB = {};
+function poseNPCbb(n, dt) {                                 // quem está na água de bodyboard: mesma pose do jogador, com o balanço dele
+  const t = tempo + n.fase, o = Object.assign(_oBB, { bx: 0, rl: 0, tor: 0, olh: 0, oy: 0.04, arq: 0.35, pern: 0, comp: 0, maos: 1, brac: 0, arr: 0, kick: 0, esp: 0, quic: 0, solta: 0, ws: -onda.dir, fk: t * 11, fb: n.rema });
+  if (n.est === "surfando") { const s = Math.cos(n.tOnda * 1.6 + n.fase); o.maos = 0; o.rl = o.ws * (0.2 + 0.6 * s); o.tor = o.ws * 0.6 * s; o.olh = o.ws * (0.1 + 0.7 * s); o.kick = 0.05; o.comp = 0.3 * n.agach; }
+  else if (n.est === "sentado") { o.esp = 1; o.arq = 0.45; o.olh = n.falando > 0 ? 0.5 * Math.sin(t * 2.2) : 0.45 * Math.sin(t * 0.27); }
+  else { o.kick = 0.8; o.brac = n.est === "remandoOnda" ? 1 : 0; }
+  alvoBB(_alvoN, o, t);
+  const f = n.pPrimeiro ? 1 : 1 - Math.exp(-8 * dt); n.pPrimeiro = false; const Q = n.P;
+  for (const k of PONTOS_BB) Q[k].lerp(_alvoN[k], f); for (const k of ["frente", "olhar", "dirPeF", "dirPeT"]) Q[k].normalize();
+  for (const k of ["poloF", "poloT", "dedF", "dedT"]) (Q[k] ??= V3()).copy(_alvoN[k]); for (const k of ["flex", "lat", "torcao"]) Q[k] = lerp(Q[k] || 0, _alvoN[k], f);
+  n.deit = 1; Q.base = 0; Q.vida = 0; poseRig(n.rig, Q, 1);
+}
 function poseNPCModelo(n, dt) {                             // mesmas poses do Will, montadas pro estado do NPC
+  if (n.bb && n.est !== "furando") return poseNPCbb(n, dt); if (n.bb) n.P.poloF = n.P.poloT = n.P.dedF = n.P.dedT = undefined;
   const A = _alvoN, t = tempo + n.fase, col = COMP.coluna;
   let deit = 1; n.P.base = lerp(n.P.base || 0, n.est === "surfando" ? 1 : 0, 1 - Math.exp(-6 * dt));
   if (n.est === "surfando") {
@@ -6699,7 +7149,7 @@ function poseNPCModelo(n, dt) {                             // mesmas poses do W
       A.maoF.lerp(V3(0.42, 0.06, -0.21), j); A.maoT.lerp(V3(0.42, 0.06, 0.21), j); A.peT.lerp(V3(-0.86, 0.2, 0.07), j); A.peF.lerp(V3(-1.08, 0.78, -0.12), j); }
   }
   const f = n.pPrimeiro ? 1 : 1 - Math.exp(-7 * dt); n.pPrimeiro = false;
-  for (const k in A) n.P[k].lerp(A[k], f);
+  for (const k of PONTOS_BB) n.P[k].lerp(A[k], f);
   n.P.frente.normalize(); n.P.olhar.normalize(); n.P.dirPeF.normalize(); n.P.dirPeT.normalize();
   n.deit = lerp(n.deit, deit, f);
   poseRig(n.rig, n.P, n.deit);
@@ -6709,6 +7159,14 @@ function poseNPCModelo(n, dt) {                             // mesmas poses do W
 const camadaBaloes = document.createElement("div"); document.body.appendChild(camadaBaloes);
 // cada um fala do seu jeito (bordões do grupo da Panela). {j} = como chamam quem está jogando · {o} = "o"/"a"
 const FALAS = {
+  marcelo: {
+    fala: ["Bora de bodyboard, que hoje tá tubular! 🤙", "Olha esse lip... pedindo um rollo! 🌀", "Quem fica em pé não entra nesse tubo, hein 😂", "Nadadeira no pé e coração na boca! 🌊", "Hoje sai um ARS! 🔥"],
+    torcida: ["Que linha, {j}!! 🔥", "Isso, {j}! Destruiu! 🤙", "Monstro! 🌀"],
+    zoeira: ["Eita, {j}! Deitado cai menos, hein 😂", "kkkkkk bebeu água, {j}?"],
+    xinga: ["Ô {j}, essa era minha! 😤", "Rabeou o bodyboard?! 😡"],
+    desculpa: ["Foi mal, {j}! Vai nela 🤙"],
+    comenta: ["Rabeada feia... 😬"],
+  },
   will: {
     fala: ["Caralhoooo, que série! 🌊", "Tem que viver com emoção, mlk! 🤙", "Lek, essa próxima é minha, neh 😂", "Rapaz... hoje o mar tá de respeito 🥹",
            "Irmão, depois tem uma cachacinha? 😂😂😂", "Paulista virando caiçara, mlk! 🏄", "Lembra do caldo que eu tomei? kkkkkk 😂"],
@@ -7094,7 +7552,7 @@ function hud(dt) {
   hudManobra();
 }
 function passo(dt) {
-  tempo += dt;
+  tempo += dt; U_COPA.value = tempo;
   andarTrem(dt); atualizarOnda(dt); atualizarCampoEspuma(dt);
   atualizarLinhasSerie();
   atualizarSurfista(dt);
@@ -7138,7 +7596,7 @@ NET = { on: false, conectado: false, canal: null, host: true, desde: Date.now(),
 const netEsc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function netEnviar(ev, payload) { if (NET.conectado && NET.canal) NET.canal.send({ type: "broadcast", event: ev, payload }); }
 const netAtivo = () => !pausado && estado !== "menu";
-function netPresenca() { return { k: NET.eu.k, id: NET.eu.id, nome: NET.eu.nome, desde: NET.desde, ativo: netAtivo() }; }
+function netPresenca() { return { k: NET.eu.k, id: NET.eu.id, nome: NET.eu.nome, desde: NET.desde, ativo: netAtivo(), bb: BB }; }
 
 async function conectarOnline() {
   if (!NET.sala) { atualizarPainelOnline(); return; }
@@ -7177,11 +7635,11 @@ function netRecalcular() {
   const antes = new Map(npcs.map(n => [n, n.remoto])); npcs.forEach(n => n.remoto = null);
   [...NET.remotos.values()].sort((a, b) => a.p.desde - b.p.desde).forEach(r => {
     const n = npcs.find(n => n.id === r.p.id && !n.remoto); r.n = n || null;
-    if (n) { n.remoto = r; if (antes.get(n) !== r) r.novo = true; }
+    if (n) { n.remoto = r; if (antes.get(n) !== r) r.novo = true; if (n.modal) n.modal(!!r.p.bb); }
     else if (GALERA.find(p => p.id === r.p.id)?.especial && !npcs.some(n => n.id === r.p.id)) chamarConvidado(r.p.id).catch(e => console.warn("Convidado não carregou:", e));
   });
   for (let i = npcs.length - 1; i >= 0; i--) { const n = npcs[i]; if (!n.convidado || n.remoto) continue; scene.remove(n.g); npcs.splice(i, 1); for (let k = GORROS.length - 1; k >= 0; k--) { let o = GORROS[k].preso; while (o && o !== n.g) o = o.parent; if (o) GORROS.splice(k, 1); } }
-  npcs.forEach(n => { if (!n.remoto && antes.get(n)) { n.est = "voltando"; n.g.visible = true; } });
+  npcs.forEach(n => { if (!n.remoto && antes.get(n)) { n.est = "voltando"; n.g.visible = true; if (n.modal) n.modal(!!n.look.bodyboard); } });
   const dup = outros.find(p => p.id === NET.eu.id && (p.desde < NET.desde || (p.desde === NET.desde && p.k < NET.eu.k)));
   if (dup && !NET.duplicado) { chatSistema(`⚠️ Já tem alguém como <b>${netEsc(NET.eu.nome)}</b> na sala. Troque de surfista no ⚙️ pra galera te ver!`); toast(`Já tem um ${NET.eu.nome} na sala!`, "#ffcc4d"); }
   NET.duplicado = !!dup;
@@ -7270,7 +7728,7 @@ function atualizarRemoto(n, dt) {
     _fNet.set(1, 0, 0).applyQuaternion(_qNet); if (Math.hypot(_fNet.x, _fNet.z) > 0.2) n.rumo = lerpAng(n.rumo, Math.atan2(_fNet.x, _fNet.z), k);
     if (a.e === "voltando") n.rema += dt * 7;
     const sent = a.e === "sentado";
-    posicionarNaAgua(n, sent ? -0.1 : a.e === "furando" ? -0.75 : 0, sent ? 0.22 : a.e === "furando" ? -0.4 : 0);
+    posicionarNaAgua(n, sent ? n.bb ? -0.05 : -0.1 : a.e === "furando" ? -0.75 : 0, sent ? n.bb ? 0.12 : 0.22 : a.e === "furando" ? -0.4 : 0);
   }
   n.x = n.g.position.x; n.z = n.g.position.z; n.remoto.novo = false;
   n.g.visible = camera.position.distanceToSquared(n.g.position) < 320 * 320;
@@ -7371,7 +7829,7 @@ comecar(false);                                                     // sem menu:
 atualizarPlacar();
 setTimeout(() => toast("⚙️ Configurações no canto de cima", "#bfe9ff"), 1800);
 
-window.visurf3d = { get qPr() { return qPrW; }, KP, NATAL, GENTE, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
+window.visurf3d = { BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
   get fila() { return fila; }, get passadas() { return passadas; }, proximaOnda, rede: { ler: aplicarOndaRede, ser: netSerializarOnda },
   render: () => composer.render(), abrirConfig, fecharConfig, escolherCamera, get modoCam() { return modoCam; }, linhasSerie: () => [U_SERIE_Z.value.toArray(), U_SERIE_A.value.toArray()], get ondasPegas() { return ondasPegas; }, get notas() { return notasSessao; }, get estado() { return estado; }, npcs, gaivotas, bote, falar, npcReage, PAPOS, FALAS, JOG, PEIXES, fundoMar, BRANCO, bores, GALERA, escolherSurfista, solta, caixote, tomarNaCabeca, aplicarQualidade, get qualidade() { return qualidade; }, U_MOLHADO, grade, luzSol, get emAula() { return emAula; }, set teste(v) { pausado = v; },
   pedirManobra, manobraDaVez, get rastro() { return rastro; },

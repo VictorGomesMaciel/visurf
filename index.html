@@ -3778,13 +3778,16 @@ const GALERA = [
   { id: "karina",  nome: "Karina",  chama: ["Karina", "Ka", "Karina"], tipo: "f", pele: "light", tom: 0.91, cabelo: "Hair_Long", corCab: 0x9a6a3a,   // pelas fotos: cabelo comprido castanho-mel, pele bronzeada; lycra rosa (pedido do Vitão)
    
     top: "lycra", manga: "longa", corTop: 0xf06aa8, corBaixo: 0xf06aa8, corBaixo2: 0xf06aa8, baixo: "biquini", forma: "funboard", corPr: 0xffd75a },
-  { id: "marcella", nome: "Marcella", semFoto: true, chama: ["Marcella", "Marcellinha", "Marcella"], tipo: "f", pele: "light", tom: 0.86, cabelo: "Hair_Long", corCab: 0x1a110c,   // pelas fotos: bronzeada, cabelo comprido escuro e ondulado, biquíni amarelo-mostarda
+  { id: "marcella", nome: "Marcella", chama: ["Marcella", "Marcellinha", "Marcella"], tipo: "f", pele: "light", tom: 0.86, cabelo: "Hair_Long", corCab: 0x1a110c,   // pelas fotos: bronzeada, cabelo comprido escuro e ondulado, biquíni amarelo-mostarda
     top: "biquini", corTop: 0xd9b25a, corBaixo: 0xd9b25a, corBaixo2: 0xd9b25a, baixo: "biquini", forma: "funboard", corPr: 0xbfe6ff },
-  { id: "marcelo", nome: "Marcelo", semFoto: true, avatar: "🤙", bodyboard: true, chama: ["Marcelo", "Marcelão", "Biczyk"], tipo: "m", pele: "light", tom: 0.98, cabelo: "Hair_Buzzed", corCab: 0x2a1c14, barba: true, corBarba: 0x24160e, altura: 1.02,   // pelas fotos: cabeça raspada, barba cheia, olhos claros, forte, lycra preta, bodyboard amarelo e pé de pato preto alvinegro
+  { id: "marcelo", nome: "Marcelo", avatar: "🤙", bodyboard: true, chama: ["Marcelo", "Marcelão", "Biczyk"], tipo: "m", pele: "light", tom: 0.98, cabelo: "Hair_Buzzed", corCab: 0x2a1c14, barba: true, corBarba: 0x24160e, altura: 1.02,   // pelas fotos: cabeça raspada, barba cheia, olhos claros, forte, lycra preta, bodyboard amarelo e pé de pato preto alvinegro
     top: "lycra", manga: "curta", corTop: 0x111215, corBaixo: 0x15171c, corBaixo2: 0x22252c, baixo: "bermuda", forma: "pranchinha", corPr: 0xf2c811, pranchaBB: { ...PRANCHA_BB },
     prancha: { ...PRANCHA_PADRAO, estampa: "lisa", cor1: "#f2c811", cor2: "#14161a", corLogo: "#14161a", logo: "" } },
+  { id: "michel",  nome: "Michel",  chama: ["Michel", "Michelzão", "tiozão"], tipo: "m", pele: "dark", tom: 0.95, cabelo: "Hair_Buzzed", corCab: 0x15100c, magro: 0.6, barriga: 0.9, altura: 1.02,   // pelas fotos: moreno, cabelo preto cacheado em cima e curto dos lados, barba rala, encorpado, bermuda preta; long 9' amarelo
+    top: "nada", corTop: 0x9a6a48, corBaixo: 0x131317, corBaixo2: 0x1d1d23, baixo: "bermuda", forma: "longboard", corPr: 0xf5c816,
+    prancha: { forma: "longboard", pes: 9, quilhas: "mono", estampa: "lisa", cor1: "#f5c816", cor2: "#fbf6e6", corLogo: "#1b1c20", logo: "MICHEL", img: null } },
   // convidado especial: só entra na água quando alguém joga com ele (não faz parte da galera que fica no pico)
-  { id: "noel",    nome: "Papai Noel", especial: true, semFoto: true, avatar: "🎅", chama: ["Papai Noel", "Noel", "bom velhinho"], tipo: "m", pele: "light", tom: 1, cabelo: "Hair_Buzzed", corCab: 0xf4f2ee, barba: true, corBarba: 0xf4f2ee, magro: 0, barriga: 1,
+  { id: "noel",    nome: "Papai Noel", especial: true, avatar: "🎅", chama: ["Papai Noel", "Noel", "bom velhinho"], tipo: "m", pele: "light", tom: 1, cabelo: "Hair_Buzzed", corCab: 0xf4f2ee, barba: true, corBarba: 0xf4f2ee, magro: 0, barriga: 1,
     top: "lycra", manga: "curta", pelo: true, noel: true, corTop: 0xd0101c, corBaixo: 0xa80d16, corBaixo2: 0xa80d16, baixo: "bermuda", forma: "pranchinha", corPr: 0xfbf8f1,
     prancha: { forma: "pranchinha", pes: 6.2, quilhas: "tri", estampa: "faixas", cor1: "#fbfaf6", cor2: "#c8141e", corLogo: "#c8141e", logo: "HO HO HO!", img: null } },
 ];
@@ -3899,7 +3902,8 @@ function vestirWill(mat, malha) {
   mat.customProgramCacheKey = () => "will-roupa";
   mat.needsUpdate = true;
 }
-function cachosWill(cabecaOsso, malha, pontasLoiras = true, cor = null, volume = 1, fino = false) {   // fino = cachinhos menores e em maior número (corpo realista)
+function cachosWill(cabecaOsso, malha, pontasLoiras = true, cor = null, volume = 1, fino = false, topo = false) {   // topo = cachinhos só em cima, lados curtinhos e entradas
+   // fino = cachinhos menores e em maior número (corpo realista)
   // cabelo cacheado: centenas de cachinhos escuros com as pontas clareadas no topo, presos ao osso da cabeça
   const pos = malha.geometry.attributes.position, v = V3(), box = new THREE.Box3();
   for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(malha.matrixWorld); if (v.y > 1.63 && Math.abs(v.x) < 0.085) box.expandByPoint(v); }
@@ -3910,9 +3914,16 @@ function cachosWill(cabecaOsso, malha, pontasLoiras = true, cor = null, volume =
       d.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)); if (d.lengthSq() > 1 || d.lengthSq() < 0.01) { i--; continue; } d.normalize();
       const frente = d.z, limite = lerp(-0.55, 0.42, THREE.MathUtils.smoothstep(frente, -0.35, 0.75));   // testa e rosto livres, nuca coberta
       if (d.y < Math.max(limite, yMin)) continue;
+      let borda = 1;                                                                       // 0 na beirada, 1 no alto: os cachos vão baixando até os lados curtos
+      if (topo) {
+        const m = d.y - lerp(0.3, 0.56, THREE.MathUtils.smoothstep(frente, -0.5, 0.6)) - (frente > 0 ? 0.2 * Math.abs(d.x) : 0) + rnd(-0.07, 0.07);
+        if (m < 0) continue;
+        borda = THREE.MathUtils.smoothstep(m, 0, 0.32);
+        if (raio > 1 + borda * 0.2) continue;
+      }
       if (Math.abs(d.x) > 0.8 && d.y < 0.05 && frente > -0.3) continue;                 // orelhas de fora
       const loiro = pontasLoiras && raio > 1.05 && d.y > 0.35 && rnd() < (fino ? 0.3 : 0.55);
-      lista.push({ p: C.clone().addScaledVector(d, R * (raio * volume + rnd(-0.03, 0.03))), s: rnd(tam * 0.7, tam * 1.3) * (0.5 + 0.5 * volume), cor: loiro ? (fino ? (rnd() < 0.5 ? 0x5e4327 : 0x4a3420) : rnd() < 0.5 ? 0x9c7a4e : 0x7f6040) : cor != null ? new THREE.Color(cor).multiplyScalar(rnd(0.75, 1.1)).getHex() : (rnd() < 0.5 ? 0x1f140d : 0x2b1c12) });
+      lista.push({ p: C.clone().addScaledVector(d, R * ((topo ? lerp(0.93, raio, borda) : raio) * volume + rnd(-0.03, 0.03))), s: rnd(tam * 0.7, tam * 1.3) * (0.5 + 0.5 * volume) * (topo ? lerp(0.55, 0.85, borda) : 1), cor: loiro ? (fino ? (rnd() < 0.5 ? 0x5e4327 : 0x4a3420) : rnd() < 0.5 ? 0x9c7a4e : 0x7f6040) : cor != null ? new THREE.Color(cor).multiplyScalar(rnd(0.75, 1.1)).getHex() : (rnd() < 0.5 ? 0x1f140d : 0x2b1c12) });
     }
   };
   if (fino) { camada(1300, 1.0, -1, 0.0105); camada(1000, 1.07, -0.1, 0.0105); camada(700, 1.14, 0.15, 0.01); camada(300, 1.2, 0.4, 0.0095); }
@@ -4146,6 +4157,7 @@ const LOOK_RB = {
   enzo:    { pele: [0.99, 0.93, 0.89], porte: -0.55, vol: 0.3, malha: "Hair_Long", barba: 0.28, bigode: 0.95, corBarba: 0x5a3d26, rosto: { nariz: 0.98, maxilar: -0.005, queixo: 1.0, bochecha: -0.004, sobr: 0.002 } },
 };
 LOOK_RB.marcelo = { pele: [1.03, 0.95, 0.9], porte: 0.75, vol: 0, careca: 1, barba: 1, bigode: 1, barbaLonga: 1.5, corBarba: 0x2b1a10, corBigode: 0x6a3a1c, olho: 0x5f7684, rosto: { nariz: 1.08, maxilar: 0.005, queixo: 1.04, sobr: -0.002, bochecha: 0.002 } };
+LOOK_RB.michel = { pele: [0.66, 0.53, 0.45], porte: 1.35, vol: 0.15, cachos: true, cachosTopo: true, volCachos: 0.98, liso: 0.5, barba: 0, corBarba: 0x1a120d, rosto: { nariz: 1.2, boca: 1.14, bochecha: 0.012, maxilar: 0.012, queixo: 0.97, sobr: 0.001 } };
 LOOK_RB.noel = { pele: [1.06, 0.93, 0.88], porte: 1, vol: 0.7, barba: 1, bigode: 1, rosto: { nariz: 1.16, bochecha: 0.007, maxilar: 0.004, queixo: 1.02, sobr: 0.003 } };
 Object.assign(LOOK_RB, {      // meninas: coque = usa o coque do próprio modelo · maio = maiô inteiro
   monique:  { pele: [0.97, 0.92, 0.88], porte: 0.1, vol: 1.5, rosto: { nariz: 1.05, maxilar: 0.003, queixo: 1.02 } },
@@ -4208,11 +4220,11 @@ async function montarRB(L0) {                               // uma pessoa pronta
   const cenaCab = K.malha ? await R.cabelo(K.malha) : null;
   const raiz = R.SU.clone(T.cena), O = {}; let corpo = null; raiz.traverse(o => { if (o.isBone) O[o.name] = o; if (o.isMesh) { o.frustumCulled = false; corpo = o; } }); raiz.updateMatrixWorld(true);
   corpo.material = new THREE.MeshPhysicalMaterial({ map: R.pele, normalMap: R.relevo, roughnessMap: R.rug, roughness: 1, metalness: 0, specularIntensity: 0.6 });
-  { const ol = O.Bip01_LEye || O.Bip01_LEyeNub; if (ol && K.olho) { const p = ol.getWorldPosition(V3()); L.olhoP = [Math.abs(p.x), p.y, p.z - 0.02];
+  { const ol = O.Bip01_LEye || O.Bip01_LEyeNub; if (ol && (K.olho || K.liso)) { const p = ol.getWorldPosition(V3()); L.olhoP = [Math.abs(p.x), p.y, p.z - 0.02];
     const b = corpo.geometry.attributes.aBind, uvT = corpo.geometry.attributes.uv; let m = 1e9; for (let i = 0; i < b.count; i++) { if (b.getZ(i) < p.z - 0.03) continue; const d = Math.hypot(b.getX(i) - 0.02, b.getY(i) - p.y - 0.045); if (d < m) { m = d; L.testaUV = [uvT.getX(i), uvT.getY(i)]; } } } }   // um pontinho da testa: é a cor da pele que vai pra cabeça raspada
   vestirNPC(corpo.material, T.M, L);
   if (cenaCab) cabeloMalhaRB(cenaCab, O, corpo, L);
-  if (K.cachos) cachosWill(O.Head, corpo, !!K.pontas, K.pontas ? null : L.corCab, K.volCachos ?? 1, true);
+  if (K.cachos) cachosWill(O.Head, corpo, !!K.pontas, K.pontas ? null : L.corCab, K.volCachos ?? 1, true, !!K.cachosTopo);
   if (L.oculos) oculosNPC(O.Head, corpo, L.oculos);
   if (L.numero) numeroCostas(O, corpo, L);
   if (L.noel) vestirNoel(O.Head, corpo);
@@ -6768,9 +6780,9 @@ function criarNPC(i) {
   const prancha = new THREE.Mesh(geoPranchaCfg({ forma, pes: F.padrao }), new THREE.MeshPhysicalMaterial({ color: new THREE.Color().setHSL((i * 0.23 + 0.55) % 1, 0.55, 0.72), roughness: 0.3, clearcoat: 1 }));
   g.add(prancha); scene.add(g);
   const k = {}; for (const n of NPC_PONTOS) k[n] = V3();
-  const VAGAS = [-24, 12, -11, 38, 24, 54, -36, 0, 66, 46], aleat = (a, b) => a + Math.random() * (b - a);   // cada um na sua vaga no lineup
+  const VAGAS = [-24, 12, -11, 38, 24, 54, -36, 0, 66, 46, -17, 6, 31, -30, 18, 60, -5, 44], aleat = (a, b) => a + Math.random() * (b - a);   // cada um na sua vaga no lineup
   return { g, corpo, m, k, alvo: {}, L: F.padrao * 0.3048, est: "sentado", t: 0, x: 0, y: 0, z: 0, rumo: Math.PI, pitch: 0, roll: 0,
-           ox: VAGAS[i % VAGAS.length] + aleat(-3, 3), oz: aleat(1, 6), fase: aleat(0, 6), rema: aleat(0, 6), v: 0.5, agach: 0, baixo: 0, primeiro: true };
+           ox: VAGAS[i % VAGAS.length] + aleat(-3, 3), oz: i % VAGAS.length < 10 ? aleat(1, 6) : aleat(10, 15), fase: aleat(0, 6), rema: aleat(0, 6), v: 0.5, agach: 0, baixo: 0, primeiro: true };
 }
 function alturaAgua(x, z) { const d = z - onda.z; if (d < -26 || d > 17) return marOndas(x, z, tempo); const s = superficie(x, d).y; return s + marOndas(x, z, tempo) * (s < 1 ? 1 : 0.25); }
 // poses (no referencial da prancha: x = bico, y = cima, z = lado)
@@ -6976,11 +6988,11 @@ function vestirNPC(mat, M, L) {
   if (fem) { u.uSemCoq = { value: L.look.coque ? 0 : 1 }; u.uBiq.value = 0; if (L.look.maio) { u.uLycra.value = 1; u.uManga.value = M.sx * 0.85; } else if (L.top === "biquini") u.uBx.value = 0; }   // biquíni: usa o da própria foto, na cor de cada uma
   if (rb) Object.assign(u, { uCorCab: { value: new THREE.Color(L.corCab) }, uCorBarba: { value: new THREE.Color(L.corBarba ?? L.corCab) }, uYH: { value: L.yCab }, uBarba: { value: L.look.barba ?? (L.barba ? 1 : 0) }, uVolCab: { value: L.look.vol ?? 1 },
     uPele: { value: new THREE.Vector3(...(L.look.pele || [0.93, 0.93, 0.93])) }, uPorte: { value: L.look.porte ?? 0 }, uXM: { value: M.xMao }, uFios: { value: new THREE.Vector4(L.look.bigode ?? 0, L.look.cavan ?? 0, L.look.raspado ?? 0, L.look.barbaLonga ?? 0) } });
-  if (rb) { u.uCareca = { value: L.testaUV ? L.look.careca || 0 : 0 }; u.uTesta = { value: new THREE.Vector2(...(L.testaUV || [0, 0])) }; u.uCorBig = { value: new THREE.Color(L.look.corBigode ?? L.look.corBarba ?? L.corBarba ?? L.corCab) }; u.uOlho = { value: new THREE.Color(L.look.olho ?? 0) }; u.uOlhoP = { value: new THREE.Vector4(...(L.look.olho && L.olhoP ? [...L.olhoP, 1] : [0, 0, 0, 0])) }; }
+  if (rb) { u.uLiso = { value: L.testaUV ? L.look.liso || 0 : 0 }; u.uCareca = { value: L.testaUV ? L.look.careca || 0 : 0 }; u.uTesta = { value: new THREE.Vector2(...(L.testaUV || [0, 0])) }; u.uCorBig = { value: new THREE.Color(L.look.corBigode ?? L.look.corBarba ?? L.corBarba ?? L.corCab) }; u.uOlho = { value: new THREE.Color(L.look.olho ?? 0) }; u.uOlhoP = { value: new THREE.Vector4(...(L.look.olho && L.olhoP ? [...L.olhoP, 1] : [0, 0, 0, 0])) }; }
   if (rb) { u.uCorBarba.value.set(L.look.corBarba ?? L.corBarba ?? L.corCab); u.uTom.value = 1; }
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
-    const decl = (rb ? "uniform float uCareca; uniform vec2 uTesta; uniform vec3 uCorBig; uniform vec3 uOlho; uniform vec4 uOlhoP; uniform vec3 uCorCab; uniform vec3 uCorBarba; uniform float uYH; uniform float uBarba; uniform float uVolCab; uniform vec3 uPele; uniform float uPorte; uniform float uXM; uniform vec4 uFios; varying float vCab;\n" : "") + (fem ? "uniform float uSemCoq;\n" : "") + "uniform float uBx; uniform float uPelo; uniform float uVento; uniform vec3 uCorTop; uniform vec3 uCorManga; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado; uniform float uMagro; uniform float uBarriga; uniform float uSuave; uniform float uFaixa; uniform float uZT; uniform float uYBr; uniform float uZBr; uniform mat3 uWtoL; uniform float uYP; uniform float uYN;";
+    const decl = (rb ? "uniform float uCareca; uniform float uLiso; uniform vec2 uTesta; uniform vec3 uCorBig; uniform vec3 uOlho; uniform vec4 uOlhoP; uniform vec3 uCorCab; uniform vec3 uCorBarba; uniform float uYH; uniform float uBarba; uniform float uVolCab; uniform vec3 uPele; uniform float uPorte; uniform float uXM; uniform vec4 uFios; varying float vCab;\n" : "") + (fem ? "uniform float uSemCoq;\n" : "") + "uniform float uBx; uniform float uPelo; uniform float uVento; uniform vec3 uCorTop; uniform vec3 uCorManga; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado; uniform float uMagro; uniform float uBarriga; uniform float uSuave; uniform float uFaixa; uniform float uZT; uniform float uYBr; uniform float uZBr; uniform mat3 uWtoL; uniform float uYP; uniform float uYN;";
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBind; attribute vec3 aSuave; attribute vec3 aNS; varying vec3 vB;\n" + (rb ? "attribute float aCab;\n" : "") + (fem ? "attribute vec3 aCoqD;\n" : "") + decl + GLSL_TECIDO)
       .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
         objectNormal = normalize(mix(objectNormal, uWtoL * aNS, uSuave));`)
@@ -7022,6 +7034,9 @@ function vestirNPC(mat, M, L) {
             diffuseColor.rgb = mix(diffuseColor.rgb, pT * mix(vec3(1.0), vec3(0.80, 0.82, 0.86), 0.75 * smoothstep(0.1, 0.9, vCab)) * (0.95 + 0.07 * tufo - 0.05 * fio), uCareca * cR); }
           if (uOlhoP.w > 0.0) { float rO = length(vec2(axq - uOlhoP.x, vB.y - uOlhoP.y)); diffuseColor.rgb = mix(diffuseColor.rgb, uOlho * (0.8 + 0.5 * smoothstep(0.002, 0.005, rO)), smoothstep(0.0062, 0.0052, rO) * smoothstep(0.002, 0.0026, rO) * step(uOlhoP.z, vB.z)); }
           float teto = mix(0.118, 0.046, smoothstep(0.03, 0.105, q.z)), bar = (1.0 - smoothstep(teto - 0.012, teto + 0.006, q.y)) * smoothstep(-0.022, 0.0, q.y + 0.12 * max(0.0, 0.06 - q.z)) * smoothstep(0.012, 0.035, q.z);
+          if (uLiso > 0.0) { vec3 pL = textureLod(map, uTesta, 3.0).rgb * uPele * vec3(0.92, 0.81, 0.74); float bL = max(bar, (1.0 - smoothstep(0.03, 0.042, axq)) * smoothstep(0.028, 0.034, q.y) * (1.0 - smoothstep(0.052, 0.06, q.y)) * smoothstep(0.08, 0.09, q.z));     // barba feita: apaga a sombra da barba que vem na foto do corpo
+            bL *= 1.0 - (1.0 - smoothstep(0.8, 1.25, length(vec2(q.x / 0.027, (q.y - 0.026) / 0.0085)))) * step(0.09, q.z); float dL = dot(diffuseColor.rgb, vec3(0.33)) / max(dot(pL, vec3(0.33)), 0.001);
+            diffuseColor.rgb = mix(diffuseColor.rgb, pL * mix(0.9, 1.0, smoothstep(0.5, 1.0, dL)), uLiso * bL * (1.0 - smoothstep(0.75, 1.0, dL))); }
           float cav = bar * (1.0 - smoothstep(0.024, 0.034, axq)) * smoothstep(0.07, 0.085, q.z) * uFios.y; bar *= uBarba;
           bar = max(max(bar, cav), max(uBarba, uFios.x) * (1.0 - smoothstep(0.026, 0.036, axq)) * smoothstep(0.03, 0.036, q.y) * (1.0 - smoothstep(0.05, 0.057, q.y)) * smoothstep(0.09, 0.1, q.z));   // bigode
           bar *= 1.0 - (1.0 - smoothstep(0.7, 1.15, length(vec2(q.x / 0.027, (q.y - 0.026) / 0.0085)))) * step(0.09, q.z);                                  // os lábios ficam de fora
@@ -7056,7 +7071,7 @@ function vestirNPC(mat, M, L) {
   };
   const mg = L.magro ?? (L.tipo === "m" ? 1 : 0.4);
   if (mat.normalMap && !L.rb) mat.normalScale.multiplyScalar(0.3);    // o relevo de músculo (gomos, peitoral) some: pele e roupa lisas, de gente normal
-  mat.customProgramCacheKey = () => fem ? "npc-roupa-rbf2" : rb ? "npc-roupa-rb4" : "npc-roupa-2";
+  mat.customProgramCacheKey = () => fem ? "npc-roupa-rbf3" : rb ? "npc-roupa-rb5" : "npc-roupa-2";
   mat.needsUpdate = true;
 }
 async function carregarNPCs() {
@@ -7260,34 +7275,165 @@ const FALAS = {
     desculpa: ["Foi mal, {j}! Boooa onda 🤙"],
     comenta: ["Hein... rabeou 😬"],
   },
-  // falas provisórias (sem bordões ainda): trocar quando o usuário mandar
+  michel: {
+    fala: ["Opaaaa! De boas?? 🤙", "Demorouuuu! 🤙", "De boassss hoje, hein!", "Desci de SP só por essa! 🚗🌊", "Olhei a previsão e desci na hora 😂", "Tem uma valinha ali, hein! 👀", "Valewwww, mar! 🙌",
+           "Vim entrar no mar pra ficar em paz 🧘", "Bom demais isso aqui, ahahaha!", "Long amarelo no pé, já era! 💛", "Depois dessa mereço um açaí 🍧", "Tô devendo surf, vim pagar hoje rsrs", "Sabadão é sagrado! 🏄‍♂️", "Tomara que a volta esteja sem trânsito 🚗🙏",
+           "Mais uma experiência! Mais uma memória!!! 🙌", "Noronha é a 01 do Brasil... mas Santos tá na briga! 😍", "A beleza desse lugar é surreal!!!", "Tô enxergando uma série lá no fundo! 👓🌊", "Protejam os olhos do sol, galera! 😎"],
+    torcida: ["Boaaaa, {j}!! 🤙", "Aeeee! Bom demais! 🔥", "Nossaaaa, {j}, que onda, hein!", "Se é loko, {j}! 🔥", "Que isso, surfistão! 👏", "Isso foi colírio pros olhos, {j}! 👀🔥"],
+    zoeira: ["Não viu a onda, {j}? Passa lá pra eu examinar! 👓😂", "Putzzzz, {j}! Ahahaha", "Ixi... faz parte rsrs 😂", "Ahahaha essa foi boa demais, {j}!", "Isso aí pede um açaí pra recuperar 🍧😂"],
+    xinga: ["Ô {j}! Desci de SP pra isso?! 😤", "Putz, {j}, rabeou! 😡"],
+    desculpa: ["Foi mal, {j}! Vai nela! 🤙", "Opaaa, desculpa! É tua! 🙏"],
+    comenta: ["Ixi... rabeou, hein 😬", "Rapaz... 👀"],
+  },
   enzo: {
-    fala: ["Bora, Panela! 🤙", "Que mar hoje, hein! 🌊", "Olha a série vindo! 🌊", "Hoje tá valendo a pena 🤙"],
-    torcida: ["Boa, {j}!! 🤙", "Que onda, {j}! 🔥"],
-    zoeira: ["Faz parte, {j}! 😂", "Eita, {j}! 😅"],
-    xinga: ["Pô, {j}! Essa era minha! 😤"],
-    desculpa: ["Foi mal, {j}! 🤙"],
-    comenta: ["Rabeou, hein 😬"],
+    fala: ["Que horas começa essa brincadeira? 😂", "Esse grupo só prego manda mensagem 😂", "Sou mais ativo no grupo dos pros 😎", "Vão colar?", "Swell entrou mesmo, irmão! 🌊", "Feito!!!! 🫶", "É só arrumar um long 😂", "Slc, terral a manhã inteira! 🌬️"],
+    torcida: ["Olocooo, {j}!! 🔥", "Valeuuu o dia, {j}! 🫶🫶🫶", "Irmão... que onda! 😱"],
+    zoeira: ["😂😂😂😂 irmão...", "Quero ver pegar a próxima, {j} 😂", "Foi no grupo dos pros que te ensinaram? 😂"],
+    xinga: ["Irmão?! Era minha! 😤", "Oloco, {j}, rabeou! 😡"],
+    desculpa: ["Foi mal, irmão! 🫶"],
+    comenta: ["Oloco... rabeou 😬", "Isso aí nem no grupo dos pros 😂"],
   },
   karina: {
-    fala: ["Que dia lindo! 🌊🍃☀️", "Bom dia, Panela! ☀️", "Olha a série! 🌊", "Hoje eu pego a minha ☀️"],
-    torcida: ["Aaaa, {j}! Que onda! 🌊", "Arrasou, {j}! ☀️"],
-    zoeira: ["Ai, {j}! 😂", "Faz parte, {j}! 🍃"],
-    xinga: ["Eiii, {j}! Rabeou! 😤"],
-    desculpa: ["Desculpa, {j}! 🙈"],
-    comenta: ["Rabeou, né? 🙈"],
+    fala: ["Oiiie! 💛", "Que lindosssss esse mar! 😍", "Eu ameiiiiiii! 😍😍", "Quero surfar maissss! 🌊", "Consegui sair faz 15 min, vim correndo! 🫠", "Café, almoço, açaí... sei lá, só quero ficar aqui 😂", "Vários caldos e frio, mas valeu! 🥶💛"],
+    torcida: ["Que issooo, {j}!!! 😍", "Eu ameiiiiii essa onda! 💛", "Felicidadeee, {j}! 🎉"],
+    zoeira: ["Hahahahaha {j}! 🫠", "Vários caldos, mas valeu, né? 😂"],
+    xinga: ["Por favorrr, {j}! Era minha! 😤"],
+    desculpa: ["Ai, desculpaaa, {j}! 🙈💛"],
+    comenta: ["Que issooo... rabeou 🙈"],
   },
   marcella: {
-    fala: ["Bom dia, galera! 🤙", "Que mar hoje! 🌊", "Vem série aí! 🌊", "Bora pro fundo! 🏄‍♀️"],
-    torcida: ["Boa, {j}!! 🤙", "Que onda, {j}! 🌊"],
-    zoeira: ["Faz parte, {j}! 😂", "Eita, {j}! 😅"],
-    xinga: ["Ei, {j}! Era minha! 😤"],
-    desculpa: ["Foi mal, {j}! 🙏"],
-    comenta: ["Rabeou 😬"],
+    fala: ["Bom diaaaa, amigos! ✨", "Gente, eu não consigo acompanhar vocês hahahaha", "Boraaaaa! 🌊", "Tão doidos de surfar sem john nesse frio?! 😳🥶", "Será que hoje estreia a prancha nova? 👀", "Vão tomar café no Oka depois? ☕", "Simmmmm, mais uma! 🤣"],
+    torcida: ["Tudo de bom, {j}!!! ✨✨✨", "Boraaaaa, {j}! 🤣👏", "Hahahaha arrasou, {j}! 💖"],
+    zoeira: ["🤣🤣🤣🤣 {j}!", "Putz, esquece... essa não foi hahaha 🫠"],
+    xinga: ["Amigo?! 😳 Era minha, {j}!"],
+    desculpa: ["Putz, desculpa, {j}! 🥹"],
+    comenta: ["Isso é coisa de haole 🤣", "Hahahaha gente... 😳"],
   },
 };
+// mais frases pra cada um (somam com as de cima)
+const FALAS_MAIS = {
+  will: { fala: ["Boooom diaaa! 🌞", "To me sentindo surfista pró, agora vai! 😂", "Eu sou o primeiro haole pró! 😎", "Queria um suporte na prancha pra levar uma coquinha, lek 🥤", "Boraaaa! Will quebra vala tá na água! 🌊", "Um passarinho me contou que vem série 🐦", "Quem não surfar hoje vai ter 10 anos de azar no surf 😂", "Eu quero surfaaaaa! 🏄‍♂️"], torcida: ["Braboooooo, {j}! 🤯", "Iradooooo! 🔥", "Dahoraaaaa, {j}! 🥹"], zoeira: ["Zuera... mas eu gravei 😂😂", "Vou chamar a polícia, {j}! 👮‍♀️😂", "Lá eleee kkkkkk 😂"], xinga: ["{j}, vou chamar a polícia, hein! 👮‍♀️😤"], comenta: ["Nem pegam minhas ondas... pegam sim 😂"] },
+  victor: { fala: ["Baum?! 🤙", "É isso! Bora! 🌊", "Universo não queria me ver surfando... mas eu vim! 😂", "Sempre vale! 🤙", "Crowd da Panela hoje, hein... que isso! 👀", "Cadê a camisa Panela Crew? 👕", "Escala surf x trabalho, meu chefe que lute! 😅"], torcida: ["IRADO!!!!! 🔥", "QUE ISSO, {j}!!!!!", "Sensacional! Um clássico! 👏", "Orraaaa, {j}! 🤙", "Não esperava menos que isso! 😎"], zoeira: ["Um clássico, {j}! 🤡", "Passou parafina no cabelo, {j}? 😂", "Oloco... batida besta! 😅"], comenta: ["Aaaaaah... 🤷🏻‍♂️"] },
+  gnovaes: { fala: ["6h43 no outside, sem desculpa! ⏰", "Tão deixando o leash embaixo da cama quando tem swell? 🤣", "Vento terral, altas ondas! 🌬️🌊", "Marola também é treino! 💪", "Resenha boa é dentro d'água! 😂", "Solta os bracinhos e rema! 💪", "Quem quiser empurrão, chega aqui! 🤙"], torcida: ["Q isso, {j}! 🔥", "Boaaa! Olhou pra onde queria ir! 👏", "Marchaaa, {j}! 🚀"], zoeira: ["Ihhhh, faltou remada, {j} 🤣", "Mkkkkk levanta, soldado!", "Trouxe pra tomar caldo mesmo 😂"], xinga: ["Se louco, {j}! Olha a prioridade! 😤"], comenta: ["Ihhhh... Lá ele 😂"] },
+  gian: { fala: ["Nosso coach tá online! 👀", "Só tem mlk haole nesse grupo 😂 #forahaole", "Procede esse metrinho, coach? 🤔", "Ta vindo o swell, viu! 🌊", "Nem pra surfar eu acordo cedo... mas acordei 😂", "Surfista de alma, só isso 🙏"], torcida: ["EEEEEITA, {j}! 🔥", "Daleeee! 🤙", "VAMOOOO! Neymar do surf! 😂", "Iradoooo, {j}!"], zoeira: ["Cancela o surf! HAHAHAHA", "Vou abandonar o surf 🥲😂", "Tem vídeo desse caldo? HAHAHAHA"], xinga: ["Vish, {j}... haole detectado! 😤"], comenta: ["Vish... #forahaole 😂"] },
+  monique: { fala: ["Iuhuuuulll! 🙌", "Se meu coach disser que eu sobrevivo, tô dentro 🫠", "Já chego no outside sem ser arrastada, viu! kkkkk", "Tava precisando desse mar... ☺️", "Vivendo perigosamente! Melhor com emoção 🙃", "Bora? Bora! ☀️"], torcida: ["Arrasou!!! 👏", "Shoooow, {j}! 🙌", "Iuhuuulll, {j}! 🥹", "To passada, {j}! 😍"], zoeira: ["Caldo, vaca, caixote... teve de tudo, {j} 🫠", "Credo, {j}! kkkkk 🙃"], comenta: ["Rabeada em família é perdoável, né? 🙃"] },
+  carla: { fala: ["Buenos dias! 🌊", "NINGUÉM DEIXA EU SURFAR MEU MEIO METRO 😤😂", "Que deliiii esse mar! 💖", "Cafezinho pós-surf depois, né? ☕", "Oieee, cheguei! 🫶", "Caracassssss, olha a cor dessa água!"], torcida: ["Que issooooo, {j}!!! 💖", "Issaaaaa! 👏", "Monstrooo, {j}! 🔥", "Ihuuu, {j}! 💖"], zoeira: ["Putz, {j}! 😂", "Omg, {j}, volta! 😂"], comenta: ["Ixi... 😬"] },
+  matheus: { fala: ["Tooooop esse mar! 🤙", "Era pra eu tá no escritório... vim surfar 😂", "Meio metro justo... uns 0,6, vai 📏", "Tempinho bom pra um açaí depois 🍧", "É o universo conspirando pra gente surfar 🌌", "Dmroooo, bora! 🤙"], torcida: ["Iradoooo, {j}! 🔥", "Issoooo! Remou igual jetski! 🚤", "Hahaha pqp, {j}! Que onda!"], zoeira: ["Kkkk aham, {j}... 😂", "Recurso negado, {j}! ⚖️😂"], comenta: ["Kkkk real... rabeou ⚖️"] },
+  vanessa: { fala: ["Bom diaaaa! 🏄‍♀️", "Só se vive uma vez, bora! kkkkk", "Deixa uma onda pra mim, gente! 😂", "Alguém tem parafina? A minha acabou 🤣", "Vai ser o mar do ano, ctz! 🌊", "Só volto a surfar se der 1,5 na série 🤣"], torcida: ["Olha isso, {j}! 👏👏👏", "Boaaaaa! Todo mundo viu essa! 👏", "Ai simmmmm, {j}! 🤣👏"], zoeira: ["🤣🤣🤣🤣 {j}!", "O mérito é da prancha, a vaca é sua 🤣"] },
+  breno: { fala: ["Haoles premium, bora! 😂", "Olha, veio uma série sincera, ein! 🌊", "Prefiro pegar Nazaré na remada 😎", "Café da manhã dos campeões depois do surf! ☕🥐", "To dentro! 🤙"], torcida: ["Eita porraaaa, {j}! 🔥", "Essa onda vai aparecer no insta até 2030! 📸", "KKKKK tu é uma figura, {j}! 👏"], zoeira: ["Vixeee, {j}! 😂", "Uma onda e um jacaré, {j}! 🐊😂"], comenta: ["Desculpa a bagunça, tá começando ainda 🙏😂"] },
+  amanda: { fala: ["E aí, bora?? 🌊", "Surf amizade hoje! 💛", "A gente acostumado com onda gorda... kkkkkk", "Será que vem série???? 👀", "Mar sem cheiro, que luxo kkkkk", "Bora matar a saudade de um açaí depois? 🍧"], torcida: ["Uau, {j}! 😍", "Vc arrasou, {j}! 👏", "Surfista de alma! 🙌"], zoeira: ["Melhor tomar do que não tomar, {j} kkkkk", "Cada subida é um caldo kkkkk 🫠"] },
+  paulo: { fala: ["Booom dia!!! 🌊🏄‍♂️", "Altas ondas, hein! 🤙🤙", "Só vejo lendas do surf aqui! 🙌", "Divisa sempre uma boa pedida, hein, galerere! 🤙", "Que vibe!!! 😍"], torcida: ["Ai sim!!!! 🤙🤙🤙", "Irado, {j}! Animal! 🔥", "O loco! Show, {j}! 🏄‍♂️"], zoeira: ["Hahaha e os bracinhos, {j}, como tão? 💪😂"], comenta: ["O loco! 😬"] },
+  marcelo: { fala: ["Pé de pato é meu motor! 🐟", "Se fechar, melhor: mais tubo! 🌀", "Mar buraco? Me chama! 🤙"], torcida: ["Que pancada no lip, {j}! 🔥"], zoeira: ["Gostou de deitar, {j}? Vem pro bodyboard 😂🤙"] },
+};
+for (const id in FALAS_MAIS) for (const t in FALAS_MAIS[id]) FALAS[id][t].push(...FALAS_MAIS[id][t]);
+// quando sai coisa bonita, a galera comenta o que VIU
+const FEITOS = [
+  [/tubo|Tubaço/i, ["{o} {j} sumiu no tubo e voltou! 🌀🔥", "Que tubo, {j}!! 🤙", "Saiu seco do tubo, {j}! Absurdo! 😱", "Eu vi tudo daqui, {j}! Tubaço! 🌀"]],
+  [/ARS|rollo|360|Invert/i, ["Rodou bonito, {j}! 🌀", "Fiquei tonto só de olhar, {j}! 😵‍💫😂", "Olha o giro d{o} {j}! 🔥"]],
+  [/Aéreo|Air|flip/i, ["Voou, {j}!! ✈️🔥", "Pediu autorização pra decolar, {j}? 😂✈️", "Alguém filmou esse aéreo?! 📸"]],
+  [/perfeita/i, ["Que batida limpa, {j}! 👏", "Que manobra, {j}! Coisa de vídeo! 📸"]],
+];
+const so = (quando, conv) => Object.assign(conv, { quando });          // papo que só sai quando combina com o momento
+const DIA = (() => { const d = new Date(), m = d.getMonth() + 1, x = d.getDate(); return { natal: m === 12 && x >= 15 && x <= 26, ano: m === 12 && x > 26 || m === 1 && x <= 6 }; })();
+const iTam = () => TAMANHOS.indexOf(onda.tam), marPequeno = () => iTam() >= 0 && iTam() <= 1, marGrande = () => iTam() >= 4;
 // conversas: [quem fala, texto] · "*" = qualquer um da galera que esteja perto
 const PAPOS = [
+  // Michel
+  [["michel", "Opaaaa! De boas?? 🤙"], ["victor", "Fala, tiozão! Baum?! 🤙"], ["michel", "De boassss!"]],
+  [["victor", "Esse drone filmou meu aéreo ou não?! 👀"], ["michel", "Filmei não, gatão... acabou a bateria 😂"], ["victor", "Kkkkk a gente aqui dando tchau pro drone! 🤡"]],
+  [["*", "Michel, filmou essa? 🎥"], ["michel", "A bateria acabou bem na hora rsrs 😅"]],
+  [["michel", "É o Phelps em 2016?! rsrs 🏊"], ["victor", "Kkkkk tentando! 😂"]],
+  [["*", "Desceu hoje, Michel?! 🚗"], ["michel", "Desci! Tava devendo rsrs 🤙"]],
+  [["*", "E a estrada, Michel?"], ["michel", "De boassss, sem trânsito! Graças a Deus 🙏"]],
+  [["victor", "Que isso, surfistão! 👏"], ["michel", "Graças a você, meu coach! 😂🤙"]],
+  [["michel", "Quando for pra água, dá um toque! 📲"], ["victor", "Deixa comigo! 🤙"]],
+  [["michel", "Bora um açaí depois? 🍧"], ["*", "Boraaaa! 🍧"], ["michel", "Demorouuuu!"]],
+  [["*", "Michel, tem série vindo? Não tô enxergando 😅"], ["michel", "Passa lá que eu faço teu exame! 👓😂"]],
+  [["will", "Lek, juro que não vi a onda! 😂"], ["michel", "Isso aí é caso pra óculos, irmão! 👓"], ["will", "Kkkkkk lá eleee 😂😂"]],
+  [["gian", "Coach, isso aí é meio metro ou um metro? 🤔"], ["michel", "Lê a primeira linha pra mim, Gian! 👓😂"]],
+  [["matheus", "Rabeou porque não viu? ⚖️"], ["michel", "Dou o laudo: visão perfeita! Rabeou mesmo! 👓😂"]],
+  [["*", "Parabéns pela formatura, Michel! 🎓"], ["michel", "Valewwww! Muito estudo, agora é muito surf! 🙌"]],
+  [["*", "Michel, Noronha ou Santos? 🌴"], ["michel", "Noronha é a 01... mas aqui tem vocês! 💛"]],
+  [["vanessa", "Bora marcar uma trip, Michel? 🗾"], ["michel", "Mais uma experiência, mais uma memória! Demorouuuu! ✈️"]],
+  [["paulo", "Aí sim, Michel! Mais um de longboard! 🤙"], ["michel", "Long é bom demais, ahahaha! 💛"]],
+  [["*", "Cadê o Michel? 👀"], ["*", "Procura a prancha amarela! 💛"]],
+  [["gnovaes", "Michel, bico pra baixo e rema! 💪"], ["michel", "Demorouuuu, professor! 🤙"]],
+  [["marcelo", "Michel, tua prancha também é amarela! 💛"], ["michel", "Ahahaha time amarelo! A minha só é maior rsrs"]],
+  so(marPequeno, [["michel", "Tá baixinho hoje, hein..."], ["victor", "Pequeno é que é bom! Sempre vale! 🤙"]]),
+  so(marGrande, [["michel", "Se é loko, olha o tamanho disso! 😳"], ["will", "Tem que viver com emoção, tiozão! 😂"]]),
+  so(() => DIA.natal, [["michel", "Feliz Natal, meus amigos!!! 🎄"], ["*", "Feliz Natal, Michel! 🎅🤙"]]),
+  // Marcelo e o bodyboard
+  [["will", "Marcelo, levanta dessa prancha, mlk! 😂"], ["marcelo", "Deitado eu entro no tubo, irmão! 🌀😂"]],
+  [["marcelo", "Hoje tá tubular, hein! 🌀"], ["gnovaes", "Simmm! Chama que dá negócio! 🔥"]],
+  [["*", "Esse pé de pato corre mais que eu remando 😅"], ["marcelo", "Turbo alvinegro! 🐟😂"]],
+  [["vanessa", "Hem, quem deita não cai, né? 🤣"], ["marcelo", "Cai sim, mas cai com estilo! 🌀"]],
+  // a galera
+  [["gian", "Nosso coach tá online! 👀"], ["gnovaes", "6h43 no outside, tô esperando! ⏰"], ["gian", "Cancela o surf! HAHAHAHA"]],
+  [["gian", "Procede esse metrinho, coach? 🤔"], ["gnovaes", "Marola também é treino! 💪"]],
+  [["gian", "Só tem mlk haole nesse grupo 😂"], ["will", "Eu sou o primeiro haole pró! 😎"], ["gian", "HAHAHAHA #forahaole"]],
+  [["will", "Queria um suporte na prancha pra levar uma coquinha 🥤"], ["matheus", "Kkkk indelicadíssimo! 😂"]],
+  [["will", "Quem não pegar onda comigo vou ficar pistola! 😤"], ["breno", "KKKKK tu é uma figura, mlk!"]],
+  [["will", "Nem pegam minhas ondas... 🥹"], ["vanessa", "Deixa uma onda pra mim, Will! 🤣"]],
+  [["will", "To me sentindo surfista pró! 😎"], ["victor", "Então não espero menos que um aéreo! 👀"]],
+  [["will", "Quem não surfar hoje tem 10 anos de azar! 😂"], ["carla", "Caracassss, tô remando já! 😂"]],
+  [["*", "Will quebra vala tá na água! 🌊"], ["will", "Boraaaaa! 😂😂😂"]],
+  [["carla", "NINGUÉM DEIXA EU SURFAR MEU MEIO METRO! 😤"], ["vanessa", "🤣🤣🤣 a próxima é tua, amiga!"]],
+  [["carla", "Cafezinho pós-surf, né? ☕"], ["breno", "Café da manhã dos campeões! 🥐"]],
+  [["carla", "Buenos dias! 💖"], ["karina", "Oiiie! Que lindo tá isso! 😍"]],
+  [["breno", "Bom dia, meus haoles premium! 🫶"], ["gian", "HAHAHAHA premium é ótimo!"]],
+  [["breno", "Veio uma série sincera agora, ein! 🌊"], ["paulo", "Altas ondas, hein! 🤙🤙"]],
+  [["breno", "Prefiro pegar Nazaré na remada 😎"], ["gnovaes", "Ahahahaha se louco! Rema essa aqui primeiro!"]],
+  [["monique", "Rabeada em família é perdoável, né, Van? 🙃"], ["vanessa", "🤣🤣🤣 só hoje, tá?"]],
+  [["monique", "Já chego no outside sem ser arrastada! 🥹"], ["gnovaes", "Boaaa! Isso é treino! 💪"]],
+  [["monique", "Coach, eu sobrevivo a essa? 🫠"], ["gnovaes", "Simmm! Eu te empurro! 😂"], ["monique", "Vivendo perigosamente! 🙃"]],
+  [["matheus", "Meio metro justo... uns 0,6 📏"], ["gian", "Esse 0,6 não te assusta, vai! HAHAHA"]],
+  [["matheus", "Era pra eu tá no escritório agora 😅"], ["victor", "Isso é normal, maluco! VAI SURFAR! 🤙"]],
+  [["matheus", "Essa onda é minha, tenho testemunha ⚖️"], ["vanessa", "Só humilhação, doutor! 🤣"]],
+  [["matheus", "Rabeada dá quantos anos? ⚖️"], ["*", "Prisão perpétua no inside! 😂"]],
+  [["vanessa", "Alguém tem parafina? 🤣"], ["*", "De novo, Van?! 😂"]],
+  [["vanessa", "Só se vive uma vez, vou nessa! kkkkk"], ["amanda", "Uau! Vai, Van! 👏"]],
+  [["amanda", "Surf amizade hoje? 💛"], ["monique", "Siiiiim! Bora! ☀️"]],
+  [["amanda", "Acostumei com onda gorda, essa aí é um caldo kkkkk"], ["paulo", "Vai sim, mini craque! 🤙"]],
+  [["amanda", "Tu é o mais surfista de alma daqui! 🙌"], ["gian", "HAHAHAHA de alma e de john novo!"]],
+  [["paulo", "Só vejo lendas do surf hoje! 🙌"], ["victor", "É o Crowd da Panela! Que isso... 😂"]],
+  [["paulo", "E os bracinhos, galera, como tão? 💪"], ["gnovaes", "Faltando remada! 🤣"]],
+  [["paulo", "Booom dia!!! 🌊"], ["will", "Boooom diaaa! 🌞"]],
+  [["enzo", "Esse grupo só prego manda mensagem 😂"], ["gian", "Volta pro grupo dos pros! HAHAHAHA"]],
+  [["enzo", "Que horas começa essa brincadeira? 😂"], ["gnovaes", "Começou às 6h43, cria! 🤣"]],
+  [["*", "Olha quem apareceu: Enzo! 👏"], ["enzo", "Valeuuuu! Swell entrou mesmo! 🫶🫶🫶"]],
+  [["karina", "Consegui sair faz 15 min! 🫠"], ["matheus", "Boraaaa, Ka! 🤙"]],
+  [["karina", "Vários caldos e frio, mas valeu! 🥶"], ["carla", "Olha elaaaaaa! 💖"]],
+  [["karina", "Café, almoço ou açaí depois? 😂"], ["amanda", "Açaí!!! 🍧"]],
+  [["marcella", "Gente, eu não consigo acompanhar vocês hahaha"], ["victor", "Tá perdendo! 😂"]],
+  [["marcella", "Alguém topa canoagem depois? 🛶"], ["gian", "Isso é de haole! HAHAHAHA"]],
+  [["marcella", "Vocês tão doidos sem john nesse frio 🥶"], ["*", "Depois da primeira onda esquenta! 😂"]],
+  [["victor", "Cadê a camisa da Panela Crew? 👕"], ["paulo", "Boooa! Bora fazer! 🤙"]],
+  [["victor", "Escala surf x trabalho! Meu chefe que lute! 😅"], ["*", "Atestado de surfista serve? 😂"]],
+  [["gnovaes", "Tão com o leash embaixo da cama, é? 🤣"], ["*", "Hoje eu vim, coach! 😅"]],
+  [["gnovaes", "Dica do dia: olha pra onde quer ir! 👀"], ["will", "Já ouço a tua voz na cabeça, lek 😂"]],
+  [["*", "Pão na chapa com ovo depois? 🍳"], ["monique", "E aquela coquinha! Siiiiim! 🥤"]],
+  [["*", "Lá eleee! 😂"], ["*", "Kkkkkk lá ele 😂😂"]],
+  [["*", "Que horas são?"], ["*", "Hora de mais uma! 🌊"]],
+  [["*", "Vocês viram a tartaruga?! 🐢"], ["*", "Vi! Passou embaixo da minha prancha! 🥹"]],
+  [["*", "Olha o golfinho ali! 🐬"], ["*", "É golfinho mesmo, né?! 👀"]],
+  [["*", "Tá gelada hoje, hein 🥶"], ["*", "Depois da primeira onda esquenta! 😂"]],
+  [["*", "Quem é que fica na areia tomando conta? 😂"], ["*", "Ninguém, todo mundo quer onda! 🤙"]],
+  [["*", "Pastel na feira depois? 🥟"], ["*", "Com caldo de cana, por favor! 🤤"]],
+  [["*", "{o} {j} tá remando forte, hein! 💪"], ["*", "Quer a da série! 👀"]],
+  [["*", "Ô {j}, essa próxima é tua! 🤙"], ["*", "Vai, {j}! A gente filma! 📸"]],
+  so(() => BB, [["*", "Olha {o} {j} deitad{o} no pé de pato! 🤙"], ["*", "Hoje tem rollo! 🌀"]]),
+  so(marPequeno, [["*", "Metrinho gostoso pra brincar hoje 😊"], ["*", "Perfeito pra treinar! 🤙"]]),
+  so(marPequeno, [["*", "Cadê a onda, gente? 😂"], ["paulo", "Hein, no long tem de sobra! 🤙"]]),
+  so(marGrande, [["*", "Tá GRANDE isso hoje! 😳"], ["gian", "HAHAHAHA chama o big rider!"]]),
+  so(marGrande, [["*", "Eu tô bem aqui no canal, viu 😅"], ["*", "Coragem! Rema e não olha pra trás! 💪"]]),
+  so(() => /entardecer|dourado|roxo/.test(horario), [["*", "Que pôr do sol é esse?! 🌅"], ["*", "Santos sendo Santos! 💜"]]),
+  so(() => /entardecer|dourado|roxo/.test(horario), [["karina", "Gente, para tudo e olha esse céu! 🌅"], ["*", "Lindo demais... 🥹"]]),
+  so(() => horario === "amanhecer", [["*", "Acordei cedo e valeu cada minuto! 🌅"], ["*", "Mar só nosso! 🤙"]]),
+  so(() => /chuva/i.test(horario), [["*", "Tá chovendo, vamo sair? 🌧️"], ["*", "Já tamo molhado mesmo! 😂"]]),
+  [["*", "Vocês viram o trenó passando?! 🎅"], ["*", "Ho ho ho! Pediu onda de presente? 🎁🌊"]],
+  so(() => DIA.natal, [["victor", "Pedi um tubão pro Papai Noel! 🎅"], ["will", "Mlk, eu pedi férias pra surfar todo dia! 😂"]]),
+  so(() => DIA.natal, [["*", "Feliz Natal, Panela! 🎄🤙"], ["*", "Feliz Natal! Muita onda pra nós! 🌊"]]),
+  so(() => DIA.ano, [["*", "Sete ondinhas ou sete vacas? 😂"], ["*", "No meu caso, as duas! 🎆"]]),
   [["gian", "Cade o alemão big rider? 👀"], ["*", "Disse que hoje pega a maior 😂"]],
   [["breno", "Cadê a Carlota? 🫶"], ["carla", "Tô aqui, Breninho! 💖"]],
   [["amanda", "Paulo, bora Mongaguá depois? 🫠"], ["paulo", "Boooa! Bora sim 🤙"]],
@@ -7326,11 +7472,15 @@ const TUB_GRITO = {
   enzo: ["Galera, TUBARÃO! Sai da água! 🦈", "Pô, barbatana no pico! 🦈😱"],
   karina: ["Aaaaa, TUBARÃO! 😱🦈", "Gente, aquilo é barbatana?! 🦈"],
   marcella: ["TUBARÃO!! Pra areia! 🦈", "Gente, olha a barbatana! 😱🦈"],
+  marcelo: ["TUBARÃO! E eu com o pé de pato na água! 🦈😱", "Rema, rema! Tubarão! 🦈"],
+  michel: ["Putzzzz, TUBARÃO?! Subi pra SP! 🚗🦈", "Se é loko! Aquilo é barbatana?! 🦈😳"],
 };
 const TUB_CALMA = ["Relaxa, é golfinho! 🐬😂", "É golfinho, galera... eu acho 😅", "Fica parado que ele não vê! 😂", "Já foi, já foi! 😅🦈", "Isso aí é a prancha do Gian boiando 😂"];
 const sortearDe = l => l[Math.floor(Math.random() * l.length)];
 const fJog = s => s.replace(/\{j\}/g, () => sortearDe(JOG.chama)).replace(/\{o\}/g, JOG.tipo === "f" ? "a" : "o");
-function linha(n, tipo) { return fJog(sortearDe((FALAS[n.id] || FALAS.victor)[tipo])); }
+const _ditas = [], _papos = [];                                       // memória curta: ninguém repete o que acabou de ser dito
+function semRepetir(lista, usados, max) { const novos = lista.filter(x => !usados.includes(x)), x = sortearDe(novos.length ? novos : lista); usados.push(x); while (usados.length > max) usados.shift(); return x; }
+function linha(n, tipo) { return fJog(semRepetir((FALAS[n.id] || FALAS.victor)[tipo], _ditas, 60)); }
 const filaFalas = [];
 let tPapo = 5, rabeadaOnda = "";
 function falar(n, txt, tipo = "papo", atraso = 0) {
@@ -7343,6 +7493,7 @@ function npcsPerto(r = 70, filtro = () => true) { return npcs.filter(n => n.g.vi
 function npcReage(completa, caiu) {
   const perto = npcsPerto(80, n => n.est === "sentado" || n.est === "voltando"); if (!perto.length) return;
   const n = sortearDe(perto);
+  if (!caiu && Math.random() < 0.65) { const f = FEITOS.find(([re]) => sf.manobras.some(m => re.test(m))); if (f) { falar(n, fJog(semRepetir(f[1], _ditas, 60)).replace(/^./u, c => c.toUpperCase()), "festa", 0.3); const o = perto.find(p => p !== n); if (o && Math.random() < 0.5) falar(o, linha(o, "torcida"), "festa", 2); return; } }
   const tipo = caiu ? "zoeira" : completa ? "torcida" : null; if (!tipo) return;
   falar(n, linha(n, tipo), caiu ? "papo" : "festa", caiu ? 0.4 : 0.3);
   const outro = perto.filter(o => o !== n)[0]; if (outro && Math.random() < 0.45) falar(outro, linha(outro, tipo), caiu ? "papo" : "festa", 1.6);   // a galera entra junto
@@ -7376,15 +7527,16 @@ function atualizarBaloes(dt) {
     tPapo = 7 + Math.random() * 9;
     const perto = npcsPerto(75, n => n.est === "sentado" && !(n.tBalao > 0));
     if (perto.length && Math.random() < 0.4) { const a = sortearDe(perto); falar(a, linha(a, "fala")); }   // alguém solta um bordão
-    else if (perto.length) for (let tent = 0; tent < 12; tent++) {                                              // ou puxa conversa com quem está perto
-      const conv = sortearDe(PAPOS), quem = [];
-      for (const [id] of conv) {
-        const cand = perto.filter(o => !quem.includes(o) && (id === "*" || o.id === id));
+    else if (perto.length) for (let tent = 0; tent < 40; tent++) {                                              // ou puxa conversa com quem está perto
+      const conv = sortearDe(PAPOS), quem = [], ids = conv.map(c => c[0]); if (_papos.includes(conv) || (conv.quando && !conv.quando())) continue;
+      for (const [k, [id]] of conv.entries()) {
+        const ja = id === "*" ? -1 : ids.indexOf(id); if (ja >= 0 && ja < k) { quem.push(quem[ja]); continue; }      // a mesma pessoa responde de novo
+        const cand = perto.filter(o => !quem.includes(o) && (id === "*" ? !conv.some(([, t]) => t.includes(o.nome)) && !ids.includes(o.id) : o.id === id));
         if (!cand.length) break;
         const ref = quem[0];
         quem.push(ref ? cand.sort((x, y) => x.g.position.distanceTo(ref.g.position) - y.g.position.distanceTo(ref.g.position))[0] : sortearDe(cand));
       }
-      if (quem.length < conv.length) continue;
+      if (quem.length < conv.length) continue; _papos.push(conv); if (_papos.length > 30) _papos.shift();
       conv.forEach(([, txt], i) => falar(quem[i], fJog(txt), "papo", i * 2.4));
       break;
     }
@@ -7829,7 +7981,7 @@ comecar(false);                                                     // sem menu:
 atualizarPlacar();
 setTimeout(() => toast("⚙️ Configurações no canto de cima", "#bfe9ff"), 1800);
 
-window.visurf3d = { BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
+window.visurf3d = { BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
   get fila() { return fila; }, get passadas() { return passadas; }, proximaOnda, rede: { ler: aplicarOndaRede, ser: netSerializarOnda },
   render: () => composer.render(), abrirConfig, fecharConfig, escolherCamera, get modoCam() { return modoCam; }, linhasSerie: () => [U_SERIE_Z.value.toArray(), U_SERIE_A.value.toArray()], get ondasPegas() { return ondasPegas; }, get notas() { return notasSessao; }, get estado() { return estado; }, npcs, gaivotas, bote, falar, npcReage, PAPOS, FALAS, JOG, PEIXES, fundoMar, BRANCO, bores, GALERA, escolherSurfista, solta, caixote, tomarNaCabeca, aplicarQualidade, get qualidade() { return qualidade; }, U_MOLHADO, grade, luzSol, get emAula() { return emAula; }, set teste(v) { pausado = v; },
   pedirManobra, manobraDaVez, get rastro() { return rastro; },

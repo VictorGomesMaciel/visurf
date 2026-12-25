@@ -916,6 +916,10 @@ const FRAG_AGUA = `
       // listras de água sendo puxada pra cima da parede (dá a sensação de onda "subindo")
       float listra = texture2D(uManchas, vec2(vUv.x * 7.0, vUv.y * 0.3 + uTempo * 0.06)).r;
       cor += uSSS * 0.2 * listra * alt * (1.0 - vDados.x);
+      // CONTRALUZ NA ONDA: com o sol atrás, a luz atravessa a parede. Água grossa segura o vermelho (fica verde fundo); perto da crista ela é fina e passa a cor do sol
+      float atras = smoothstep(0.05, 0.75, dot(normalize(vWN), -L)), fino = smoothstep(0.3, 1.0, alt); fino *= fino;
+      vec3 passa = mix(uSSS * vec3(0.5, 1.0, 0.85), uSSS * vec3(1.5, 1.25, 0.95) + uSolCor * (0.12 + 0.75 * smoothstep(0.35, 0.03, L.y)), fino);   // sol baixo: a crista fica dourada
+      cor += passa * fino * atras * (0.3 + 1.2 * contra) * (0.7 + 0.6 * listra) * (1.0 - vDados.x) * (1.0 - plano) * min(uBrilho, 1.0) * (0.75 + 0.75 * smoothstep(0.35, 0.03, L.y));
       // ESPUMA MARMORIZADA: restos de espuma esticados pela parede, subindo com a água (linhas finas, tipo mármore)
       vec2 mu = vec2(vUv.x * 4.2 + sin(vUv.y * 2.1 + vUv.x * 0.7) * 0.25, vUv.y * 0.16 + uTempo * 0.03);   // esticada parede acima (a água sobe e estica a espuma)
       float m1 = texture2D(uManchas, mu).r, m2 = texture2D(uManchas, mu * vec2(1.9, 1.5) + vec2(0.37, -uTempo * 0.02)).r;
@@ -2440,7 +2444,7 @@ const pIdade = new Float32Array(NP), pTam = new Float32Array(NP);
 let pProx = 0;
 const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
 pGeo.setAttribute("aIdade", new THREE.BufferAttribute(pIdade, 1)); pGeo.setAttribute("aTam", new THREE.BufferAttribute(pTam, 1));
-const U_PART = { uEscala: { value: innerHeight * PR * 0.6 }, uSolDir: { value: new THREE.Vector3(0, 1, 0) }, uLuz: { value: 1 } };
+const U_PART = { uEscala: { value: innerHeight * PR * 0.6 }, uSolDir: { value: new THREE.Vector3(0, 1, 0) }, uSolCor: { value: new THREE.Color(1, 0.92, 0.78) }, uLuz: { value: 1 } };
 addEventListener("resize", () => { U_PART.uEscala.value = innerHeight * PR * 0.6; });
 const particulas = new THREE.Points(pGeo, new THREE.ShaderMaterial({
   uniforms: U_PART, transparent: true, depthWrite: false,
@@ -2451,19 +2455,19 @@ const particulas = new THREE.Points(pGeo, new THREE.ShaderMaterial({
       float tam = aTam * (0.35 + 2.8 * aIdade * aIdade);            // gota pequena -> névoa que abre
       gl_PointSize = clamp(tam * uEscala / dist, 0.0, 18.0);         // nunca vira bolha gigante na câmera
       vec3 olho = normalize(-(viewMatrix * vec4(position,1.0)).xyz);
-      vFrente = pow(max(dot(normalize(-mv.xyz), normalize((viewMatrix * vec4(uSolDir,0.0)).xyz)), 0.0), 3.0);
+      float aS = max(dot(normalize(mv.xyz), normalize((viewMatrix * vec4(uSolDir,0.0)).xyz)), 0.0); vFrente = 0.45 * pow(aS, 2.0) + 1.1 * pow(aS, 14.0);
       gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `varying float vIdade; varying float vFrente; varying float vPerto; uniform float uLuz;
+  fragmentShader: `varying float vIdade; varying float vFrente; varying float vPerto; uniform float uLuz; uniform vec3 uSolCor;
     void main(){ vec2 c = gl_PointCoord - 0.5; float r = length(c) * 2.0; if (r > 1.0) discard;
       float nucleo = mix(smoothstep(1.0, 0.35, r), smoothstep(1.0, 0.0, r) * 0.55, vIdade);   // gota nítida -> névoa macia
       float a = nucleo * (1.0 - smoothstep(0.55, 1.0, vIdade)) * mix(0.55, 0.4, vIdade);
       vec3 cor = mix(vec3(0.93, 0.97, 0.97), vec3(0.82, 0.88, 0.9), vIdade) * uLuz;
-      cor += vec3(1.0, 0.92, 0.78) * vFrente * 0.6 * uLuz;          // contraluz: spray brilha com o sol atrás
+      cor = cor * mix(vec3(1.0), uSolCor, 0.3) * 0.9 + uSolCor * vFrente * 0.9 * uLuz;          // contraluz: spray brilha com o sol atrás
       gl_FragColor = vec4(cor, a * vPerto); }`
 }));
 particulas.frustumCulled = false; particulas.renderOrder = 5; scene.add(particulas);
-aoMudarHorario.push(h => { U_PART.uSolDir.value.copy(SOL); U_PART.uLuz.value = 0.45 + 0.42 * h.solI + 0.3 * h.hemiI; });
-if (climaAtual) { U_PART.uSolDir.value.copy(SOL); U_PART.uLuz.value = 0.45 + 0.42 * climaAtual.solI + 0.3 * climaAtual.hemiI; }
+aoMudarHorario.push(h => { U_PART.uSolDir.value.copy(SOL); U_PART.uSolCor.value.set(h.solCor); U_PART.uLuz.value = 0.45 + 0.42 * h.solI + 0.3 * h.hemiI; });
+if (climaAtual) { U_PART.uSolDir.value.copy(SOL); U_PART.uSolCor.value.set(climaAtual.solCor); U_PART.uLuz.value = 0.45 + 0.42 * climaAtual.solI + 0.3 * climaAtual.hemiI; }
 function emitir(x, y, z, vx, vy, vz, esp = 1, tam = 0) {
   const i = pProx; pProx = (pProx + 1) % NP;
   pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z;
@@ -2614,7 +2618,7 @@ const BRANCO = (() => {
   geo.setAttribute("aPos", new THREE.InstancedBufferAttribute(aPos, 3)); geo.setAttribute("aInfo", new THREE.InstancedBufferAttribute(aInfo, 4));
   geo.instanceCount = N;
   const mat = new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTex: { value: tex }, uLuz: { value: 1 }, uSolDir: { value: V3(0, 1, 0) }, uRaso: { value: new THREE.Color(0x2f8a86) } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTex: { value: tex }, uLuz: { value: 1 }, uSolCor: { value: new THREE.Color(1, 0.92, 0.78) }, uSolDir: { value: V3(0, 1, 0) }, uRaso: { value: new THREE.Color(0x2f8a86) } }]),
     transparent: true, depthWrite: false, fog: true,
     vertexShader: `attribute vec3 aPos; attribute vec4 aInfo; varying vec2 vUv; varying vec4 vInfo; varying float vContra;
       uniform vec3 uSolDir;
@@ -2623,11 +2627,11 @@ const BRANCO = (() => {
         vec4 mvPosition = viewMatrix * vec4(aPos, 1.0);
         float c = cos(aInfo.z), s = sin(aInfo.z);
         mvPosition.xy += mat2(c, -s, s, c) * position.xy * aInfo.x;
-        vContra = pow(max(dot(normalize(-mvPosition.xyz), normalize((viewMatrix * vec4(uSolDir, 0.0)).xyz)), 0.0), 3.0);
+        float aS = max(dot(normalize(mvPosition.xyz), normalize((viewMatrix * vec4(uSolDir, 0.0)).xyz)), 0.0); vContra = 0.55 * pow(aS, 1.5) + 0.9 * pow(aS, 14.0);   // a gota espalha a luz pra FRENTE: acende com o sol atrás dela
         gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader: `uniform sampler2D uTex; uniform float uLuz; uniform vec3 uRaso; varying vec2 vUv; varying vec4 vInfo; varying float vContra;
+    fragmentShader: `uniform sampler2D uTex; uniform float uLuz; uniform vec3 uSolCor; uniform vec3 uRaso; varying vec2 vUv; varying vec4 vInfo; varying float vContra;
       #include <fog_pars_fragment>
       void main(){
         float idade = fract(vInfo.y), tipo = floor(vInfo.y), v = floor(vInfo.w);
@@ -2639,11 +2643,11 @@ const BRANCO = (() => {
           a = t.r * fade * fract(vInfo.w) * 1.15;
           float luz = mix(t.g, 0.85, idade * 0.5);
           cor = mix(mix(uRaso, vec3(0.55, 0.66, 0.7), 0.55), vec3(0.93, 0.96, 0.97), smoothstep(0.3, 0.95, luz));   // frestas azuladas, topo branco
-          cor *= uLuz * 0.92; cor += vec3(1.0, 0.94, 0.84) * vContra * 0.25 * uLuz * (1.0 - t.b * 0.5);
+          cor *= uLuz * 0.92; cor += uSolCor * vContra * 0.22 * uLuz * (1.0 - t.b * 0.5);
         } else {                                                // névoa: borrão macio
           float r = length(vUv - 0.5) * 2.0;
           a = (1.0 - smoothstep(0.0, 1.0, r)) * fade * 0.16 * fract(vInfo.w);
-          cor = vec3(0.9, 0.94, 0.95) * uLuz + vec3(1.0, 0.92, 0.78) * vContra * 0.5 * uLuz;
+          cor = vec3(0.86, 0.91, 0.94) * mix(vec3(1.0), uSolCor, 0.35) * uLuz * 0.9 + uSolCor * vContra * 0.9 * uLuz;
         }
         if (a < 0.01) discard;
         gl_FragColor = vec4(cor, min(a, 1.0));
@@ -2653,8 +2657,8 @@ const BRANCO = (() => {
       }`,
   });
   const malha = new THREE.Mesh(geo, mat); malha.frustumCulled = false; malha.renderOrder = 4; scene.add(malha);
-  aoMudarHorario.push(h => { mat.uniforms.uLuz.value = 0.42 + 0.45 * h.solI + 0.3 * h.hemiI; mat.uniforms.uSolDir.value.copy(SOL); mat.uniforms.uRaso.value.set(h.raso); });
-  if (climaAtual) { mat.uniforms.uLuz.value = 0.42 + 0.45 * climaAtual.solI + 0.3 * climaAtual.hemiI; mat.uniforms.uSolDir.value.copy(SOL); mat.uniforms.uRaso.value.set(climaAtual.raso); }
+  aoMudarHorario.push(h => { mat.uniforms.uLuz.value = 0.42 + 0.45 * h.solI + 0.3 * h.hemiI; mat.uniforms.uSolDir.value.copy(SOL); mat.uniforms.uSolCor.value.set(h.solCor); mat.uniforms.uRaso.value.set(h.raso); });
+  if (climaAtual) { mat.uniforms.uLuz.value = 0.42 + 0.45 * climaAtual.solI + 0.3 * climaAtual.hemiI; mat.uniforms.uSolDir.value.copy(SOL); mat.uniforms.uSolCor.value.set(climaAtual.solCor); mat.uniforms.uRaso.value.set(climaAtual.raso); }
 
   // estado de cada bolo (CPU)
   const vel = new Float32Array(N * 3), tam0 = new Float32Array(N), cresce = new Float32Array(N), vida = new Float32Array(N), vida0 = new Float32Array(N).fill(1);
@@ -2742,36 +2746,36 @@ const BRANCO = (() => {
 })();
 /* =================== LEQUE: a água que as quilhas e a borda arrancam da onda (riscos com borrão de movimento) =================== */
 const LEQUE = (() => {
-  const N = 5000;
+  const N = 8000;
   const geo = new THREE.InstancedBufferGeometry(); const base = new THREE.PlaneGeometry(1, 1);
   geo.index = base.index; geo.setAttribute("position", base.attributes.position); geo.setAttribute("uv", base.attributes.uv);
   const aPos = new Float32Array(N * 3).fill(-1000), aVel = new Float32Array(N * 3), aInfo = new Float32Array(N * 2);   // info: tamanho, idade
   geo.setAttribute("aPos", new THREE.InstancedBufferAttribute(aPos, 3)); geo.setAttribute("aVel", new THREE.InstancedBufferAttribute(aVel, 3));
   geo.setAttribute("aInfo", new THREE.InstancedBufferAttribute(aInfo, 2)); geo.instanceCount = N;
   const mat = new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uLuz: { value: 1 }, uSolDir: { value: V3(0, 1, 0) } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uLuz: { value: 1 }, uSolCor: { value: new THREE.Color(1, 0.92, 0.78) }, uSolDir: { value: V3(0, 1, 0) } }]),
     transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide,   // o risco nasce espelhado: sem isso NENHUMA gota era desenhada
-    vertexShader: `attribute vec3 aPos; attribute vec3 aVel; attribute vec2 aInfo; varying vec2 vUv; varying float vIdade; varying float vContra;
+    vertexShader: `attribute vec3 aPos; attribute vec3 aVel; attribute vec2 aInfo; varying vec2 vUv; varying float vIdade; varying float vContra; varying float vFio;
       uniform vec3 uSolDir;
       #include <fog_pars_vertex>
-      void main(){ vUv = uv; vIdade = aInfo.y;
+      void main(){ vUv = uv; vIdade = aInfo.y; vFio = fract(aInfo.x * 917.3);   // cada fio com o seu brilho: dá relevo ao leque
         vec4 mvPosition = viewMatrix * vec4(aPos, 1.0);
         vec3 vv = (viewMatrix * vec4(aVel, 0.0)).xyz; vec2 d = vv.xy; float L = length(d);
         vec2 eixo = L > 1e-4 ? d / L : vec2(0.0, 1.0), lado = vec2(-eixo.y, eixo.x);
-        float compr = aInfo.x * (1.2 + aInfo.y * 0.8) + L * 0.07;             // risco: mais rápido = mais esticado (borrão de movimento)
-        float larg = aInfo.x * (0.3 + 1.0 * aInfo.y);                        // gota que vai abrindo em névoa
+        float compr = aInfo.x * (1.2 + aInfo.y * 0.8) + L * 0.045;            // risco: mais rápido = mais esticado (borrão de movimento)
+        float larg = aInfo.x * (0.2 + 0.8 * aInfo.y * aInfo.y);                        // gota que vai abrindo em névoa
         mvPosition.xy += eixo * position.y * compr + lado * position.x * larg;
-        vContra = pow(max(dot(normalize(-mvPosition.xyz), normalize((viewMatrix * vec4(uSolDir, 0.0)).xyz)), 0.0), 3.0);
+        float aS = max(dot(normalize(mvPosition.xyz), normalize((viewMatrix * vec4(uSolDir, 0.0)).xyz)), 0.0); vContra = 0.55 * pow(aS, 1.5) + 0.9 * pow(aS, 14.0);   // a gota espalha a luz pra FRENTE: acende com o sol atrás dela
         gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader: `uniform float uLuz; varying vec2 vUv; varying float vIdade; varying float vContra;
+    fragmentShader: `uniform float uLuz; uniform vec3 uSolCor; varying vec2 vUv; varying float vIdade; varying float vContra; varying float vFio;
       #include <fog_pars_fragment>
       void main(){
         vec2 c = (vUv - 0.5) * 2.0; float r = length(vec2(c.x, c.y * 0.8));
-        float a = (1.0 - smoothstep(0.25, 1.0, r)) * (1.0 - smoothstep(0.45, 1.0, vIdade)) * mix(0.5, 0.2, vIdade);
+        float a = (1.0 - smoothstep(0.25, 1.0, r)) * (1.0 - smoothstep(0.45, 1.0, vIdade)) * mix(0.46, 0.15, vIdade);
         if (a < 0.01) discard;
-        vec3 cor = mix(vec3(0.86, 0.93, 0.96), vec3(0.72, 0.83, 0.88), vIdade) * min(uLuz, 1.15) + vec3(1.0, 0.92, 0.78) * vContra * 0.7 * uLuz;
+        vec3 cor = mix(vec3(0.8, 0.89, 0.93), vec3(0.6, 0.72, 0.79), vIdade) * mix(vec3(1.0), uSolCor, 0.4) * min(uLuz, 1.15) * mix(0.74, 1.14, vFio) + uSolCor * mix(vec3(1.0), uSolCor, 0.5) * vContra * (1.2 - 0.4 * vIdade) * (0.4 + 1.1 * vFio * vFio) * uLuz;   // corpo do leque na sombra, contorno aceso pelo sol
         gl_FragColor = vec4(cor, a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -2779,7 +2783,7 @@ const LEQUE = (() => {
       }`,
   });
   const malha = new THREE.Mesh(geo, mat); malha.frustumCulled = false; malha.renderOrder = 6; scene.add(malha);
-  const luz = h => { mat.uniforms.uLuz.value = 0.45 + 0.42 * h.solI + 0.3 * h.hemiI; mat.uniforms.uSolDir.value.copy(SOL); };
+  const luz = h => { mat.uniforms.uLuz.value = 0.45 + 0.42 * h.solI + 0.3 * h.hemiI; mat.uniforms.uSolDir.value.copy(SOL); mat.uniforms.uSolCor.value.set(h.solCor); };
   aoMudarHorario.push(luz); if (climaAtual) luz(climaAtual);
   const vida = new Float32Array(N), vida0 = new Float32Array(N).fill(1), tam0 = new Float32Array(N); let prox = 0;
   function soltar(x, y, z, vx, vy, vz, tam, v) {
@@ -4821,7 +4825,7 @@ function iniciarBatida() {
 }
 /* CORTINA: a água sai pela borda de FORA da rabeta, tangente ao arco, com a velocidade da própria prancha.
    Como sai um pouco a cada instante da curva, desenha um leque contínuo (em vez de uma bola de espuma). */
-const _latC = V3(), _trjC = V3(), _cC = V3();
+const _latC = V3(), _trjC = V3(), _cC = V3(), DEDOS = Array.from({ length: 13 }, (_, i) => [(i + 0.5) / 13, Math.random()]);
 function cortina(n, f, alt = 1) {
   const s = -Math.sign(sf.w || -1);                                 // -1 = curva pra cima, +1 = curva pra baixo
   _trjC.copy(vX).multiplyScalar(Math.cos(sf.th)).addScaledVector(vU, Math.sin(sf.th));
@@ -4829,10 +4833,10 @@ function cortina(n, f, alt = 1) {
   const lz = s * -onda.dir;                                           // esse mesmo lado, visto da prancha
   for (let k = 0; k < n; k++) {
     const p = _cC.set(FIS.rabetaX * rnd(0.35, 1), 0.02, lz * rnd(0.1, 0.24)).applyQuaternion(qPrW).add(surfista.position);
-    const r = Math.random(), a = (0.3 + 0.95 * r) * f * Math.max(sf.sp, 5), sobe = rnd(0.25, 0.75) * alt, fr = rnd(0.05, 0.4);
+    const r = Math.random(), a = (0.3 + 0.95 * r) * f * Math.max(sf.sp, 5), dd = DEDOS[Math.random() * DEDOS.length | 0], sobe = (0.25 + 0.5 * dd[0] + rnd(-0.035, 0.035)) * alt, fr = 0.05 + 0.35 * dd[1] + rnd(-0.03, 0.03);
     LEQUE.soltar(p.x, p.y, p.z, _latC.x * a + _trjC.x * a * fr + _vNF.x * a * sobe + rnd(-0.35, 0.35), _latC.y * a + _trjC.y * a * fr + _vNF.y * a * sobe + 1.2 * alt * f, _latC.z * a * 0.8 + _trjC.z * a * fr + _vNF.z * a * sobe * 0.6 + onda.vel * 0.85,
-      (0.05 + 0.2 * Math.random() ** 2.2) * (0.7 + 0.5 * f), rnd(0.55, 1.35));
-    if (Math.random() < 0.05) BRANCO.soltar(p.x, p.y, p.z, _latC.x * a * 0.55, _latC.y * a * 0.55 + 1.2, _latC.z * a * 0.4 + onda.vel * 0.9, rnd(0.3, 0.6) * f, rnd(0.55, 1), 1, 0.9, 2.4);   // névoa fina no meio do leque
+      (k % 3 ? 0.045 + 0.17 * Math.random() ** 2.2 : rnd(0.018, 0.045)) * (0.7 + 0.5 * f), rnd(0.55, 1.35));   // um terço são gotinhas
+    if (Math.random() < (sf.batida ? 0.035 : 0.05)) BRANCO.soltar(p.x, p.y, p.z, _latC.x * a * 0.55, _latC.y * a * 0.55 + 1.2, _latC.z * a * 0.4 + onda.vel * 0.9, rnd(0.3, 0.6) * f, rnd(0.55, 1), 1, 0.9, 2.4);   // névoa fina no meio do leque
   }
 }
 function atualizarBatida(dt) {
@@ -4850,7 +4854,7 @@ function atualizarBatida(dt) {
   if (!b.spray && u > 0.24) { b.spray = true; splash(1, 0.22, 0.55); }
   if (u > 0.22 && u < 0.74) {
     const f = clamp(b.sp0 / vTrimOnda(), 0.5, 1.25) * (b.rabeta ? 1.3 : 1) * porChaves(u, [[0.22, 0.4], [0.44, 1], [0.74, 0.35]]);
-    b.ac = (b.ac || 0) + dt * 6500 * f * clamp(0.5 + 0.3 * onda.esc, 0.6, 1.2); const n = Math.floor(b.ac); b.ac -= n; cortina(n, f * 0.95, 1.15);
+    b.ac = (b.ac || 0) + dt * 8500 * f * clamp(0.5 + 0.3 * onda.esc, 0.6, 1.2); const n = Math.floor(b.ac); b.ac -= n; cortina(n, f * 1.08, 1.5);
   }
   if (u < 1) return;
   // voltou pra onda: absorve com os joelhos e conta a manobra

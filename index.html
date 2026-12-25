@@ -2292,50 +2292,25 @@ const areiaY = z => (z - 160) * 0.025;
 let tVida = 0;                                            // relógio próprio da praia (o do jogo é criado depois)
 const PELES = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524, 0xffdbac, 0xd9a07a];
 const ROUPAS = [0xe63946, 0x1d3557, 0xf1c40f, 0x2a9d8f, 0xffffff, 0x111111, 0xff7f50, 0x8e44ad, 0x3a86ff, 0xff006e];
-const pessoas = [];
-for (let i = 0; i < 130; i++) pessoas.push({ tipo: "pe", x: rnd(-760, 110), z: rnd(172, 238), rot: rnd(0, 6.28) });
-for (let i = 0; i < 110; i++) pessoas.push({ tipo: "deitado", x: rnd(-760, 110), z: rnd(186, 221), rot: rnd(0, 6.28) });
-for (let i = 0; i < 45; i++) pessoas.push({ tipo: "anda", x: rnd(-760, 110), z: rnd(160, 168), rot: 0, vel: rnd(0.9, 1.5) * (rnd() < 0.5 ? -1 : 1), passo: rnd(0, 6) });
-for (let i = 0; i < 40; i++) pessoas.push({ tipo: "agua", x: rnd(-700, 80), z: rnd(146, 158), rot: rnd(0, 6.28), fase: rnd(0, 6) });
-const NPES = pessoas.length;
-const gTr = new THREE.CapsuleGeometry(0.17, 0.42, 4, 8), gPe = new THREE.CapsuleGeometry(0.12, 0.62, 4, 8), gCa = new THREE.SphereGeometry(0.115, 12, 10);
-const mTr = new THREE.InstancedMesh(gTr, new THREE.MeshStandardMaterial({ roughness: 0.8 }), NPES);
-const mPe = new THREE.InstancedMesh(gPe, new THREE.MeshStandardMaterial({ roughness: 0.7 }), NPES);
-const mCa = new THREE.InstancedMesh(gCa, new THREE.MeshStandardMaterial({ roughness: 0.7 }), NPES);
-{
-  const cc = new THREE.Color();
-  pessoas.forEach((p, i) => {
-    const pele = PELES[Math.floor(rnd(0, PELES.length))];
-    mTr.setColorAt(i, cc.set(ROUPAS[Math.floor(rnd(0, ROUPAS.length))])); mPe.setColorAt(i, cc.set(pele)); mCa.setColorAt(i, cc.set(pele));
-    p.esc = rnd(0.85, 1.12);
-  });
-  scene.add(mTr, mPe, mCa);
-}
-const _mm = new THREE.Matrix4(), _qq = new THREE.Quaternion(), _qd = new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), Math.PI / 2), _ee = new THREE.Euler(), _zero = V3(0, 0, 0);
-function posarPessoa(p, i) {
-  const s = p.esc, y0 = p.tipo === "agua" ? -0.35 + Math.sin(tVida * 1.3 + p.fase) * 0.08 : areiaY(p.z);
-  if (p.tipo === "deitado") {                               // deitado na canga
-    _qq.setFromEuler(_ee.set(0, p.rot, 0)).multiply(_qd);
-    const dx = Math.cos(p.rot), dz = -Math.sin(p.rot);
-    _mm.compose(V3(p.x - dx * 0.45 * s, y0 + 0.14, p.z - dz * 0.45 * s), _qq, V3(s, s, s)); mPe.setMatrixAt(i, _mm);
-    _mm.compose(V3(p.x + dx * 0.25 * s, y0 + 0.18, p.z + dz * 0.25 * s), _qq, V3(s, s, s)); mTr.setMatrixAt(i, _mm);
-    _mm.compose(V3(p.x + dx * 0.78 * s, y0 + 0.16, p.z + dz * 0.78 * s), _qq, V3(s, s, s)); mCa.setMatrixAt(i, _mm);
-    return;
-  }
-  const balanco = p.tipo === "anda" ? Math.sin(p.passo) * 0.04 : 0;
-  _qq.setFromEuler(_ee.set(0, p.rot, balanco));
-  if (p.tipo === "agua") _mm.compose(_zero, _qq, _zero); else _mm.compose(V3(p.x, y0 + 0.43 * s, p.z), _qq, V3(s, s, s));
-  mPe.setMatrixAt(i, _mm);
-  _mm.compose(V3(p.x, y0 + 1.08 * s, p.z), _qq, V3(s, s, s)); mTr.setMatrixAt(i, _mm);
-  _mm.compose(V3(p.x, y0 + 1.53 * s, p.z), _qq, V3(s, s, s)); mCa.setMatrixAt(i, _mm);
-}
-pessoas.forEach(posarPessoa);
+const xPraia = () => rnd() < 0.45 ? rnd(-230, 100) : rnd(-760, 105);                 // mais movimento perto do pico
+const pessoas = [], RODAS = [];
+// quem está em pé fica em rodinhas de conversa ou olhando o mar; quem senta fica virado pra água
+for (let n = 0; n < 62;) { const k = rnd() < 0.55 ? 2 : 3, x = xPraia(), z = rnd(176, 218), a = rnd(0, 6.28); for (let i = 0; i < k; i++, n++) { const g = a + i * 2 * Math.PI / k, r = k === 2 ? 0.48 : 0.66; pessoas.push({ tipo: "pe", pose: rnd() < 0.55 ? "conversa" : rnd() < 0.6 ? "ri" : "cintura", x: x + Math.sin(g) * r, z: z + Math.cos(g) * r, rot: g + Math.PI + rnd(-0.15, 0.15) }); } }
+for (let i = 0; i < 30; i++) pessoas.push({ tipo: "pe", x: xPraia(), z: rnd(170, 220), rot: Math.PI + rnd(-0.7, 0.7) });
+for (let n = 0; n < 48;) { const k = Math.floor(rnd(1, 4)), x = xPraia(), z = rnd(174, 226); for (let i = 0; i < k; i++, n++) pessoas.push({ tipo: "senta", x: x + i * rnd(0.95, 1.2), z: z + rnd(-0.15, 0.15), rot: Math.PI + rnd(-0.3, 0.3) }); }
+for (let i = 0; i < 80; i++) pessoas.push({ tipo: "deitado", x: xPraia(), z: rnd(186, 221), rot: rnd(0, 6.28) });
+for (let i = 0; i < 45; i++) pessoas.push({ tipo: "anda", x: xPraia(), z: rnd(160, 168), rot: 0, vel: rnd(0.95, 1.4) * (rnd() < 0.5 ? -1 : 1) });
+for (let i = 0; i < 40; i++) pessoas.push({ tipo: "agua", x: xPraia(), z: rnd(136, 154), rot: rnd(0, 6.28) });
+for (const [x, z] of [[-35, 171], [38, 170], [-150, 172], [-290, 171], [-430, 173], [-590, 171]]) { const r = { x, z, p: [] }; for (let i = 0; i < 4; i++) { const g = i * Math.PI / 2 + 0.4, p = { tipo: "pe", pose: "altinha", fq: 1 - i / 4, x: x + Math.sin(g) * 2.1, z: z + Math.cos(g) * 2.1, rot: g + Math.PI }; r.p.push(p); pessoas.push(p); } RODAS.push(r); }   // altinha na beira
+pessoas.forEach(p => { p.esc = rnd(0.92, 1.05); });
+const _mm = new THREE.Matrix4(), _qq = new THREE.Quaternion(), _ee = new THREE.Euler();
 // cangas coloridas embaixo de quem está deitado
 {
   const deit = pessoas.filter(p => p.tipo === "deitado");
   const mCg = new THREE.InstancedMesh(new THREE.BoxGeometry(1.9, 0.02, 0.95), new THREE.MeshStandardMaterial({ roughness: 0.9 }), deit.length);
   const cc = new THREE.Color(), cores = [0xff5d8f, 0x4cc9f0, 0xf9c74f, 0x90be6d, 0xf3722c, 0xffffff, 0x9b5de5];
   deit.forEach((p, i) => { _mm.compose(V3(p.x + Math.cos(p.rot) * 0.15, areiaY(p.z) + 0.02, p.z - Math.sin(p.rot) * 0.15), _qq.setFromEuler(_ee.set(0, p.rot, 0)), V3(1, 1, 1)); mCg.setMatrixAt(i, _mm); mCg.setColorAt(i, cc.set(cores[i % cores.length])); });
+  deit.forEach(p => { p.x += Math.cos(p.rot) * 0.15; p.z -= Math.sin(p.rot) * 0.15; p.pose = ["costas", "brucos", "lendo"][Math.floor(rnd(0, 3))]; p.rot += p.pose === "costas" ? -Math.PI / 2 : Math.PI / 2; });          // a cabeça fica na ponta da canga
   decor.add(mCg);
 }
 // carrinhos de ambulante (com guarda-sol) e postos de salva-vidas
@@ -2581,15 +2556,7 @@ function atualizarVida(dt) {
     const u = b.userData; b.position.y = Math.sin(tempo * 0.9 + u.fase) * 0.25; b.rotation.z = Math.sin(tempo * 0.7 + u.fase) * 0.05; b.rotation.x = Math.sin(tempo * 0.6 + u.fase * 2) * 0.03;
     if (u.vel) { b.position.x += Math.cos(b.rotation.y) * u.vel * dt; b.position.z -= Math.sin(b.rotation.y) * u.vel * dt; if (Math.abs(b.position.x) > 1300) b.rotation.y += Math.PI; }
   });
-  // gente andando na beira e banhistas
-  pessoas.forEach((p, i) => {
-    if (p.tipo === "anda") {
-      p.x += p.vel * dt; p.passo += dt * 6; p.rot = p.vel > 0 ? 0 : Math.PI;
-      if (p.x > 110 || p.x < -760) p.vel *= -1;
-      posarPessoa(p, i);
-    } else if (p.tipo === "agua") posarPessoa(p, i);
-  });
-  mTr.instanceMatrix.needsUpdate = true; mPe.instanceMatrix.needsUpdate = true; mCa.instanceMatrix.needsUpdate = true;
+  PRAIA.atualizar(dt);
   // carros
   carros.forEach((c, i) => {
     c.x += c.v * c.dir * dt; if (c.x > 950) c.x = -1150; if (c.x < -1150) c.x = 950;
@@ -4246,6 +4213,179 @@ async function montarRB(L0) {                               // uma pessoa pronta
     b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(eixo, s * (k === "01" ? 0.2 : 0.28))); }
   raiz.updateMatrixWorld(true);
   return { raiz, O, C: T.C, B: T.B, nad };
+}
+/* GENTE DA AREIA: corpo realista, com roupa de praia e poses. Cada pose é gravada uma vez numa textura (posição de cada
+   ponto do corpo) e a placa de vídeo desenha todo mundo junto; perto usa o corpo inteiro, longe usa versões mais leves */
+const PRAIA = { ok: false, t: { value: 0 }, tipos: {} };
+{
+  const LT = 2048, PI = Math.PI, sen = Math.sin, cos = Math.cos, eX = V3(1, 0, 0), eY = V3(0, 1, 0), eZ = V3(0, 0, 1);
+  // ---- poses: K.mira(osso, ponta, x, y, z) aponta o osso pra uma direção; K.gira(osso, eixo, ângulo). Corpo de frente pra +z, "l" fica em +x
+  const bracos = (K, ab = 0.16, fr = 0.05, coto = 0.22) => { for (const [l, s] of [["l", 1], ["r", -1]]) { K.mira("upperarm_" + l, "lowerarm_" + l, s * ab, -1, fr); K.mira("lowerarm_" + l, "hand_" + l, s * ab * 0.5, -1, fr + coto); } };
+  const perna = (K, l, coxa, joelho, abre = 0.05) => { const s = l === "l" ? 1 : -1; K.mira("thigh_" + l, "calf_" + l, s * abre, -cos(coxa), sen(coxa)); K.mira("calf_" + l, "foot_" + l, s * abre * 0.6, -cos(coxa - joelho), sen(coxa - joelho)); };
+  const pe = (K, l, y = -0.42, z = 1) => K.mira("foot_" + l, "ball_" + l, l === "l" ? 0.16 : -0.16, y, z);
+  const pernasPe = (K, m = 0) => { perna(K, "l", 0.02 + m, 0.03, 0.1); perna(K, "r", 0.12 - m, 0.24, 0.14); pe(K, "l"); pe(K, "r"); };
+  const POSES = {
+    anda: [12, (K, t) => { const f = t * 2 * PI;
+      K.gira("spine_01", eX, 0.05); K.gira("spine_02", eY, -0.1 * sen(f));
+      for (const [l, s] of [["l", 0], ["r", PI]]) { const a = 0.42 * sen(f + s), k = 0.12 + 0.85 * Math.max(0, cos(f + s - 0.35)) ** 1.5, q = a - k, sg = l === "l" ? 1 : -1; perna(K, l, a + 0.06, k, 0.03);
+        pe(K, l, -0.42 - 0.5 * Math.max(0, -q - 0.2) + 0.35 * Math.max(0, a - 0.15), 1);
+        const b = -0.5 * sen(f + s); K.mira("upperarm_" + l, "lowerarm_" + l, sg * 0.15, -cos(b), sen(b)); K.mira("lowerarm_" + l, "hand_" + l, sg * 0.04, -cos(b + 0.35), sen(b + 0.35)); } }],
+    parado: [4, (K, t) => { const m = sen(t * 2 * PI); pernasPe(K); K.gira("spine_02", eZ, 0.025 * m); K.gira("Head", eY, 0.22 * m); bracos(K, 0.17, 0.02 + 0.03 * m); }],
+    cintura: [4, (K, t) => { const m = sen(t * 2 * PI); pernasPe(K); K.gira("Head", eY, -0.25 * m); for (const [l, s] of [["l", 1], ["r", -1]]) { K.mira("upperarm_" + l, "lowerarm_" + l, s * 0.72, -0.74, -0.28 + 0.03 * m); K.mira("lowerarm_" + l, "hand_" + l, s * -0.68, -0.5, 0.42); } }],
+    conversa: [8, (K, t) => { const f = t * 2 * PI, m = sen(f), n = sen(2 * f + 1); pernasPe(K); K.gira("spine_02", eY, 0.08 * m); K.gira("Head", eX, 0.06 * n); bracos(K, 0.17, 0.05);
+      K.mira("upperarm_r", "lowerarm_r", -0.28, -0.92, 0.25 + 0.12 * m); K.mira("lowerarm_r", "hand_r", -0.25 + 0.3 * n, 0.25 + 0.35 * m, 0.9); K.mira("lowerarm_l", "hand_l", 0.02, -0.55 + 0.3 * n, 0.8); }],
+    ri: [8, (K, t) => { const f = t * 2 * PI, m = 0.5 + 0.5 * sen(f); pernasPe(K); K.gira("spine_01", eX, 0.1 * m - 0.03); K.gira("Head", eX, -0.16 * m); K.mira("upperarm_l", "lowerarm_l", 0.3, -0.9, 0.3); K.mira("lowerarm_l", "hand_l", -0.95, 0.12, 0.45); K.mira("upperarm_r", "lowerarm_r", -0.3, -0.9, 0.3); K.mira("lowerarm_r", "hand_r", 0.95, 0.02, 0.5); }],
+    olhaMar: [4, (K, t) => { const m = sen(t * 2 * PI); pernasPe(K); K.gira("Head", eY, 0.3 * m); bracos(K); K.mira("upperarm_r", "lowerarm_r", -0.72, 0.18, 0.66); K.mira("lowerarm_r", "hand_r", 0.76, 0.6, 0.02); }],
+    celular: [4, (K, t) => { const m = sen(t * 2 * PI); pernasPe(K); K.gira("neck_01", eX, 0.2); K.gira("Head", eX, 0.22 + 0.03 * m); bracos(K); K.mira("upperarm_r", "lowerarm_r", -0.12, -0.92, 0.3); K.mira("lowerarm_r", "hand_r", 0.4, 0.45 + 0.03 * m, 0.8); }],
+    senta: [4, (K, t) => { const m = sen(t * 2 * PI); K.gira("spine_01", eX, -0.2); K.gira("Head", eX, 0.12); K.gira("Head", eY, 0.25 * m); for (const [l, s] of [["l", 1], ["r", -1]]) { K.mira("thigh_" + l, "calf_" + l, s * 0.18, 0.58, 0.8); K.mira("calf_" + l, "foot_" + l, 0, -0.74, 0.66); K.mira("foot_" + l, "ball_" + l, s * 0.1, -0.3, 1); K.mira("upperarm_" + l, "lowerarm_" + l, s * 0.3, -0.8, -0.52); K.mira("lowerarm_" + l, "hand_" + l, s * 0.08, -0.98, -0.14); } }],
+    abraca: [4, (K, t) => { const m = sen(t * 2 * PI); K.gira("spine_01", eX, 0.16); K.gira("spine_02", eX, 0.14); K.gira("Head", eX, -0.2); K.gira("Head", eY, 0.2 * m); for (const [l, s] of [["l", 1], ["r", -1]]) { K.mira("thigh_" + l, "calf_" + l, s * 0.08, 0.66, 0.74); K.mira("calf_" + l, "foot_" + l, 0, -0.86, 0.5); K.mira("foot_" + l, "ball_" + l, s * 0.1, -0.3, 1); K.mira("upperarm_" + l, "lowerarm_" + l, s * 0.22, -0.55, 0.8); K.mira("lowerarm_" + l, "hand_" + l, s * -0.62, -0.05, 0.78); } }],
+    esticada: [4, (K, t) => { const m = sen(t * 2 * PI); K.gira("spine_01", eX, -0.3); K.gira("Head", eX, 0.15 + 0.03 * m); for (const [l, s] of [["l", 1], ["r", -1]]) { const d = l === "l"; K.mira("thigh_" + l, "calf_" + l, s * 0.14, d ? 0.02 : 0.6, d ? 1 : 0.8); K.mira("calf_" + l, "foot_" + l, s * 0.03, d ? -0.05 : -0.76, d ? 1 : 0.64); K.mira("foot_" + l, "ball_" + l, s * 0.3, d ? 0.75 : -0.3, d ? 0.5 : 1); K.mira("upperarm_" + l, "lowerarm_" + l, s * 0.34, -0.74, -0.58); K.mira("lowerarm_" + l, "hand_" + l, s * 0.06, -0.98, -0.16); } }],
+    costas: [2, (K, t) => { K.gira("Head", eX, 0.08); perna(K, "l", 0, 0, 0.1); K.mira("thigh_r", "calf_r", -0.1, -0.76, 0.64); K.mira("calf_r", "foot_r", -0.02, -0.64, -0.76); K.mira("foot_l", "ball_l", 0.4, -0.45, 0.8); K.mira("foot_r", "ball_r", -0.1, -1, 0.05); K.mira("upperarm_l", "lowerarm_l", 0.4, -0.9, -0.02); K.mira("lowerarm_l", "hand_l", 0.15, -1, 0.02); K.mira("upperarm_r", "lowerarm_r", -0.8, 0.58, 0.05); K.mira("lowerarm_r", "hand_r", 0.86, 0.5, -0.05); K.deita(-1); }],
+    brucos: [2, (K, t) => { K.gira("Head", eY, 0.9); perna(K, "l", -0.02, 0, 0.12); perna(K, "r", -0.02, 0, 0.12); for (const [l, s] of [["l", 1], ["r", -1]]) { K.mira("foot_" + l, "ball_" + l, s * 0.2, -1, -0.05); K.mira("upperarm_" + l, "lowerarm_" + l, s * 0.78, 0.6, 0.12); K.mira("lowerarm_" + l, "hand_" + l, s * -0.8, 0.6, 0.06); } K.deita(1); }],
+    lendo: [4, (K, t) => { const m = 0.5 + 0.5 * sen(t * 2 * PI); for (const b of ["spine_01", "spine_02", "spine_03"]) K.gira(b, eX, -0.24); K.gira("Head", eX, 0.1); perna(K, "l", -0.02, 0, 0.1); K.mira("thigh_r", "calf_r", -0.1, -1, 0.02); K.mira("calf_r", "foot_r", 0, -0.4 - 0.4 * m, -0.9); K.mira("foot_l", "ball_l", 0.2, -1, -0.05);
+      for (const [l, s] of [["l", 1], ["r", -1]]) { K.mira("upperarm_" + l, "lowerarm_" + l, s * 0.16, 0.22, 0.96); K.mira("lowerarm_" + l, "hand_" + l, s * -0.35, 0.9, 0.12); } K.deita(1); }],
+    altinha: [24, (K, t) => { const d = t > 0.5 ? t - 1 : t, c = Math.exp(-((d / 0.055) ** 2)), p = Math.exp(-(((d + 0.1) / 0.06) ** 2)), g = sen(t * 8 * PI) * 0.05;     // bate na bola em t = 0
+      K.gira("spine_01", eX, 0.1 - 0.14 * c); K.gira("Head", eX, 0.05 - 0.15 * (1 - c)); perna(K, "l", 0.2 + g, 0.36 + 2 * g, 0.12); pe(K, "l");
+      K.mira("thigh_r", "calf_r", -0.16 - 0.3 * c, -cos(0.2 - 0.4 * p + 0.9 * c), sen(0.2 - 0.4 * p + 0.9 * c)); K.mira("calf_r", "foot_r", -0.06 + 0.2 * c, -cos(-0.2 - 0.7 * p + 0.55 * c), sen(-0.2 - 0.7 * p + 0.55 * c)); K.mira("foot_r", "ball_r", -0.2, -0.4 + 0.45 * c, 1);
+      for (const [l, s] of [["l", 1], ["r", -1]]) { K.mira("upperarm_" + l, "lowerarm_" + l, s * (0.45 + 0.6 * c), -0.9 + 0.35 * c, 0.12 - s * 0.25 * c); K.mira("lowerarm_" + l, "hand_" + l, s * (0.3 + 0.3 * c), -0.5 + 0.35 * c, 0.75); } }],
+    agua: [8, (K, t) => { const m = sen(t * 2 * PI), n = cos(t * 2 * PI); perna(K, "l", 0.18 + 0.06 * m, 0.3, 0.14); perna(K, "r", 0.1 - 0.06 * m, 0.2, 0.14); pe(K, "l"); pe(K, "r"); K.gira("spine_02", eY, 0.16 * m); K.gira("Head", eY, 0.2 * n); for (const [l, s] of [["l", 1], ["r", -1]]) { K.mira("upperarm_" + l, "lowerarm_" + l, s * 0.62, -0.75 + 0.08 * n * s, 0.2 + 0.1 * m * s); K.mira("lowerarm_" + l, "hand_" + l, s * 0.5, -0.35 + 0.14 * n * s, 0.7); } }],
+  };
+  const BASE = {}; let NQ = 0; for (const k in POSES) { BASE[k] = [NQ, POSES[k][0]]; NQ += POSES[k][0]; }
+  PRAIA.BASE = BASE;
+  const respira = () => new Promise(r => setTimeout(r, 0));
+  // ---- grava as poses de um tipo de corpo: "m", "f" (cabelo preso) e "fl" (cabelo comprido)
+  async function gravar(tipo) {
+    const R = await baseRB(tipo[0]), T = R.T, raiz = R.SU.clone(T.cena), O = {}, grupo = new THREE.Group(); grupo.add(raiz); let corpo = null;
+    raiz.traverse(o => { if (o.isBone) O[o.name] = o; if (o.isSkinnedMesh && o.name === T.corpo) corpo = o; }); grupo.updateMatrixWorld(true);
+    const G = corpo.geometry, b = G.attributes.aBind, nC = b.count, yH = O.Head.getWorldPosition(V3()).y, hInv = O.Head.matrixWorld.clone().invert(), v = V3();
+    // peças presas na cabeça: cabelo comprido, chapéu de palha e boné
+    const pecas = [];
+    if (tipo === "fl") { const antes = new Set(); O.Head.traverse(o => antes.add(o)); cabeloMalhaRB(await R.cabelo("Hair_Long"), O, corpo, { corCab: 0xffffff }); O.Head.traverse(o => { if (o.isMesh && !antes.has(o)) pecas.push([1, o.geometry]); }); }
+    const cb = new THREE.Box3(); for (let i = 0; i < nC; i++) { v.fromBufferAttribute(b, i); if (v.y > yH + 0.11 && !G.attributes.aCoq.getX(i)) cb.expandByPoint(v); }
+    { const rx = (cb.max.x - cb.min.x) / 2 + 0.016, rz = (cb.max.z - cb.min.z) / 2 + 0.016, cz = (cb.max.z + cb.min.z) / 2, y0 = cb.max.y - 0.075, L2 = (x, y) => new THREE.Vector2(x, y);
+      const palha = new THREE.LatheGeometry([L2(2.15, -0.02), L2(1.6, -0.004), L2(1.02, 0), L2(0.99, 0.05), L2(0.88, 0.1), L2(0.5, 0.112), L2(0.001, 0.106)], 18); palha.scale(rx, 1, rz).translate(0, y0, cz);
+      const copa = new THREE.LatheGeometry([L2(1.02, -0.012), L2(1.02, 0.03), L2(0.9, 0.068), L2(0.55, 0.094), L2(0.001, 0.1)], 16); copa.scale(rx, 1, rz).translate(0, y0, cz);
+      const aba = new THREE.CircleGeometry(1, 14, 0, PI); aba.rotateX(PI / 2).scale(rx * 0.95, 1, 0.095).translate(0, y0 - 0.008, cz + rz * 0.82);
+      pecas.push([2, palha], [3, copa], [3, aba]); }
+    let nT = nC; for (const p of pecas) nT += p[1].attributes.position.count;
+    const bind = new Float32Array(nT * 3), nor = new Float32Array(nT * 3), uv = new Float32Array(nT * 2), cor = new Float32Array(nT * 3), ext = new Float32Array(nT * 2), idx = Array.from(G.index.array), lp = new Float32Array(nC * 3), ln = new Float32Array(nC * 3);
+    const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512; const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(R.pele.image, 0, 0, 1024, 512); const px = cx.getImageData(0, 0, 1024, 512).data, lin = c => { c /= 255; return c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const semCoque = tipo === "fl" && G.attributes.aCoqD;
+    for (let i = 0; i < nC; i++) {
+      bind.set([b.getX(i), b.getY(i), b.getZ(i)], i * 3); uv.set([G.attributes.uv.getX(i), G.attributes.uv.getY(i)], i * 2); ext[i * 2] = G.attributes.aCab.getX(i);
+      v.fromBufferAttribute(G.attributes.position, i); if (semCoque) v.add(V3().fromBufferAttribute(semCoque, i).applyMatrix3(T.M.wToL)); v.applyMatrix4(corpo.bindMatrix).toArray(lp, i * 3);
+      v.fromBufferAttribute(G.attributes.normal, i).transformDirection(corpo.bindMatrix).toArray(ln, i * 3); v.toArray(nor, i * 3);
+      const k = (Math.min(511, Math.max(0, uv[i * 2 + 1] * 512 | 0)) * 1024 + Math.min(1023, Math.max(0, uv[i * 2] * 1024 | 0))) * 4; cor.set([lin(px[k]), lin(px[k + 1]), lin(px[k + 2])], i * 3);
+    }
+    let o0 = nC; for (const [tp, g] of pecas) { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { bind.set([p.getX(i), p.getY(i), p.getZ(i)], (o0 + i) * 3); nor.set([n.getX(i), n.getY(i), n.getZ(i)], (o0 + i) * 3); cor.set([1, 1, 1], (o0 + i) * 3); ext[(o0 + i) * 2 + 1] = tp; } for (const k of g.index.array) idx.push(k + o0); o0 += p.count; }
+    // ---- posa e grava
+    const H = Math.ceil(NQ * nT / LT), tp = new Uint16Array(LT * H * 4), tn = new Uint16Array(LT * H * 4), hf = THREE.DataUtils.toHalfFloat, rep = new Map(); for (const o of Object.values(O)) rep.set(o, [o.quaternion.clone(), o.position.clone()]);
+    const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), pA = V3(), pB = V3(), dr = V3(), K = {
+      aplica(o, r) { o.getWorldQuaternion(q1); q1.premultiply(r); o.parent.getWorldQuaternion(q2); o.quaternion.copy(q2.invert().multiply(q1)); o.updateMatrixWorld(true); },
+      mira(n, f, x, y, z) { const o = O[n]; o.getWorldPosition(pA); O[f].getWorldPosition(pB); K.aplica(o, new THREE.Quaternion().setFromUnitVectors(pB.sub(pA).normalize(), dr.set(x, y, z).normalize())); },
+      gira(n, e, a) { K.aplica(O[n], new THREE.Quaternion().setFromAxisAngle(e, a)); }, deita(s) { grupo.rotation.x = s * PI / 2; grupo.updateMatrixWorld(true); K.deitado = true; } };
+    const si = G.attributes.skinIndex, sw = G.attributes.skinWeight, P = new Float32Array(nT * 3), N = new Float32Array(nT * 3), m4 = new THREE.Matrix4(); let q = 0;
+    for (const nome in POSES) { const [n, f] = POSES[nome];
+      for (let i = 0; i < n; i++, q++) {
+        for (const [o, r] of rep) { o.quaternion.copy(r[0]); o.position.copy(r[1]); } grupo.rotation.x = 0; K.deitado = false; grupo.updateMatrixWorld(true); f(K, i / n); grupo.updateMatrixWorld(true); corpo.skeleton.update();
+        const bm = corpo.skeleton.boneMatrices; let yMin = 1e9, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+        for (let j = 0; j < nC; j++) { const X = lp[j * 3], Y = lp[j * 3 + 1], Z = lp[j * 3 + 2], a = ln[j * 3], c = ln[j * 3 + 1], d = ln[j * 3 + 2]; let x = 0, y = 0, z = 0, r = 0, s = 0, u = 0;
+          for (let k = 0; k < 4; k++) { const w = sw.array[j * 4 + k] * (sw.normalized ? (sw.array instanceof Uint8Array ? 1 / 255 : 1 / 65535) : 1); if (!w) continue; const e = si.array[j * 4 + k] * 16;
+            x += w * (bm[e] * X + bm[e + 4] * Y + bm[e + 8] * Z + bm[e + 12]); y += w * (bm[e + 1] * X + bm[e + 5] * Y + bm[e + 9] * Z + bm[e + 13]); z += w * (bm[e + 2] * X + bm[e + 6] * Y + bm[e + 10] * Z + bm[e + 14]);
+            r += w * (bm[e] * a + bm[e + 4] * c + bm[e + 8] * d); s += w * (bm[e + 1] * a + bm[e + 5] * c + bm[e + 9] * d); u += w * (bm[e + 2] * a + bm[e + 6] * c + bm[e + 10] * d); }
+          P[j * 3] = x; P[j * 3 + 1] = y; P[j * 3 + 2] = z; const l = Math.hypot(r, s, u) || 1; N[j * 3] = r / l; N[j * 3 + 1] = s / l; N[j * 3 + 2] = u / l;
+          if (y < yMin) yMin = y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+        m4.multiplyMatrices(O.Head.matrixWorld, hInv); for (let j = nC; j < nT; j++) { v.fromArray(bind, j * 3).applyMatrix4(m4).toArray(P, j * 3); v.fromArray(nor, j * 3).transformDirection(m4).toArray(N, j * 3); }
+        const dx = K.deitado ? (x0 + x1) / 2 : 0, dz = K.deitado ? (z0 + z1) / 2 : 0;                    // pé (ou o corpo deitado) sempre encostado no chão
+        for (let j = 0, k = q * nT * 4; j < nT; j++, k += 4) { tp[k] = hf(P[j * 3] - dx); tp[k + 1] = hf(P[j * 3 + 1] - yMin); tp[k + 2] = hf(P[j * 3 + 2] - dz); tn[k] = hf(N[j * 3]); tn[k + 1] = hf(N[j * 3 + 1]); tn[k + 2] = hf(N[j * 3 + 2]); }
+        await respira(); } }
+    const tex = a => { const t = new THREE.DataTexture(a, LT, H, THREE.RGBAFormat, THREE.HalfFloatType); t.needsUpdate = true; return t; };
+    // ---- versões leves: junta os pontos vizinhos (na pose T) em um só
+    const geo = passo => {
+      const g = new THREE.BufferGeometry(); let lista = null, ix = idx;
+      if (passo) { const cel = new Map(), de = new Int32Array(nT), soma = [];
+        for (let i = 0; i < nT; i++) { const x = bind[i * 3], y = bind[i * 3 + 1], z = bind[i * 3 + 2], mao = Math.abs(x) > T.M.sx || y > yH ? 0.75 : 1, p = passo * mao, c = [ext[i * 2 + 1], x > 0 ? 1 : 0, Math.floor(Math.abs(x) / p), Math.floor(y / p), Math.floor((z + 1) / p)].join(); let k = cel.get(c); if (k === undefined) { k = soma.length; cel.set(c, k); soma.push([0, 0, 0, 0, 0, 0, 0, []]); }
+          de[i] = k; const s = soma[k]; s[0]++; s[1] += x; s[2] += y; s[3] += z; s[4] += cor[i * 3]; s[5] += cor[i * 3 + 1]; s[6] += cor[i * 3 + 2]; s[7].push(i); }
+        lista = soma.map(s => { let m = 1e9, r = 0; for (const i of s[7]) { const d = Math.hypot(bind[i * 3] - s[1] / s[0], bind[i * 3 + 1] - s[2] / s[0], bind[i * 3 + 2] - s[3] / s[0]); if (d < m) { m = d; r = i; } } return r; });
+        const vis = new Set(); ix = []; for (let i = 0; i < idx.length; i += 3) { const a = de[idx[i]], c = de[idx[i + 1]], d = de[idx[i + 2]]; if (a === c || c === d || a === d) continue; const k = [a, c, d].sort((p, q) => p - q).join(); if (vis.has(k)) continue; vis.add(k); ix.push(a, c, d); }
+        const cm = new Float32Array(lista.length * 3); soma.forEach((s, i) => cm.set([s[4] / s[0], s[5] / s[0], s[6] / s[0]], i * 3)); g.setAttribute("aCor", new THREE.BufferAttribute(cm, 3)); }
+      const n = lista ? lista.length : nT, pega = (a, t) => { if (!lista) return a; const s = new Float32Array(n * t); lista.forEach((i, k) => { for (let j = 0; j < t; j++) s[k * t + j] = a[i * t + j]; }); return s; };
+      g.setAttribute("position", new THREE.BufferAttribute(pega(bind, 3), 3)); g.setAttribute("normal", new THREE.BufferAttribute(pega(nor, 3), 3)); g.setAttribute("uv", new THREE.BufferAttribute(pega(uv, 2), 2)); g.setAttribute("aExt", new THREE.BufferAttribute(pega(ext, 2), 2));
+      g.setAttribute("aVid", new THREE.BufferAttribute(Float32Array.from({ length: n }, (_, i) => lista ? lista[i] : i), 1)); g.setIndex(ix); return g; };
+    return { T, R, nT, tPos: tex(tp), tNor: tex(tn), geos: [geo(0), geo(0.036), geo(0.06), geo(0.11)], yH, fem: tipo[0] === "f" };
+  }
+  function material(D, leve, tPes) {
+    const mat = new THREE.MeshStandardMaterial({ map: leve ? null : D.R.pele, roughness: 0.72, side: leve ? THREE.FrontSide : THREE.DoubleSide }), M = D.T.M;
+    mat.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, { uTp: { value: D.tPos }, uTn: { value: D.tNor }, uPes: { value: tPes }, uNV: { value: D.nT }, uT: PRAIA.t, uYH: { value: D.yH }, uMd: { value: new THREE.Vector4(M.yP, M.yN, M.yJoe, M.sx) }, uAY: { value: M.ay } });
+      const vs = `attribute vec2 aExt; attribute float aVid; attribute float aId; ${leve ? "attribute vec3 aCor; varying vec3 vCorV;" : ""} uniform highp sampler2D uTp, uTn, uPes; uniform float uNV, uT, uYH, uAY; uniform vec4 uMd; varying vec3 vB; varying vec2 vExt; flat varying vec4 vP1, vP2, vP3, vP4;
+        vec3 leTex(highp sampler2D t, float q) { int i = int(q) * int(uNV) + int(aVid + 0.5); return texelFetch(t, ivec2(i % ${LT}, i / ${LT}), 0).xyz; }`;
+      const roupa = `
+        float axP = abs(vB.x), troP = 1.0 - smoothstep(uMd.w * 0.86, uMd.w * 1.0, axP) * step(uAY - 0.16, vB.y), corP = 1.0 - step(0.5, vExt.y);
+        float cinP = uMd.x + ${D.fem ? "0.085" : "0.06"}, barP = ${D.fem ? "uMd.x - 0.2" : "uMd.z + 0.1 * vP4.w"};
+        float shoP = corP * troP * smoothstep(barP - 0.006, barP, vB.y) * (1.0 - smoothstep(cinP, cinP + 0.01, vB.y))${D.fem ? " * step(0.5, mod(vP2.w, 2.0))" : ""};
+        float golaP = uMd.y - 0.03 + 0.07 * smoothstep(0.05, 0.12, axP), temP = step(1.5, vP2.w), manP = mix(uMd.w * 0.8, uMd.w * 1.75, step(2.5, vP2.w)) ;
+        float camP = temP * corP * smoothstep(${D.fem ? "mix(uMd.x - 0.05, cinP - 0.03, step(2.5, vP2.w))" : "cinP - 0.07"} - 0.006, ${D.fem ? "mix(uMd.x - 0.05, cinP - 0.03, step(2.5, vP2.w))" : "cinP - 0.07"}, vB.y) * (1.0 - smoothstep(golaP - 0.008, golaP, vB.y) * (1.0 - smoothstep(uMd.w * 0.8, uMd.w * 0.95, axP))) * (1.0 - smoothstep(manP - 0.008, manP, axP));`;
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + vs)
+        .replace("#include <beginnormal_vertex>", `int iP = int(aId + 0.5); vec4 P0 = texelFetch(uPes, ivec2(0, iP), 0); vP1 = texelFetch(uPes, ivec2(1, iP), 0); vP2 = texelFetch(uPes, ivec2(2, iP), 0); vP3 = texelFetch(uPes, ivec2(3, iP), 0); vP4 = texelFetch(uPes, ivec2(4, iP), 0);
+          float fQ = mod(uT * P0.z + P0.w, P0.y), q0 = floor(fQ), q1 = mod(q0 + 1.0, P0.y), kQ = fQ - q0; q0 += P0.x; q1 += P0.x;
+          vec3 objectNormal = ${leve > 2 ? "leTex(uTn, q0)" : "normalize(mix(leTex(uTn, q0), leTex(uTn, q1), kQ))"};`)
+        .replace("#include <begin_vertex>", `vec3 transformed = ${leve > 2 ? "leTex(uTp, q0)" : "mix(leTex(uTp, q0), leTex(uTp, q1), kQ)"}; vB = position; vExt = aExt; ${leve ? "vCorV = aCor;" : ""}
+          { ${roupa} float ycP = (vB.y - uMd.x) / (uMd.y - uMd.x);
+            transformed += objectNormal * (shoP * (${D.fem ? "0.007" : "0.012 + 0.016 * (1.0 - smoothstep(barP, barP + 0.2, vB.y))"}) + camP * (0.006 + 0.012 * (1.0 - smoothstep(cinP - 0.05, cinP + 0.2, vB.y))) * mix(0.25, 1.0, step(2.5, vP2.w)${D.fem ? "" : " + step(1.5, vP2.w) * step(vP2.w, 2.5)"})
+              + corP * (vExt.x * ${D.fem ? "0.002" : "0.008"} + vP1.w * 0.011 * step(vB.y, uMd.y) * smoothstep(0.1, 0.25, vB.y) * (1.0 - smoothstep(uMd.w * 2.6, uMd.w * 3.1, axP)) + max(vP1.w, 0.0) * 0.03 * exp(-pow((ycP - 0.28) / 0.22, 2.0)) * troP * smoothstep(-0.02, 0.06, vB.z)));
+            if (vExt.y > 1.5 && abs(vExt.y - vP3.w) > 0.4) transformed = vec3(0.0); }`);
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\n uniform float uYH, uAY; uniform vec4 uMd; varying vec3 vB; varying vec2 vExt; flat varying vec4 vP1, vP2, vP3, vP4; ${leve ? "varying vec3 vCorV;" : ""}\n` + GLSL_TECIDO)
+        .replace("#include <map_fragment>", `${leve ? "vec3 c0 = vCorV;" : "vec3 c0 = texture2D(map, vMapUv).rgb;"} ${roupa}
+          { vec3 cP = c0 * vP1.rgb; float l0 = dot(c0, vec3(0.3, 0.55, 0.15));
+            ${D.fem ? `float bk = smoothstep(0.015, 0.07, c0.b - c0.g) * step(vB.y, uMd.y) * step(axP, uMd.w); cP = mix(cP, mix(vP2.rgb * 0.85, vP2.rgb * 0.5 + 0.42, smoothstep(0.12, 0.45, c0.g) * 0.7), bk);
+            cP = mix(cP, vP4.rgb * clamp(l0 / 0.2, 0.25, 2.2), clamp(vExt.x, 0.0, 1.0));` : `cP = mix(cP, vP4.rgb * (0.6 + 0.7 * nT3(vB * vec3(300.0, 120.0, 200.0))), clamp(vExt.x, 0.0, 1.0) * 0.88);`}
+            float panoP = max(shoP, camP);
+            cP = mix(cP, vP3.rgb * mix(1.0, 0.72, step(0.8, fract(vB.y * 9.0 + vB.x * 1.5)) * step(0.5, fract(vP4.r * 91.0))), shoP); cP = mix(cP, vP2.rgb, camP);
+            ${leve > 1 ? "" : "if (panoP > 0.01) cP *= mix(1.0, 0.78 + 0.3 * dobras(vB), panoP);"}
+            if (vExt.y > 0.5) cP = vExt.y < 1.5 ? vP4.rgb * (0.55 + 0.9 * nT3(vB * vec3(150.0, 14.0, 150.0))) : vExt.y < 2.5 ? vec3(0.72, 0.55, 0.32) * (0.75 + 0.35 * nT3(vB * 160.0)) * mix(1.0, 0.3, step(abs(vB.y - uYH - 0.155), 0.012)) : vP3.rgb;
+            diffuseColor.rgb = min(cP, vec3(0.74)); }`);
+    };
+    mat.customProgramCacheKey = () => "praia-" + D.fem + "-" + leve; return mat;
+  }
+  const _q = new THREE.Quaternion(), _p = V3(), _e = V3(), _m = new THREE.Matrix4(), _fr = new THREE.Frustum(), _bola = new THREE.Sphere(V3(), 1.3);
+  PRAIA.iniciar = async () => {
+    const pega = a => a[Math.floor(rnd(0, a.length))], N = pessoas.length, dados = new Float32Array(5 * N * 4), cc = new THREE.Color();
+    const TONS = [[1.04, 0.98, 0.94], [0.95, 0.87, 0.8], [0.84, 0.72, 0.63], [0.7, 0.56, 0.47], [0.52, 0.39, 0.31], [0.38, 0.27, 0.21], [0.9, 0.8, 0.71]], CAB = [0x15100c, 0x1c130d, 0x2b1b10, 0x3a2414, 0x0c0c0c, 0x6b4a28, 0x8a6a3c], EMPE = ["parado", "cintura", "olhaMar", "celular", "parado"], SENT = ["senta", "abraca", "esticada"], DEIT = ["costas", "brucos", "lendo"];
+    const tPes = new THREE.DataTexture(dados, 5, N, THREE.RGBAFormat, THREE.FloatType);
+    pessoas.forEach((p, i) => {
+      p.corpo = rnd() < 0.5 ? "m" : rnd() < 0.6 ? "fl" : "f"; const m = p.corpo === "m";
+      p.pose ||= p.tipo === "anda" ? "anda" : p.tipo === "agua" ? "agua" : p.tipo === "deitado" ? pega(DEIT) : p.tipo === "senta" ? pega(SENT) : pega(EMPE);
+      const [b0, n] = BASE[p.pose], fps = p.pose === "anda" ? n * Math.abs(p.vel) / (1.32 * p.esc) : p.pose === "altinha" ? n / 3.2 : p.pose === "conversa" || p.pose === "ri" ? rnd(1.6, 2.6) : p.pose === "agua" ? rnd(1.6, 2.4) : rnd(0.4, 0.8);
+      const roupa = m ? (p.tipo === "deitado" || p.tipo === "agua" ? 1 : pega([1, 1, 1, 2, 3])) : p.tipo === "deitado" || p.tipo === "agua" ? pega([0, 0, 0, 2]) : pega([0, 0, 1, 1, 2, 3]), chap = p.tipo === "agua" || p.pose === "brucos" || p.pose === "costas" || p.pose === "altinha" ? 0 : rnd() < 0.2 ? 3 : rnd() < 0.2 ? 2 : 0;
+      const tom = pega(TONS).map((v, k) => v * [0.97, 0.9, 0.84][k]), k = i * 20, poe = (o, c, w) => { cc.set(c); dados.set([cc.r, cc.g, cc.b, w], k + o); };
+      dados.set([b0, n, fps, p.pose === "altinha" ? p.fq * n : rnd(0, n)], k); dados.set([...tom, rnd(-0.5, 1.2)], k + 4); poe(8, pega(m ? ROUPAS : ROUPAS.filter(c => c !== 0xff7f50)), roupa); poe(12, pega(m ? [0x1d3557, 0x111111, 0xe63946, 0x2a9d8f, 0x3a86ff, 0xf1c40f, 0x5c6b4a, 0xff7f50] : [0x3b5a80, 0x8fb0cc, 0xf4f4f4, 0x111111, 0xc9b28a]), chap); poe(16, pega(CAB), rnd(0.2, 1.4));
+    });
+    tPes.needsUpdate = true;
+    for (const t of ["m", "f", "fl"]) { const D = PRAIA.tipos[t] = await gravar(t), n = pessoas.filter(p => p.corpo === t).length; if (!n) continue;
+      D.malhas = D.geos.map((g, k) => { g.setAttribute("aId", new THREE.InstancedBufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage)); const im = new THREE.InstancedMesh(g, material(D, k, tPes), n); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.count = 0; scene.add(im); return im; }); }
+    { // sombra macia no chão e a bola da altinha
+      const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, "rgba(0,0,0,.62)"); r.addColorStop(0.5, "rgba(0,0,0,.3)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+      PRAIA.sombra = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), N); PRAIA.sombra.frustumCulled = false; PRAIA.sombra.count = 0; scene.add(PRAIA.sombra);
+      PRAIA.bolas = RODAS.map(r => { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 2), new THREE.MeshStandardMaterial({ color: 0xffc21a, roughness: 0.5 })); scene.add(b); return b; }); }
+    PRAIA.ok = true;
+  };
+  const perto = [];
+  PRAIA.atualizar = dt => {
+    PRAIA.t.value = (PRAIA.t.value + dt) % 7200; for (const p of pessoas) if (p.tipo === "anda") { p.x += p.vel * dt; if (p.x > 110) p.vel = -Math.abs(p.vel); if (p.x < -760) p.vel = Math.abs(p.vel); p.rot = p.vel > 0 ? PI / 2 : -PI / 2; }
+    if (!PRAIA.ok) return;
+    const c = camera.position, cheio = qualidade === "ultra" ? 16 : qualidade === "alta" ? 8 : 3; camera.updateMatrixWorld(); _fr.setFromProjectionMatrix(_m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); perto.length = 0; for (const t in PRAIA.tipos) for (const m of PRAIA.tipos[t].malhas || []) m.count = 0; let ns = 0;
+    pessoas.forEach((p, i) => { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz, c.y); p.d = d; _bola.center.set(p.x, areiaY(p.z) + 0.9, p.z); if (!_fr.intersectsSphere(_bola)) { p.nivel = -1; return; } p.nivel = d < 26 ? 1 : d < 75 ? 2 : 3; if (d < 15) perto.push(p); });
+    perto.sort((a, b) => a.d - b.d); for (let i = 0; i < Math.min(cheio, perto.length); i++) perto[i].nivel = 0;
+    pessoas.forEach((p, i) => { if (p.nivel < 0) return; const m = PRAIA.tipos[p.corpo].malhas[p.nivel], y = areiaY(p.z) + (p.tipo === "deitado" ? 0.03 : p.tipo === "agua" ? Math.min(0, (p.z - 154) * 0.022) : 0), k = m.count++;
+      _m.compose(_p.set(p.x, y, p.z), _q.setFromAxisAngle(eY, p.rot), _e.setScalar(p.esc)); m.setMatrixAt(k, _m); m.geometry.attributes.aId.setX(k, i);
+      if (p.d < 70 && p.tipo !== "agua") { const s = p.tipo === "deitado" ? [0.95, 2.1] : p.tipo === "senta" ? [1.1, 1.5] : [0.85, 0.85]; _m.compose(_p.set(p.x, y + 0.012, p.z + (p.tipo === "deitado" ? 0 : 0.05)), _q, _e.set(s[0], 1, s[1])); PRAIA.sombra.setMatrixAt(ns++, _m); } });
+    for (const t in PRAIA.tipos) for (const m of PRAIA.tipos[t].malhas || []) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; m.geometry.attributes.aId.needsUpdate = true; }
+    PRAIA.sombra.count = ns; PRAIA.sombra.instanceMatrix.needsUpdate = true;
+    RODAS.forEach((r, i) => { const u = PRAIA.t.value / 0.8 % 4, a = Math.floor(u), k = u - a, P = r.p, A = P[a], B = P[(a + 1) % 4], px = q => q.x + (r.x - q.x) * 0.26, pz = q => q.z + (r.z - q.z) * 0.26;   // a bola sai do pé de um e chega no pé do próximo
+      PRAIA.bolas[i].position.set(lerp(px(A), px(B), k), areiaY(r.z) + 0.52 + 4 * 1.5 * k * (1 - k), lerp(pz(A), pz(B), k)); PRAIA.bolas[i].rotation.x += dt * 5; });
+  };
+  setTimeout(() => PRAIA.iniciar().catch(e => console.warn("gente da areia:", e)), 1500);          // depois do surfista, pra não atrasar o começo
 }
 /* NADADEIRAS: sapata no pé e pala larga, presas no osso do pé (e a braçadeira da cordinha no braço direito) */
 const texPeixe = (() => {                                   // emblema alvinegro em homenagem ao Peixe (desenho nosso: escudo listrado, faixa e peixinho)
@@ -7981,7 +8121,7 @@ comecar(false);                                                     // sem menu:
 atualizarPlacar();
 setTimeout(() => toast("⚙️ Configurações no canto de cima", "#bfe9ff"), 1800);
 
-window.visurf3d = { BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
+window.visurf3d = { BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, PRAIA, pessoas, RODAS, renderer, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
   get fila() { return fila; }, get passadas() { return passadas; }, proximaOnda, rede: { ler: aplicarOndaRede, ser: netSerializarOnda },
   render: () => composer.render(), abrirConfig, fecharConfig, escolherCamera, get modoCam() { return modoCam; }, linhasSerie: () => [U_SERIE_Z.value.toArray(), U_SERIE_A.value.toArray()], get ondasPegas() { return ondasPegas; }, get notas() { return notasSessao; }, get estado() { return estado; }, npcs, gaivotas, bote, falar, npcReage, PAPOS, FALAS, JOG, PEIXES, fundoMar, BRANCO, bores, GALERA, escolherSurfista, solta, caixote, tomarNaCabeca, aplicarQualidade, get qualidade() { return qualidade; }, U_MOLHADO, grade, luzSol, get emAula() { return emAula; }, set teste(v) { pausado = v; },
   pedirManobra, manobraDaVez, get rastro() { return rastro; },

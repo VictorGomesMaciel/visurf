@@ -2341,13 +2341,15 @@ const NATAL = (() => {
   pec.push([esf, 0x8a5a2e, [-0.95, 1.65, 0], [0, 0, 0.2], [0.62, 0.75, 0.58]], [cone, 0x8a5a2e, [-1.08, 2.45, 0], [0, 0, 0.2], [0.22, 0.4, 0.22]]);                       // saco
   [[0x2a9d5a, -0.6, 2.2, 0.3], [0x2b6fd0, -0.75, 2.3, -0.28], [0xf2c14e, -1.25, 2.2, 0.32]].forEach(([c, x, y, z], i) => pec.push([cx, c, [x, y, z], [0.3, i, 0.2], [0.36, 0.36, 0.36]], [cx, BR, [x, y, z], [0.3, i, 0.2], [0.38, 0.07, 0.38]]));
   // PAPAI NOEL sentado, segurando as rédeas
+  const iN = pec.length, surfandoNoel = localStorage.getItem("visurf3d-surfista") === "noel";      // se ele está na água, o trenó voa só com as renas
   pec.push([esf, VM, [0.05, 1.5, 0], [0, 0, 0], [0.46, 0.56, 0.48]], [cil, 0x1c1a18, [0.05, 1.36, 0], [0, 0, 0], [0.475, 0.12, 0.49]], [cx, OU, [0.52, 1.36, 0], [0, 0, 0], [0.05, 0.16, 0.2]], [cx, BR, [0.44, 1.65, 0], [0, 0, 0.15], [0.1, 0.5, 0.12]],
     [esf, PE, [0.12, 2.2, 0], [0, 0, 0], [0.25, 0.27, 0.25]], [esf, BR, [0.25, 2.0, 0], [0, 0, 0.3], [0.24, 0.34, 0.25]], [esf, BR, [0.36, 2.14, 0.08], [0.5, 0, 0], [0.07, 0.05, 0.13]], [esf, BR, [0.36, 2.14, -0.08], [-0.5, 0, 0], [0.07, 0.05, 0.13]], [esf, 0xe07a68, [0.39, 2.22, 0], [0, 0, 0], [0.055, 0.055, 0.055]],
     [cil, BR, [0.1, 2.38, 0], [0, 0, 0], [0.27, 0.11, 0.27]], [cone, VM, [0.02, 2.65, 0], [0, 0, 0.35], [0.24, 0.56, 0.24]], [esf, BR, [-0.13, 2.9, 0], [0, 0, 0], [0.1, 0.1, 0.1]], [esf, 0x161616, [0.37, 2.27, 0.1], [0, 0, 0], [0.03, 0.035, 0.03]], [esf, 0x161616, [0.37, 2.27, -0.1], [0, 0, 0], [0.03, 0.035, 0.03]]);
   for (const z of [-0.2, 0.2]) pec.push([cil, VM, [0.45, 1.12, z], [0, 0, 1.4], [0.17, 0.7, 0.17]], [esf, 0x1c1a18, [0.85, 1.05, z], [0, 0, 0], [0.18, 0.14, 0.13]]);
   pec.push([cil, VM, [0.42, 1.62, 0.42], [0, 0, 1.2], [0.12, 0.62, 0.12]], [cil, BR, [0.7, 1.52, 0.42], [0, 0, 1.2], [0.14, 0.09, 0.14]], [esf, 0x2c6e3f, [0.79, 1.49, 0.42], [0, 0, 0], [0.11, 0.11, 0.11]]);
+  if (surfandoNoel) pec.length = iN;
   const treno = new THREE.Mesh(junta(pec), mat); g.add(treno);
-  const braco = new THREE.Mesh(junta([[cil, VM, [0, 0.3, 0], [0, 0, 0], [0.12, 0.62, 0.12]], [cil, BR, [0, 0.6, 0], [0, 0, 0], [0.14, 0.09, 0.14]], [esf, 0x2c6e3f, [0, 0.72, 0], [0, 0, 0], [0.12, 0.13, 0.12]]]), mat); braco.position.set(0.05, 1.82, -0.42); g.add(braco);      // este braço acena pra galera
+  const braco = new THREE.Mesh(junta([[cil, VM, [0, 0.3, 0], [0, 0, 0], [0.12, 0.62, 0.12]], [cil, BR, [0, 0.6, 0], [0, 0, 0], [0.14, 0.09, 0.14]], [esf, 0x2c6e3f, [0, 0.72, 0], [0, 0, 0], [0.12, 0.13, 0.12]]]), mat); braco.position.set(0.05, 1.82, -0.42); braco.visible = !surfandoNoel; g.add(braco);      // este braço acena pra galera
   // RENAS: 4 pares; a primeira tem o nariz vermelho aceso
   const galhada = z => [[tubo([[0.98, 1.95, 0.08 * z], [0.86, 2.25, 0.26 * z], [0.95, 2.6, 0.34 * z]], 0.028), 0xd9c3a0, [0, 0, 0]], [tubo([[0.87, 2.22, 0.24 * z], [1.08, 2.36, 0.32 * z], [1.16, 2.52, 0.3 * z]], 0.022), 0xd9c3a0, [0, 0, 0]], [tubo([[0.9, 2.4, 0.3 * z], [0.74, 2.52, 0.38 * z], [0.7, 2.66, 0.38 * z]], 0.02), 0xd9c3a0, [0, 0, 0]], [cone, MA, [0.93, 1.9, 0.2 * z], [1.2 * z, 0, 0], [0.06, 0.24, 0.04]]];
   const gR = junta([[esf, MA, [0, 1.12, 0], [0, 0, 0], [0.7, 0.32, 0.27]], [esf, 0xcdb594, [0.05, 1.0, 0], [0, 0, 0], [0.55, 0.26, 0.22]], [cil, MA, [0.7, 1.5, 0], [0, 0, -0.55], [0.14, 0.72, 0.13]], [esf, MA, [1.0, 1.82, 0], [0, 0, 0], [0.19, 0.16, 0.14]], [cil, MA, [1.2, 1.74, 0], [0, 0, 1.25], [0.09, 0.3, 0.085]], [esf, ESC, [1.36, 1.7, 0], [0, 0, 0], [0.055, 0.055, 0.055]],
@@ -2376,7 +2378,7 @@ const NATAL = (() => {
       const sa = Math.sin(N.a);
       g.position.set(-20 + Math.cos(N.a) * RX, 66 + 10 * sa + 4 * Math.sin(N.t * 0.4), sa * RZ);
       g.rotation.set(0, Math.atan2(-dz, dx), 0); g.rotateZ(Math.cos(N.t * 0.4) * 0.06); g.rotateX(0.1 + Math.sin(N.t * 0.7) * 0.04); g.scale.setScalar(4.6);   // grande: de longe ainda dá pra ver o Papai Noel e as renas
-      if (!N.avisou && N.t > 6 && estado === "remando") { N.avisou = true; toast("🎅 Ho ho ho! Feliz Natal, galera!", "#ff9a9a"); }
+      if (!N.avisou && N.t > 6 && estado === "remando") { N.avisou = true; toast(surfandoNoel ? "🦌 As renas levam os presentes: o Noel veio surfar!" : "🎅 Ho ho ho! Feliz Natal, galera!", "#ff9a9a"); }
       base.forEach(([x, y, z, f], i) => {
         const a = N.t * 8.5 + f, by = y + 0.14 * Math.sin(a) + 0.1 * Math.sin(N.t * 1.3 - x * 0.25), bz = 0.07 * Math.cos(a); q.setFromEuler(e.set(0, 0, bz)); renas.setMatrixAt(i, m.compose(pv.set(x, by, z), q, um));
         for (let k = 0; k < 4; k++) { const fr = k < 2 ? 1 : -1, sw = Math.sin(a + (fr > 0 ? 0 : 2.2) + (k % 2) * 0.45) * 0.85; q.setFromEuler(e.set(0, 0, sw + fr * 0.12)); pernas.setMatrixAt(i * 4 + k, m.compose(pv.set(x + fr * 0.45, by + 0.98 + fr * 0.45 * bz, z + (k % 2 ? 0.14 : -0.14)), q, um)); }
@@ -3130,8 +3132,8 @@ const LINHA = {
   batida: [
     [0.00, { ag: 0.75, px: -0.02, pz: 0,    tor: -0.1,  olh: 0.45, oy: 0.2,   hF: [0.6, 0.85, 0.35],  hT: [-0.55, 0.6, 0.08] }],
     [0.17, { ag: 0.92, px: -0.1,  pz: 0.03, tor: -0.25, olh: 0.85, oy: 0.1,   hF: [0.55, 0.95, 0.3],  hT: [-0.66, 0.7, -0.08] }],   // ARMA: comprime, peso na rabeta, braço de trás lá atrás, olho já embaixo
-    [0.40, { ag: 0.32, px: 0.08,  pz: 0.1,  tor: 0.9,   olh: 0.6,  oy: -0.25, hF: [0.62, 0.66, 0.42], hT: [-0.45, 1.15, 0.25] }],   // CHICOTE: ombros e braço passam na frente, a prancha vem depois
-    [0.60, { ag: -0.2, px: 0.2,   pz: 0.08, tor: 1.0,   olh: 0.4,  oy: -0.35, hF: [0.6, 0.48, 0.46],  hT: [-0.12, 1.2, 0.5] }],     // CHUTE: a perna de trás estica e joga a rabeta por cima da crista
+    [0.40, { ag: 0.32, px: 0.08,  pz: 0.1,  tor: 1.2,   olh: 0.6,  oy: -0.25, hF: [0.62, 0.66, 0.42], hT: [-0.45, 1.15, 0.25] }],   // CHICOTE: ombros e braço passam na frente, a prancha vem depois
+    [0.60, { ag: 0.0, px: 0.2,   pz: 0.08, tor: 1.3,   olh: 0.4,  oy: -0.35, hF: [0.6, 0.48, 0.46],  hT: [-0.12, 1.2, 0.5] }],     // CHUTE: a perna de trás estica e joga a rabeta por cima da crista
     [0.82, { ag: 0.72, px: 0.12,  pz: 0.02, tor: 0.45,  olh: 0.15, oy: -0.2,  hF: [0.66, 0.5, 0.45],  hT: [-0.32, 0.82, 0.45] }],   // o bico cai: peso volta pro pé da frente
     [1.00, { ag: 1.0,  px: 0.04,  pz: 0,    tor: 0.1,   olh: 0.05, oy: -0.05, hF: [0.66, 0.52, 0.42], hT: [-0.4, 0.5, 0.35] }],     // ABSORVE com o joelho
   ],
@@ -3145,16 +3147,42 @@ const LINHA = {
   cavada: [
     [0.00, { ag: 0.8,  px: 0,     pz: 0.02, tor: 0.05,  olh: 0.5,  oy: 0.15,  hF: [0.62, 0.62, 0.4],  hT: [-0.4, 0.48, 0.24] }],
     [0.35, { ag: 1.05, px: -0.05, pz: 0.13, tor: 0.42,  olh: 0.7,  oy: 0.35,  hF: [0.64, 0.86, 0.4],  hT: [-0.36, 0.34, 0.4] }],    // COMPRIME fundo, olhando o lip
-    [0.70, { ag: 0.75, px: 0.05,  pz: 0.1,  tor: 0.62,  olh: 0.55, oy: 0.4,   hF: [0.7, 1.02, 0.36],  hT: [-0.42, 0.5, 0.3] }],     // o braço da frente puxa a curva pra cima
-    [1.00, { ag: 0.2,  px: 0.06,  pz: 0.02, tor: 0.28,  olh: 0.3,  oy: 0.3,   hF: [0.72, 0.92, 0.32], hT: [-0.5, 0.68, 0.22] }],    // ESTENDE subindo
+    [0.70, { ag: 0.6,  px: 0.05,  pz: 0.1,  tor: 0.75,  olh: 0.55, oy: 0.4,   hF: [0.7, 1.02, 0.36],  hT: [-0.42, 0.5, 0.3] }],     // o braço da frente puxa a curva pra cima
+    [1.00, { ag: 0.12, px: 0.06,  pz: 0.02, tor: 0.3,  olh: 0.3,  oy: 0.3,   hF: [0.72, 0.92, 0.32], hT: [-0.5, 0.68, 0.22] }],    // ESTENDE subindo
   ],
 };
-const _lt = { hF: [0, 0, 0], hT: [0, 0, 0] };
-function poseLinha(nome, q) {
+/* CUTBACK inteiro numa linha só (0…0,5 = arco pro lado da espuma · 0,5…1 = troca de borda e volta pro ombro). tor/olh/pz negativos = já abrindo pro outro lado.
+   A cabeça troca de lado primeiro, depois os ombros, e o quadril por último. */
+LINHA.cutback = [
+  [0.00, { ag: 0.5,  px: 0,     pz: 0.02,  tor: 0.2,   olh: 0.7,   oy: 0,     hF: [0.6, 0.74, 0.4],    hT: [-0.52, 0.62, 0.12] }],
+  [0.18, { ag: 0.85, px: -0.03, pz: 0.12,  tor: 0.75,  olh: 0.8,   oy: -0.1,  hF: [0.58, 0.62, 0.52],  hT: [-0.6, 0.74, 0.06] }],    // CRAVA a borda: quadril baixo e pra dentro
+  [0.36, { ag: 0.8,  px: 0.02,  pz: 0.15,  tor: 1.05,  olh: 0.65,  oy: -0.12, hF: [0.5, 0.56, 0.58],   hT: [-0.56, 0.92, 0.12] }],   // tronco torcido até a espuma, braço de trás abre alto
+  [0.50, { ag: 0.4,  px: 0.05,  pz: 0.06,  tor: 0.7,   olh: 0.05,  oy: 0,     hF: [0.6, 0.72, 0.46],   hT: [-0.44, 0.94, 0.28] }],   // ALIVIA: sobe, a cabeça já troca de lado
+  [0.66, { ag: 0.85, px: -0.03, pz: -0.1,  tor: -0.15, olh: -0.7,  oy: 0.2,   hF: [0.66, 0.86, 0.36],  hT: [-0.4, 0.56, 0.34] }],    // outra borda: comprime de novo
+  [0.84, { ag: 0.7,  px: 0.03,  pz: -0.1,  tor: -0.55, olh: -0.55, oy: 0.25,  hF: [0.7, 0.92, 0.3],    hT: [-0.4, 0.48, 0.32] }],    // ombros puxam pro ombro da onda
+  [1.00, { ag: 0.4,  px: 0.04,  pz: -0.02, tor: -0.22, olh: -0.25, oy: 0.1,   hF: [0.66, 0.84, 0.34],  hT: [-0.48, 0.66, 0.24] }],
+];
+// cada pose vira 12 números e a curva passa por elas SEM PARAR (Hermite com inclinação contínua): antes o corpo freava em cada pose e parecia robô
+const _vL = (o, i) => i === 0 ? o.ag : i === 1 ? o.px : i === 2 ? o.pz : i === 3 ? o.tor : i === 4 ? o.olh : i === 5 ? o.oy : i < 9 ? o.hF[i - 6] : o.hT[i - 9];
+for (const n in LINHA) { const L = LINHA[n], N = L.length;
+  for (const K of L) { K.v = []; K.m = []; for (let c = 0; c < 12; c++) K.v.push(_vL(K[1], c)); }
+  for (let i = 0; i < N; i++) for (let c = 0; c < 12; c++) {
+    const a = L[Math.max(i - 1, 0)], b = L[i], d = L[Math.min(i + 1, N - 1)], s1 = i ? (b.v[c] - a.v[c]) / (b[0] - a[0]) : 0, s2 = i < N - 1 ? (d.v[c] - b.v[c]) / (d[0] - b[0]) : 0;
+    b.m[c] = i === 0 ? s2 * 0.6 : i === N - 1 ? s1 * 0.6 : s1 * s2 <= 0 ? 0 : 2 * s1 * s2 / (s1 + s2);   // média harmônica: não passa do ponto
+  } }
+const _ltV = new Float32Array(12), _ltIni = new Float32Array(12), _lt = { hF: [0, 0, 0], hT: [0, 0, 0] };
+function poseLinha(nome, q, dentro = 1, dt = 0) {
   const L = LINHA[nome]; let i = 0; while (i < L.length - 2 && q > L[i + 1][0]) i++;
-  const [ta, a] = L[i], [tb, b] = L[i + 1], u = clamp((q - ta) / (tb - ta), 0, 1), e = u * u * (3 - 2 * u);
-  for (const c of ["ag", "px", "pz", "tor", "olh", "oy"]) _lt[c] = lerp(a[c], b[c], e);
-  for (let c = 0; c < 3; c++) { _lt.hF[c] = lerp(a.hF[c], b.hF[c], e); _lt.hT[c] = lerp(a.hT[c], b.hT[c], e); }
+  const A = L[i], B = L[i + 1], h = B[0] - A[0], u = clamp((q - A[0]) / h, 0, 1), u2 = u * u, u3 = u2 * u;
+  if (KP.linNome !== nome) { KP.linNome = nome; KP.linT = KP.kT > 0.25 ? 0 : 1; _ltIni.set(_ltV); }   // emendou uma manobra na outra: funde as duas poses
+  KP.linT = Math.min(1, KP.linT + dt / 0.22); const f = KP.linT * KP.linT * (3 - 2 * KP.linT);
+  for (let c = 0; c < 12; c++) {
+    let x = (2 * u3 - 3 * u2 + 1) * A.v[c] + (u3 - 2 * u2 + u) * h * A.m[c] + (3 * u2 - 2 * u3) * B.v[c] + (u3 - u2) * h * B.m[c];
+    if (c > 1 && c < 5) x *= dentro;                       // pz, torção e olhar têm lado
+    _ltV[c] = f < 1 ? lerp(_ltIni[c], x, f) : x;
+  }
+  _lt.ag = _ltV[0]; _lt.px = _ltV[1]; _lt.pz = _ltV[2]; _lt.tor = _ltV[3]; _lt.olh = _ltV[4]; _lt.oy = _ltV[5];
+  for (let c = 0; c < 3; c++) { _lt.hF[c] = _ltV[6 + c]; _lt.hT[c] = _ltV[9 + c]; }
   return _lt;
 }
 // valor animado por chaves [tempo, valor] com passagem suave
@@ -3165,13 +3193,13 @@ const _kpF = V3(), _kpT = V3();
 // lin = { nome, q, dentro }: dentro = +1/-1, o lado do corpo (peito/costas) que fica pra dentro da curva
 function atualizarKP(dt, fase, k, ws, lin = null) {
   dt = Math.min(dt, 1 / 30); KP.fase = lin ? lin.nome : fase;
-  KP.kT = lerp(KP.kT, lin ? 1 : 0, 1 - Math.exp(-(lin ? 16 : 6) * dt));
+  KP.kT = lerp(KP.kT, lin ? 1 : 0, 1 - Math.exp(-(lin ? 11 : 6) * dt));
   if (lin) {
-    const p = poseLinha(lin.nome, lin.q), d = lin.dentro;
+    const p = poseLinha(lin.nome, lin.q, lin.dentro, dt);
     _kpF.set(...p.hF); _kpT.set(...p.hT);
     const m = (x, v, alvo, w, z) => { v.addScaledVector(_aux3.subVectors(alvo, x), w * w * dt).addScaledVector(v, -2 * z * w * dt); x.addScaledVector(v, dt); };
     m(KP.hF, KP.hFv, _kpF, 16, 0.65); m(KP.hT, KP.hTv, _kpT, 14, 0.6);                  // braços firmes, mas ainda passam um tiquinho do ponto
-    mola1("tor", p.tor * d, 17, 0.75, dt); mola1("olh", p.olh * d, 20, 0.85, dt); mola1("pz", p.pz * d, 14, 0.8, dt);
+    mola1("tor", p.tor, 17, 0.75, dt); mola1("olh", p.olh, 21, 0.85, dt); mola1("pz", p.pz, 13, 0.85, dt);
     mola1("oy", p.oy, 12, 0.8, dt); mola1("px", p.px, 15, 0.8, dt); mola1("tw", 1, 8, 0.8, dt);
     return p.ag;
   }
@@ -3228,9 +3256,9 @@ function equilibrio(dt) {
 function empurrao(lado, frente) { eq.lamV += lado; eq.muV += frente; }
 const _upTr = V3(), _nTr = V3(), _dTr = V3(), _qTr = new THREE.Quaternion();
 function calcularPose(t) {
-  P.torcao = 0;
+  P.torcao = 0; P.base = (1 - THREE.MathUtils.smoothstep(pose.deitado, 0.1, 0.5)) * (1 - THREE.MathUtils.smoothstep(pose.voa || 0, 0.05, 0.4)) * (1 - (pose.senta || 0));
   // EM PÉ DE VERDADE: o agachamento da mola (0…1,1) vira joelhos dobrados de atleta (0,15…0,75), nunca ajoelhado no deck; no tubo pode ir mais fundo
-  const agM = pose.agacha, tb0 = pose.tubo || 0, agE = lerp(0.15 + clamp(agM, -0.2, 1.1) * 0.62 + Math.min(0.3, Math.abs(estado === "surfando" ? sf.lamC || 0 : 0) * 0.5 * (1 - KP.kT)), agM, tb0);   // curva forte: desce o quadril (como moto: quanto mais inclina, mais compacto)
+  const agM = pose.agacha, tb0 = pose.tubo || 0, agE = lerp(0.03 + clamp(agM, -0.1, 1.1) * 0.6 + Math.min(0.2, Math.abs(estado === "surfando" ? sf.lamC || 0 : 0) * 0.5 * (1 - KP.kT)), clamp(agM, 0, 1.1) * 0.7, tb0);   // curva forte: desce o quadril (como moto: quanto mais inclina, mais compacto)
   const d = pose.deitado, ag = agE, inc = pose.inclina, bo = pose.bomba;
   // em pé (base x = frente da prancha, z = peito)
   // joelhos: "ag" vem da mola (comprime na curva/bomba e estende com rebote); negativo = bem esticado
@@ -3239,8 +3267,8 @@ function calcularPose(t) {
   const vida = Math.sin(t * 1.7) * 0.025;                                 // balanço leve pra nunca ficar "duro"
   const tb = pose.tubo || 0;                                              // postura de tubo: compacto, quadril baixo, peito pra frente e cabeça olhando a saída
   // postura de atleta: quadril BAIXO, joelhos dobrados, peito projetado por cima dos pés (nada de ficar em pé "esticado")
-  const sp = V3(-0.03 * ag, 0.83 - ag * 0.36 - tb * 0.09, 0.03 + ag * 0.1 + inc * 0.12 + tb * 0.04); sp.x += KP.px * KP.on; sp.z += KP.pz * KP.on;
-  const sPeito = V3(0.07 + ag * 0.1 + tb * 0.24, 0.47 - ag * 0.12 - tb * 0.1, 0.12 + ag * 0.17 + clamp(inc, -0.6, 0.6) * 0.14 + tb * 0.05).normalize().multiplyScalar(COMP.coluna).add(sp);
+  const sp = V3(-0.05 - 0.05 * ag, 0.83 - ag * 0.36 - tb * 0.04, 0.03 - ag * 0.17 + inc * 0.12); sp.x += KP.px * KP.on; sp.z += KP.pz * KP.on;
+  const sPeito = V3(0.12 + ag * 0.08 + tb * 0.1, 0.47 - ag * 0.12 - tb * 0.06, 0.12 + ag * 0.3 + clamp(inc, -0.6, 0.6) * 0.14 + tb * 0.05).normalize().multiplyScalar(COMP.coluna).add(sp);
   // braços SOLTOS e baixos: o da frente aponta pra onde ele vai (guia a curva), o de trás fica baixo atrás equilibrando
   const sMaoF = V3(0.66 - ag * 0.08 + gp * 0.1 + gn * 0.08, 0.68 - ag * 0.2 + gp * 0.22 - gn * 0.14 + pb * 0.12 + vida, 0.4 + ag * 0.12 + inc * 0.26 + gn * 0.14);
   const sMaoT = V3(-0.42 + ag * 0.14 + gn * 0.3 - gp * 0.1, 0.6 - ag * 0.3 - gp * 0.22 + gn * 0.26 + pb * 0.1 - vida, 0.3 + ag * 0.16 + inc * 0.1 - gp * 0.06);
@@ -3272,7 +3300,7 @@ function calcularPose(t) {
   const dMaoF = bracada(fase, -0.34), dMaoT = bracada(fase + Math.PI, 0.34);
   P.pelvis.lerpVectors(sp, dp, d); P.peito.lerpVectors(sPeito, dPeito, d);
   P.frente.lerpVectors(V3(0.12, -0.05, 1).normalize(), V3(0, -1, 0.22 * Math.sin(fase + 0.6) * Math.min(1, Math.abs(sf.vRema || 0) + 0.3)), d).normalize();   // o tronco rola de um lado pro outro a cada braçada
-  P.peF.lerpVectors(V3(0.39, 0.05, -0.05), V3(-1.04, 0.1, -0.105), d); P.peT.lerpVectors(V3(-0.42, 0.05, -0.06), V3(-1.04, 0.1, 0.105), d);
+  P.peF.lerpVectors(V3(0.335, 0.05, -0.05), V3(-1.04, 0.1, -0.105), d); P.peT.lerpVectors(V3(-0.35, 0.05, -0.06), V3(-1.04, 0.1, 0.105), d);
   P.maoF.lerpVectors(sMaoF, dMaoF, d); P.maoT.lerpVectors(sMaoT, dMaoT, d);
   P.dirPeF.lerpVectors(V3(0.35, 0, 1), V3(-1, 0.25, 0), d).normalize(); P.dirPeT.lerpVectors(V3(0.15, 0, 1), V3(-1, 0.25, 0), d).normalize();
   P.olhar.lerpVectors(V3(0.85, 0.04 - ag * 0.08 + KP.on * KP.oy * 0.7, 0.45 + inc * 0.3), V3(1, 0.06, 0), d).normalize();
@@ -3292,7 +3320,7 @@ function calcularPose(t) {
     _pivEq.set(0, 0.06, 0.02);
     const kT = KP.kT * KP.on, tw = -lerp(eq.tau, KP.tor, kT) * wEq, la = eq.lam * wEq, mu = eq.mu * wEq;          // (sinal medido: ombros giram PRO LADO da curva, antes da prancha)
     for (const v of [P.peito, P.maoF, P.maoT]) v.sub(P.pelvis).applyAxisAngle(_yEq, tw).add(P.pelvis);      // ombros torcem
-    P.frente.applyAxisAngle(_yEq, tw * 0.38); P.torcao = tw * 0.62;          // o quadril gira MENOS que os ombros: a coluna torce (ombros na frente, quadril atrás)
+    P.torcao = clamp(tw * 0.66, -0.95, 0.95); P.frente.applyAxisAngle(_yEq, tw - P.torcao);          // o quadril gira MENOS que os ombros: a coluna torce (ombros na frente, quadril atrás)
     const ol = -lerp(eq.olh, KP.olh, kT) * wEq; P.olhar.applyAxisAngle(_yEq, tw * 0.3 + ol);   // e a cabeça vai antes de todo mundo
     for (const v of [P.pelvis, P.peito, P.maoF, P.maoT]) v.sub(_pivEq).applyAxisAngle(_xEq, la).applyAxisAngle(_zEq, mu).add(_pivEq);   // corpo inclina sobre os pés
     P.frente.applyAxisAngle(_xEq, la).applyAxisAngle(_zEq, mu); P.olhar.applyAxisAngle(_xEq, la * 0.5);
@@ -3368,8 +3396,19 @@ function inerciaCorpo(t) {
   P.flex = lerp(0.12, IN.flex, IN.vi); P.lat = IN.lat * IN.vi; P.calc = clamp((ag - 0.35) * 0.09, 0, 0.045) * IN.vi;
   IN.ok = true;
 }
+/* A PERNA NÃO É PAU: antes de travar esticada, ela puxa o quadril (e o corpo junto) pra cima dos pés. Joelho em pé fica sempre com pelo menos ~25° */
+function pernasVivas() {
+  const C = WILL.ok && WILL.comp ? WILL.comp : COMP, L = (C.coxa + C.canela) * 0.976, a = L * 0.93;
+  { const lim = lerp(-0.04, 0.22, smoothstepJS(0.52, 0.8, P.pelvis.y)), passou = P.pelvis.z - lim;                  // agachado, o quadril não passa da frente dos pés (senão o joelho encosta no deck)
+    if (passou > 0) P.pelvis.z = lim + 0.05 * (1 - Math.exp(-passou / 0.05)); }
+  for (const k of ["peF", "peT"]) {
+    _iA.subVectors(P.pelvis, P[k]); _iA.y -= 0.09; const D = _iA.length(); if (D <= a) continue;
+    const novo = a + (L - a) * (1 - Math.exp(-(D - a) / (L - a)));   // limite macio
+    _iA.multiplyScalar(novo / D - 1); for (const v of [P.pelvis, P.peito, P.maoF, P.maoT]) v.add(_iA);
+  }
+}
 function aplicarPose(t) {
-  calcularPose(t); inerciaCorpo(t);
+  calcularPose(t); if (estado === "surfando" && pose.deitado < 0.3 && !(pose.voa > 0.1)) pernasVivas(); inerciaCorpo(t);
   if (WILL.ok) { poseModelo(); return; }
   const { corpo: c, tronco, cabeca, quadril, leash } = surfista.userData;
   const eixoY = V3().subVectors(P.peito, P.pelvis).normalize();
@@ -3451,6 +3490,10 @@ const GALERA = [
     top: "lycra", manga: "longa", corTop: 0xf06aa8, corBaixo: 0xf06aa8, corBaixo2: 0xf06aa8, baixo: "biquini", forma: "funboard", corPr: 0xffd75a },
   { id: "marcella", nome: "Marcella", semFoto: true, chama: ["Marcella", "Marcellinha", "Marcella"], tipo: "f", pele: "light", tom: 0.86, cabelo: "Hair_Long", corCab: 0x1a110c,   // pelas fotos: bronzeada, cabelo comprido escuro e ondulado, biquíni amarelo-mostarda
     top: "biquini", corTop: 0xd9b25a, corBaixo: 0xd9b25a, corBaixo2: 0xd9b25a, baixo: "biquini", forma: "funboard", corPr: 0xbfe6ff },
+  // convidado especial: só entra na água quando alguém joga com ele (não faz parte da galera que fica no pico)
+  { id: "noel",    nome: "Papai Noel", especial: true, semFoto: true, avatar: "🎅", chama: ["Papai Noel", "Noel", "bom velhinho"], tipo: "m", pele: "light", tom: 1, cabelo: "Hair_Buzzed", corCab: 0xf4f2ee, barba: true, corBarba: 0xf4f2ee, magro: 0, barriga: 1,
+    top: "lycra", manga: "curta", pelo: true, noel: true, corTop: 0xd0101c, corBaixo: 0xa80d16, corBaixo2: 0xa80d16, baixo: "bermuda", forma: "pranchinha", corPr: 0xfbf8f1,
+    prancha: { forma: "pranchinha", pes: 6.2, quilhas: "tri", estampa: "faixas", cor1: "#fbfaf6", cor2: "#c8141e", corLogo: "#c8141e", logo: "HO HO HO!", img: null } },
 ];
 const JOG = GALERA.find(p => p.id === localStorage.getItem("visurf3d-surfista")) || GALERA[0];
 // cada um da galera tem a SUA prancha guardada (trocar de personagem troca a prancha);
@@ -3462,7 +3505,7 @@ const JOG = GALERA.find(p => p.id === localStorage.getItem("visurf3d-surfista"))
   cfgPrancha = { ...PRANCHA_PADRAO, ...base }; if (!FORMAS[cfgPrancha.forma]) cfgPrancha.forma = "pranchinha";
   montarPrancha(surfista.userData.pranchaG); aplicarFisica();
 }
-const NPCS_GALERA = GALERA.filter(p => p !== JOG);          // na água: SEMPRE só a galera (menos quem você é)
+const NPCS_GALERA = GALERA.filter(p => p !== JOG && !p.especial);          // na água: SEMPRE só a galera (menos quem você é)
 function escolherSurfista(id) { localStorage.setItem("visurf3d-surfista", id); location.reload(); }
 // textos do jogo falam do "Will": troca pelo nome (e pelo gênero) de quem está jogando
 function txtJog(s) {
@@ -3478,7 +3521,7 @@ document.title = txtJog(document.title);
   for (const p of GALERA) {
     const b = document.createElement("button"); b.dataset.surf = p.id; b.title = p.chama.filter((v, i, a) => a.indexOf(v) === i).join(" · ");
     const top = p.top === "nada" ? p.corBaixo : p.corTop;
-    b.innerHTML = `<span class="av" style="background:linear-gradient(150deg, ${hex(top)}, ${hex(p.corPr)})">${p.nome[0]}</span>${p.nome}<span class="eu">${p === JOG ? "você" : ""}</span>`;
+    b.innerHTML = `<span class="av" style="background:linear-gradient(150deg, ${hex(top)}, ${hex(p.corPr)})">${p.avatar || p.nome[0]}</span>${p.nome}<span class="eu">${p === JOG ? "você" : ""}</span>`;
     if (p === JOG) b.className = "ativo";
     // foto do WhatsApp: fotos/<id>.jpg (ou .png/.jpeg/.webp). Sem foto, fica a letra
     { const av = b.querySelector(".av"), exts = ["png", "jpg", "jpeg", "webp"];
@@ -3669,6 +3712,73 @@ function numeroCostas(O, malha, L) {
   const preso = new THREE.Group(); preso.matrixAutoUpdate = false;
   preso.matrix.copy(osso.matrixWorld).invert(); preso.add(pl); osso.add(preso);
 }
+/* ===== PAPAI NOEL: barba comprida, bigode e o gorro, que balança com peso próprio ===== */
+const GORROS = [];
+function vestirNoel(cabecaOsso, malha) {
+  const b = malha.geometry.attributes.aBind, v = V3(), yH = cabecaOsso.getWorldPosition(V3()).y; let zB = -1, yT = 0, zMin = 9, zMax = -9, xM = 0;
+  for (let i = 0; i < b.count; i++) { v.fromBufferAttribute(b, i); const q = v.y - yH; if (q < -0.03 || Math.abs(v.x) > 0.12) continue;
+    if (Math.abs(q - 0.026) < 0.01 && Math.abs(v.x) < 0.012) zB = Math.max(zB, v.z); yT = Math.max(yT, v.y); if (q > 0.11 && q < 0.15) { zMin = Math.min(zMin, v.z); zMax = Math.max(zMax, v.z); xM = Math.max(xM, Math.abs(v.x)); } }
+  const g = new THREE.Group(), branco = new THREE.MeshStandardMaterial({ color: 0xdedad2, roughness: 0.95, vertexColors: true, side: THREE.DoubleSide }), tufo = (a, t) => 0.5 + 0.5 * Math.sin(a * 23 + Math.sin(t * 5 + a * 7) * 1.3);
+  { // BARBA: uma casca que nasce na costeleta, contorna o maxilar e desce até o peito, com mechas
+    const NA = 72, NT = 26, pos = [], cor = [], idx = [];
+    for (let j = 0; j <= NT; j++) for (let i = 0; i <= NA; i++) {
+      const a = (i / NA * 2 - 1) * 1.5, t = j / NT, f = Math.cos(a), lado = 1 - f;
+      const yTopo = lerp(0.014, 0.098, Math.pow(lado, 0.8)), yPonta = lerp(-0.155, -0.045, Math.pow(lado, 1.25)) - 0.012 * tufo(a * 1.7, 3), y = lerp(yTopo, yPonta, t);
+      const cheio = Math.sin(Math.PI * Math.min(1, t * 1.15 + 0.06)), m = tufo(a, t), fino = 1 - 0.3 * Math.pow(t, 2.4);
+      const r = 0.004 + 0.034 * cheio * (0.45 + 0.55 * f) + 0.006 * (m - 0.5) * Math.min(1, t * 4);
+      pos.push(Math.sin(a) * (0.071 + r) * fino, yH + y, lerp(zB - 0.092, zB - 0.002, f) + r * f - 0.018 * t * t); const c = 0.74 + 0.26 * m - 0.12 * (1 - t) * (1 - f); cor.push(c, c, c * 0.985);
+    }
+    for (let j = 0; j < NT; j++) for (let i = 0; i < NA; i++) { const p = j * (NA + 1) + i; idx.push(p, p + NA + 1, p + 1, p + 1, p + NA + 1, p + NA + 2); }
+    const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute("color", new THREE.Float32BufferAttribute(cor, 3)); ge.setIndex(idx); ge.computeVertexNormals(); g.add(new THREE.Mesh(ge, branco));
+    // mechas soltas por cima: quebram o contorno liso
+    const N = 420, me = new THREE.InstancedMesh(new THREE.ConeGeometry(0.0042, 0.034, 5).rotateX(Math.PI), new THREE.MeshStandardMaterial({ color: 0xe6e3dc, roughness: 0.95 }), N), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), c = new THREE.Color(), n = ge.attributes.normal, p = ge.attributes.position, dir = V3();
+    for (let k = 0; k < N; k++) { const j = 3 + Math.floor(Math.random() * (NT - 3)), i = Math.floor(Math.random() * (NA + 1)), q = j * (NA + 1) + i;
+      v.fromBufferAttribute(p, q); dir.fromBufferAttribute(n, q); if (dir.z < 0) dir.negate(); v.addScaledVector(dir, 0.0015); dir.multiplyScalar(0.3).add(V3(rnd(-0.25, 0.25) - v.x * 2, -1, 0)).normalize();
+      const e = rnd(0.6, 1.25); Q.setFromUnitVectors(V3(0, -1, 0), dir); me.setMatrixAt(k, M.compose(v, Q, V3(e, e * rnd(0.8, 1.5), e))); const l = rnd(0.72, 0.98); me.setColorAt(k, c.setRGB(l, l, l * 0.98)); }
+    g.add(me);
+  }
+  for (const s of [-1, 1]) {                               // BIGODE: duas ondas que saem do meio e viram pra fora
+    const cv = new THREE.CatmullRomCurve3([[0.002, 0.046, 0.006], [0.02, 0.044, 0.01], [0.04, 0.032, 0.002], [0.058, 0.026, -0.016], [0.068, 0.034, -0.03]].map(([x, y, z]) => V3(s * x, yH + y, zB + z))), ge = new THREE.TubeGeometry(cv, 20, 1, 10), p = ge.attributes.position, cor = [];
+    for (let i = 0; i < p.count; i++) { const k = Math.floor(i / 11) / 20, c = cv.getPointAt(k), r = 0.0125 * Math.pow(Math.sin(Math.PI * (0.2 + 0.8 * k)), 0.75) + 0.0006, m = 0.5 + 0.5 * Math.sin((i % 11) * 2.5 + k * 9); v.fromBufferAttribute(p, i).sub(c).multiplyScalar(r * (0.88 + 0.24 * m)).add(c); p.setXYZ(i, v.x, v.y, v.z); const l = 0.78 + 0.22 * m; cor.push(l, l, l); }
+    ge.setAttribute("color", new THREE.Float32BufferAttribute(cor, 3)); ge.computeVertexNormals(); g.add(new THREE.Mesh(ge, branco)); }
+  // GORRO: aba felpuda, pano vermelho que tomba pro lado e o pompom na ponta
+  const cz = (zMin + zMax) / 2, rx = xM + 0.013, rz = (zMax - zMin) / 2 + 0.013, yA = yH + 0.128, NR = 18, NS2 = 24;
+  const aba = new THREE.TorusGeometry(1, 0.2, 14, 64), pa = aba.attributes.position, ca = [];
+  for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); const a = Math.atan2(v.y, v.x), d = Math.hypot(v.x, v.y) - 1, m = rnd(0.9, 1.12), z = v.z; pa.setXYZ(i, Math.cos(a) * (rx + d * 0.085 * m), yA + z * 0.115 * m - Math.sin(a) * 0.004 + 0.018 * Math.max(0, Math.sin(a)), cz + Math.sin(a) * (rz + d * 0.085 * m)); const l = rnd(0.8, 1); ca.push(l, l, l * 0.985); }
+  aba.setAttribute("color", new THREE.Float32BufferAttribute(ca, 3)); aba.computeVertexNormals(); g.add(new THREE.Mesh(aba, branco));
+  const pano = new THREE.BufferGeometry(), pp = new Float32Array((NR + 1) * (NS2 + 1) * 3), ii = [];
+  for (let j = 0; j < NR; j++) for (let i = 0; i < NS2; i++) { const p = j * (NS2 + 1) + i; ii.push(p, p + 1, p + NS2 + 1, p + 1, p + NS2 + 2, p + NS2 + 1); }
+  pano.setAttribute("position", new THREE.BufferAttribute(pp, 3)); pano.setIndex(ii);
+  const vm = new THREE.MeshPhysicalMaterial({ color: 0xb00d17, roughness: 0.85, sheen: 0.6, sheenColor: new THREE.Color(0xff5a5a), sheenRoughness: 0.5, side: THREE.DoubleSide }); g.add(new THREE.Mesh(pano, vm));
+  const pg = new THREE.IcosahedronGeometry(0.031, 4), pq = pg.attributes.position, cp = []; for (let i = 0; i < pq.count; i++) { v.fromBufferAttribute(pq, i); const m = 0.9 + 0.2 * Math.abs(Math.sin(v.x * 310) * Math.sin(v.y * 290 + 1) * Math.sin(v.z * 330 + 2)) * 1.6; v.multiplyScalar(m); pq.setXYZ(i, v.x, v.y, v.z); const l = 0.72 + 0.28 * (m - 0.9) / 0.32; cp.push(l, l, l); }
+  pg.setAttribute("color", new THREE.Float32BufferAttribute(cp, 3)); pg.computeVertexNormals(); const pom = new THREE.Mesh(pg, branco); g.add(pom);
+  // linha do meio em repouso: sobe por cima da cabeça e cai pro lado e pra trás
+  const eixo = []; { const c = V3(0, yA + 0.008, cz), d = V3(0.86, 0, -0.5).normalize(), L = 0.33; for (let j = 0; j <= NR; j++) { const t = j / NR; eixo.push(c.clone()); const f = 2.75 * THREE.MathUtils.smoothstep(t, 0.1, 0.8); c.addScaledVector(d, Math.sin(f) * L / NR); c.y += Math.cos(f) * L / NR; } }
+  const preso = new THREE.Group(); preso.matrixAutoUpdate = false; preso.matrix.copy(cabecaOsso.matrixWorld).invert(); preso.add(g); cabecaOsso.add(preso);
+  g.traverse(o => { o.frustumCulled = false; if (o.isMesh) o.castShadow = true; });
+  const G = { preso, pano, pom, eixo, NR, NS: NS2, rx, rz, yT, x: V3(), v: V3(), ok: false }; GORROS.push(G); moldarGorro(G, V3());
+}
+function moldarGorro(G, o) {                                // o = o quanto a ponta saiu do lugar (no espaço da cabeça)
+  const { eixo, NR, NS, rx, rz, pano, pom } = G, p = pano.attributes.position, c = [], T = V3(), A = V3(), B = V3(), X = V3(1, 0, 0);
+  for (let j = 0; j <= NR; j++) { const t = j / NR; c.push(eixo[j].clone().addScaledVector(o, t * t * (3 - 2 * t))); }
+  for (let j = 0; j <= NR; j++) { const t = j / NR; T.subVectors(c[Math.min(j + 1, NR)], c[Math.max(j - 1, 0)]).normalize(); A.copy(X).addScaledVector(T, -X.dot(T)).normalize(); B.crossVectors(T, A);
+    const k = t < 0.32 ? Math.sqrt(Math.max(0, 1 - (t / 0.55) ** 2)) : lerp(0.813, 0.13, Math.pow((t - 0.32) / 0.68, 0.72));
+    for (let i = 0; i <= NS; i++) { const a = i / NS * 6.28318, r = k * (1 + 0.05 * Math.sin(a * 3 + t * 11) * t + 0.03 * Math.sin(a * 5 - t * 17) * t), ca = Math.cos(a) * r * rx, sa = -Math.sin(a) * r * lerp(rz, rx, t);
+      p.setXYZ(j * (NS + 1) + i, c[j].x + A.x * ca + B.x * sa, c[j].y + A.y * ca + B.y * sa, c[j].z + A.z * ca + B.z * sa); } }
+  p.needsUpdate = true; pano.computeVertexNormals(); pom.position.copy(c[NR]);
+}
+const _goA = V3(), _goB = V3(), _goM = new THREE.Matrix4();
+function atualizarGorros(dt) {                              // a ponta é um pesinho preso por mola: fica pra trás nas curvas e balança
+  dt = Math.min(dt, 1 / 30);
+  for (const G of GORROS) {
+    const M = G.preso.matrixWorld; _goA.copy(G.eixo[G.NR]); G.preso.parent.updateWorldMatrix(false, false); _goM.multiplyMatrices(G.preso.parent.matrixWorld, G.preso.matrix); _goA.applyMatrix4(_goM);
+    if (!G.ok || G.x.distanceTo(_goA) > 1.5) { G.x.copy(_goA); G.v.set(0, 0, 0); G.ant = _goA.clone(); G.ok = true; }
+    _goB.subVectors(_goA, G.ant).multiplyScalar(0.93); G.ant.copy(_goA); G.x.add(_goB);                          // quase tudo que a cabeça anda, a ponta anda junto; o resto vira balanço
+    _goB.subVectors(_goA, G.x).multiplyScalar(120); _goB.y -= 1.2; G.v.addScaledVector(_goB, dt).multiplyScalar(Math.exp(-5 * dt)); G.x.addScaledVector(G.v, dt);
+    _goB.subVectors(G.x, _goA); if (_goB.length() > 0.13) { _goB.setLength(0.13); G.x.copy(_goA).add(_goB); }
+    _goA.copy(G.x).applyMatrix4(_goM.invert()).sub(G.eixo[G.NR]); moldarGorro(G, _goA);
+  }
+}
 function oculosNPC(cabecaOsso, malha, cor) {
   // óculos redondos: acha o rosto pelos vértices da cabeça (frente = +z) e prende no osso da cabeça
   const pos = malha.geometry.attributes.position, v = V3(), box = new THREE.Box3(), yH = cabecaOsso.getWorldPosition(V3()).y;
@@ -3735,6 +3845,7 @@ const LOOK_RB = {
   paulo:   { pele: [0.93, 0.86, 0.8], porte: 0, vol: 0.2, cachos: true, volCachos: 1.02, barba: 0.55, rosto: { nariz: 1.1, maxilar: -0.002, queixo: 0.97, boca: 1.05 } },
   enzo:    { pele: [0.99, 0.93, 0.89], porte: -0.55, vol: 0.3, malha: "Hair_Long", barba: 0.28, bigode: 0.95, corBarba: 0x5a3d26, rosto: { nariz: 0.98, maxilar: -0.005, queixo: 1.0, bochecha: -0.004, sobr: 0.002 } },
 };
+LOOK_RB.noel = { pele: [1.06, 0.93, 0.88], porte: 1, vol: 0.7, barba: 1, bigode: 1, rosto: { nariz: 1.16, bochecha: 0.007, maxilar: 0.004, queixo: 1.02, sobr: 0.003 } };
 Object.assign(LOOK_RB, {      // meninas: coque = usa o coque do próprio modelo · maio = maiô inteiro
   monique:  { pele: [0.97, 0.92, 0.88], porte: 0.1, vol: 1.5, rosto: { nariz: 1.05, maxilar: 0.003, queixo: 1.02 } },
   carla:    { pele: [1.02, 0.97, 0.94], porte: 0, vol: 0.2, malha: "Hair_Long", maio: true, rosto: { nariz: 0.96, bochecha: 0.003, sobr: 0.002 } },
@@ -3801,6 +3912,7 @@ async function montarRB(L0) {                               // uma pessoa pronta
   if (K.cachos) cachosWill(O.Head, corpo, !!K.pontas, K.pontas ? null : L.corCab, K.volCachos ?? 1, true);
   if (L.oculos) oculosNPC(O.Head, corpo, L.oculos);
   if (L.numero) numeroCostas(O, corpo, L);
+  if (L.noel) vestirNoel(O.Head, corpo);
   { // ROSTO de cada um: empurra e escala os ossos da face (x = pro lado, y = pra cima, z = pra frente)
     const r = K.rosto || {}, mexe = (n, x, y, z, e) => { const b = O["Bip01_" + n]; if (!b) return; b.position.add(V3(x, y, z).applyQuaternion(b.parent.getWorldQuaternion(new THREE.Quaternion()).invert())); if (e) b.scale.setScalar(e); };
     if (r.nariz) mexe("MNose", 0, 0, (r.nariz - 1) * 0.02, r.nariz);
@@ -3879,13 +3991,28 @@ function dobrar(b, filho, alvoDir) {                       // menor rotação qu
   const q = new THREE.Quaternion().setFromUnitVectors(atual, alvoDir.clone().normalize());
   setQM(b, q.multiply(qM(b, new THREE.Quaternion())));
 }
+/* ARTICULAÇÃO COM MEMÓRIA: o joelho/cotovelo dobra pra "polo". Quando o membro passa apontando pro próprio polo, a conta não tem resposta única e o osso
+   virava 180° de um quadro pro outro (o "estalo"). Aqui o plano da dobra parte de onde estava e caminha até o certo na velocidade de gente. */
+const _pvQ = new THREE.Quaternion(), _pvX = V3();
+function poloFirme(osso, A, T, polo) {
+  const u = osso.userData, dir = V3().subVectors(T, A).normalize(), alvo = polo.clone().addScaledVector(dir, -polo.dot(dir)), certeza = alvo.length() / (polo.length() || 1);
+  const dt = tempo - (u.pvT ?? -9), novo = !u.pvP || dt > 0.25 || dt < 0; u.pvT = tempo;
+  if (certeza > 1e-3) alvo.normalize(); else if (novo) alvo.set(0, 0, 1).addScaledVector(dir, -dir.z).normalize();
+  if (novo) { u.pvP = alvo; u.pvD = dir; u.pvW = 0; return alvo; }
+  const p = u.pvP.applyQuaternion(_pvQ.setFromUnitVectors(u.pvD, dir)); p.addScaledVector(dir, -p.dot(dir)).normalize(); u.pvD = dir;   // acompanha o membro sem torcer
+  if (certeza > 1e-3) {
+    const ang = Math.atan2(_pvX.crossVectors(p, alvo).dot(dir), clamp(p.dot(alvo), -1, 1)), d = Math.min(dt, 1 / 30), k = THREE.MathUtils.smoothstep(certeza, 0.08, 0.55);
+    u.pvW = clamp(u.pvW + (ang * 324 * k - u.pvW * 34) * d, -8, 8); p.applyAxisAngle(dir, u.pvW * d);   // acelera e freia, não dá tranco
+  }
+  return p.clone();
+}
 function poseModelo() {
   poseRig({ g: surfista, O: WILL.ossos, C: WILL.comp, B: WILL.bindQ }, P, pose.deitado * (1 - (pose.senta || 0)));
   // leash: tornozelo de trás até a rabeta
   const lp = surfista.userData.leash.geometry.attributes.position, tz = posM(WILL.ossos.foot_r);
   lp.setXYZ(0, tz.x, tz.y, tz.z); lp.setXYZ(1, (tz.x + FIS.rabetaX) / 2, 0.02, (tz.z + 0.05) / 2); lp.setXYZ(2, FIS.rabetaX, 0.04, 0.05); lp.needsUpdate = true;
 }
-const _qTor = new THREE.Quaternion(), _qTorR = new THREE.Quaternion();
+const _poloB = V3(), _qTor = new THREE.Quaternion(), _qTorR = new THREE.Quaternion();
 const PESO_COL = { spine_01: 0.24, spine_02: 0.34, spine_03: 0.42 };   // a parte de cima das costas curva e torce mais que a lombar
 function poseRig(R, P, deitado) {                          // R = { g: grupo, O: ossos, C: medidas, B: pose T }
   const O = R.O, C = R.C, Y = V3(0, 1, 0), Z = V3(0, 0, 1), G = R.g;
@@ -3920,11 +4047,14 @@ function poseRig(R, P, deitado) {                          // R = { g: grupo, O:
     const quad = posM(O["thigh_" + o]), pe = lado === "F" ? P.peF : P.peT;
     const calc = lado === "T" ? P.calc || 0 : 0, tornoz = pe.clone().add(V3(0, (C.tornoz ?? 0.072) + calc, 0)), joelho = V3();
     const polo = deitado > 0.5 ? V3(0, -1, 0) : lado === "F" ? eixoZ.clone().multiplyScalar(0.75).addScaledVector(eixoX, 0.55).add(V3(0, 0.15, 0)) : eixoX.clone().multiplyScalar(0.85).addScaledVector(eixoZ, 0.4).add(V3(0, 0.1, 0));   // joelho de trás "pra dentro"
+    if (P.base > 0.01) polo.normalize().lerp(_poloB.set(lado === "F" ? 0.42 : 0.4, 0.65, 1).normalize(), P.base);   // o de trás fecha só um pouco pra dentro
+    if (deitado < 0.5) polo.y = Math.max(polo.y, lerp(0.45, polo.y, Math.min(1, deitado * 2)));   // tronco inclinado não derruba o joelho na prancha
+    polo.copy(poloFirme(O["thigh_" + o], quad, tornoz, polo));
     ik(quad, tornoz, C.coxa, C.canela, polo, joelho);
     mirar(O["thigh_" + o], joelho.clone().sub(quad), polo, C.dirCoxa[o], Z);
     dobrar(O["calf_" + o], O["foot_" + o], tornoz.clone().sub(joelho));
     const dp = (lado === "F" ? P.dirPeF : P.dirPeT).clone();
-    const pe3 = O["foot_" + o], bl = O["ball_" + o], plant = (1 - THREE.MathUtils.smoothstep(deitado, 0.3, 0.7)) * (1 - THREE.MathUtils.smoothstep(Math.abs(dp.y), 0.55, 0.8));
+    const pe3 = O["foot_" + o], bl = O["ball_" + o], plant = (1 - THREE.MathUtils.smoothstep(deitado, 0.3, 0.7)) * (1 - THREE.MathUtils.smoothstep(Math.abs(dp.dot(P.upPe || Y)), 0.55, 0.8));
     if (C.frentePe) {
       const pit = calc * 7 * plant, up = (P.upPe || Y).clone(), lat = V3().crossVectors(up, dp).normalize();
       if (plant < 1) {                                       // PÉ NO AR (deitado, sentado, joelhinho): dedos pra onde o pé aponta e o peito do pé virado pra FRENTE do corpo, os dois lados iguais
@@ -3951,9 +4081,9 @@ function poseRig(R, P, deitado) {                          // R = { g: grupo, O:
         const sobe = Math.max(dM.dot(eixoY) + 0.35, 0); dobrar(cl, O["upperarm_" + o], dC.addScaledVector(eixoY, 0.42 * sobe * P.vida).addScaledVector(dM, 0.2 * al * P.vida)); }
     }
     const ombro = posM(O["upperarm_" + o]);
-    const dicaEmPe = V3(0, -1, 0).addScaledVector(eixoZ, -0.4).addScaledVector(eixoX, 0.3 * s);
+    const dicaEmPe = V3().addScaledVector(eixoY, -0.62).addScaledVector(eixoZ, -0.8).addScaledVector(eixoX, 0.4 * s);   // cotovelo pra trás, pra baixo e um pouco pra fora
     const dicaDeitado = V3(0, 0.8, 0).addScaledVector(eixoX, s);
-    const polo = dicaEmPe.lerp(dicaDeitado, deitado), cot = V3();
+    const polo = poloFirme(O["upperarm_" + o], ombro, mao, dicaEmPe.lerp(dicaDeitado, deitado)), cot = V3();
     ik(ombro, mao, C.braco, C.antebraco, polo, cot);
     mirar(O["upperarm_" + o], cot.clone().sub(ombro), polo.clone().negate(), C.dirBraco[o], Z);
     dobrar(O["lowerarm_" + o], O["hand_" + o], mao.clone().sub(cot));
@@ -5243,14 +5373,15 @@ function atualizarSurfista(dt) {
       // a curva em andamento: quanto dela já foi (0…1) escolhe a pose
       let lin = null;
       if (sf.batida) lin = { nome: "batida", q: sf.batida.u, dentro: DIR };
-      else if (sf.rebate) lin = { nome: "cavada", q: clamp(sf.cutQ || 0, 0, 1), dentro: -DIR };                    // bateu na espuma: comprime e abre o corpo pro ombro
+      else if (sf.rebate) lin = { nome: "cutback", q: 0.5 + 0.5 * clamp(sf.cutQ || 0, 0, 1), dentro: DIR };                    // bateu na espuma: comprime e abre o corpo pro ombro
       else if (sf.costas) {                                                                                    // cutback: 1) arco de costas pro ombro, olhando a espuma · 2) troca de borda e volta
         sf.manTipo = null; const c = Math.cos(sf.th);
-        if (sf.cutVolta) { sf.cutQ = Math.max(sf.cutQ, clamp((c + 1) / 1.25, 0, 1)); lin = { nome: "cavada", q: sf.cutQ, dentro: -DIR }; }
-        else if (sf.w < -0.5) lin = { nome: "rasgada", q: clamp(0.45 + 0.35 * -c, 0.45, 0.8), dentro: DIR };
+        if (sf.cutVolta) { sf.cutQ = Math.max(sf.cutQ, clamp((c + 1) / 1.25, 0, 1)); lin = { nome: "cutback", q: 0.5 + 0.5 * sf.cutQ, dentro: DIR }; }
+        else lin = { nome: "cutback", q: 0.5 * clamp((1 - c) / 1.85, 0, 1), dentro: DIR };
       }
+      else if (!sf.noTubo && Math.sin(sf.th) < 0 && Math.cos(sf.th) < 0.45 && sf.w < -0.5) lin = { nome: "cutback", q: 0.5 * clamp((1 - Math.cos(sf.th)) / 1.85, 0, 1), dentro: DIR };   // a rasgada passou do ponto e virou cutback: segue o arco, sem voltar pra pose neutra no meio
       else if (!sf.costas && !sf.noTubo && !sf.rebate && Math.cos(sf.th) > -0.2) {
-        const s = Math.abs(sf.w || 0) > 0.55 && sf.sp > 2.5 ? Math.sign(sf.w) : 0, tipo = s < 0 && sf.v > 0.34 ? "rasgada" : s > 0 && sf.v < 0.62 && sf.th < 1.15 ? "cavada" : null;
+        const s = Math.abs(sf.w || 0) > 0.55 && sf.sp > 2.5 ? Math.sign(sf.w) : 0, tipo = s < 0 && sf.v > (sf.manTipo === "rasgada" ? 0.12 : 0.34) ? "rasgada" : s > 0 && sf.v < 0.62 && sf.th < 1.15 ? "cavada" : null;
         if (tipo !== sf.manTipo) { sf.manT = (sf.manT || 0) + dt; if (tipo ? sf.manT > 0.04 : sf.manT > 0.1) { sf.manTipo = tipo; sf.manTh = sf.th; sf.manQ = 0; sf.manT = 0; } } else sf.manT = 0;
         if (sf.manTipo) {
           const fimTh = sf.manTipo === "cavada" ? 1.05 : -0.95, giroTot = fimTh - sf.manTh;
@@ -5432,8 +5563,15 @@ function aterrissar() {
 function tuboVisual(on) { $("tuboFx").style.opacity = on ? 1 : 0; }
 
 /* =================== onda e câmera =================== */
+/* VELOCIDADE DA ONDA: na água rasa a onda anda a √(g·profundidade), e ela quebra quando a profundidade é ~1,3× a altura. Ou seja: onda grande anda mais rápido
+   e, depois de quebrar, vai freando conforme o fundo sobe até a areia. (60% do valor real, pra viagem na onda grande não ficar curta demais.) */
+const velQuebra = esc => lerp(5.2, Math.sqrt(9.8 * 2.28 * esc * FACE_POR_ESC), 0.6);
+function velOnda() {
+  const chega = smoothstepJS(onda.zQuebra - 12, onda.zQuebra + 6, onda.z), raso = 1 - 0.45 * smoothstepJS(onda.zQuebra + 10, 130, onda.z);
+  return lerp(5.2, velQuebra(onda.esc) * raso, chega);
+}
 function atualizarOnda(dt, ativa = true) {
-  onda.z += onda.vel * dt;
+  onda.vel = velOnda(); onda.z += onda.vel * dt;
   if (!onda.quebrou) {
     onda.altura = alturaCrescendo();   // a onda "cresce" de verdade quando sente o fundo
     if (onda.z >= onda.zQuebra) { onda.quebrou = true; onda.bx = onda.xQuebra; onda.bxB = onda.xQuebra; onda.tQ = 0; if (pesoOnda() > 0.3) { if (ativa) estrondo(pesoOnda()); else splash(0.35, 0.02, 1.3); } }
@@ -6386,7 +6524,7 @@ function vestirNPC(mat, M, L) {
   const u = {
     uCorTop: { value: new THREE.Color(L.corTop || 0) }, uCorManga: { value: new THREE.Color(L.corManga ?? (L.corTop || 0)) }, uCorB: { value: new THREE.Color(L.corBaixo) }, uCorB2: { value: new THREE.Color(L.corBaixo2) },
     uTom: { value: L.tom }, uLycra: { value: L.top === "lycra" ? 1 : 0 }, uBiq: { value: L.top === "biquini" ? 1 : 0 }, uBerm: { value: L.baixo === "bermuda" ? 1 : 0 },
-    uMagro: { value: L.magro ?? (L.tipo === "m" ? 1 : 0.4) }, uBarriga: { value: L.barriga || 0 }, uSuave: { value: L.magro === 0 ? 0 : 1 }, uFaixa: { value: L.faixaTricolor ? 1 : 0 }, uZT: { value: M.zT }, uYBr: { value: M.yBr }, uZBr: { value: M.zBr }, uWtoL: { value: M.wToL }, uYP: { value: M.yP }, uYN: { value: M.yN },
+    uMagro: { value: L.magro ?? (L.tipo === "m" ? 1 : 0.4) }, uBarriga: { value: L.barriga || 0 }, uSuave: { value: L.magro === 0 ? 0 : 1 }, uFaixa: { value: L.faixaTricolor ? 1 : 0 }, uPelo: { value: L.pelo ? 1 : 0 }, uZT: { value: M.zT }, uYBr: { value: M.yBr }, uZBr: { value: M.zBr }, uWtoL: { value: M.wToL }, uYP: { value: M.yP }, uYN: { value: M.yN },
     uYC: { value: M.yC }, uYG: { value: M.yG }, uYB: { value: L.baixo === "bermuda" ? M.yJoe + 0.07 : M.yP - 0.075 }, uYPe: { value: M.yPeito },
     uSX: { value: M.sx }, uAY: { value: M.ay }, uManga: { value: L.manga === "longa" ? M.xMao - 0.03 : L.manga === "regata" ? M.sx * 0.85 : (M.sx + M.xCot) / 2 }, uMolhado: U_MOLHADO, uVento: U_VENTO,
   };
@@ -6399,7 +6537,10 @@ function vestirNPC(mat, M, L) {
                                  + braco * (1.0 - smoothstep(uManga - 0.01, uManga, ax)));      // soma (e não o maior): sem fresta de pele na costura do ombro
       float biq = uBiq * tronco * smoothstep(uYPe - 0.075, uYPe - 0.065, vB.y) * (1.0 - smoothstep(uYPe + 0.045, uYPe + 0.055, vB.y));
       biq = max(biq, uBiq * tronco * step(abs(ax - 0.07), 0.012) * step(uYPe, vB.y) * step(vB.y, uYG + 0.03) * step(0.0, vB.z));   // alcinhas
-      float baixo = smoothstep(uYB - 0.008, uYB, vB.y) * (1.0 - smoothstep(uYC, uYC + 0.012, vB.y)) * tronco * (1.0 - lycra) * uBx;`;
+      float baixo = smoothstep(uYB - 0.008, uYB, vB.y) * (1.0 - smoothstep(uYC, uYC + 0.012, vB.y)) * tronco * (1.0 - lycra) * uBx;
+      float pelo = uPelo * max(max(braco * smoothstep(uManga - 0.052, uManga - 0.046, ax) * (1.0 - smoothstep(uManga - 0.004, uManga + 0.002, ax)),      // manga
+                                   tronco * smoothstep(uYB - 0.006, uYB, vB.y) * (1.0 - smoothstep(uYB + 0.044, uYB + 0.05, vB.y))),                         // barra da bermuda
+                               tronco * lycra * smoothstep(yGo - 0.05, yGo - 0.044, vB.y) * (1.0 - smoothstep(uSX * 0.62, uSX * 0.72, ax)));`;
   const rb = !!L.rb, fem = rb && L.tipo === "f"; u.uBx = { value: 1 };
   if (fem) { u.uSemCoq = { value: L.look.coque ? 0 : 1 }; u.uBiq.value = 0; if (L.look.maio) { u.uLycra.value = 1; u.uManga.value = M.sx * 0.85; } else if (L.top === "biquini") u.uBx.value = 0; }   // biquíni: usa o da própria foto, na cor de cada uma
   if (rb) Object.assign(u, { uCorCab: { value: new THREE.Color(L.corCab) }, uCorBarba: { value: new THREE.Color(L.corBarba ?? L.corCab) }, uYH: { value: L.yCab }, uBarba: { value: L.look.barba ?? (L.barba ? 1 : 0) }, uVolCab: { value: L.look.vol ?? 1 },
@@ -6407,7 +6548,7 @@ function vestirNPC(mat, M, L) {
   if (rb) { u.uCorBarba.value.set(L.look.corBarba ?? L.corBarba ?? L.corCab); u.uTom.value = 1; }
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
-    const decl = (rb ? "uniform vec3 uCorCab; uniform vec3 uCorBarba; uniform float uYH; uniform float uBarba; uniform float uVolCab; uniform vec3 uPele; uniform float uPorte; uniform float uXM; uniform vec4 uFios; varying float vCab;\n" : "") + (fem ? "uniform float uSemCoq;\n" : "") + "uniform float uBx; uniform float uVento; uniform vec3 uCorTop; uniform vec3 uCorManga; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado; uniform float uMagro; uniform float uBarriga; uniform float uSuave; uniform float uFaixa; uniform float uZT; uniform float uYBr; uniform float uZBr; uniform mat3 uWtoL; uniform float uYP; uniform float uYN;";
+    const decl = (rb ? "uniform vec3 uCorCab; uniform vec3 uCorBarba; uniform float uYH; uniform float uBarba; uniform float uVolCab; uniform vec3 uPele; uniform float uPorte; uniform float uXM; uniform vec4 uFios; varying float vCab;\n" : "") + (fem ? "uniform float uSemCoq;\n" : "") + "uniform float uBx; uniform float uPelo; uniform float uVento; uniform vec3 uCorTop; uniform vec3 uCorManga; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado; uniform float uMagro; uniform float uBarriga; uniform float uSuave; uniform float uFaixa; uniform float uZT; uniform float uYBr; uniform float uZBr; uniform mat3 uWtoL; uniform float uYP; uniform float uYN;";
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBind; attribute vec3 aSuave; attribute vec3 aNS; varying vec3 vB;\n" + (rb ? "attribute float aCab;\n" : "") + (fem ? "attribute vec3 aCoqD;\n" : "") + decl + GLSL_TECIDO)
       .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
         objectNormal = normalize(mix(objectNormal, uWtoL * aNS, uSuave));`)
@@ -6415,7 +6556,7 @@ function vestirNPC(mat, M, L) {
         transformed += uWtoL * (aSuave * uSuave);
         vB = aBind; { ${regioes} float solto = lycra * tronco * (1.0 - smoothstep(uYC + 0.02, uYC + 0.2, vB.y)) * 0.9 + baixo * uBerm * (1.0 - smoothstep(uYB, uYB + 0.22, vB.y)) + lycra * braco * smoothstep(uManga - 0.08, uManga, ax) * 0.2;
           float bate = nT3(vB * 11.0 + vec3(uVento * 5.0, uVento * 3.1, -uVento * 4.0));         // o vento bate na barra da camiseta, na manga e na bermuda
-          transformed += normal * (baixo * uBerm * 0.012 + baixo * 0.002 + lycra * 0.004 + biq * 0.003 + solto * (0.004 + 0.016 * bate)); }
+          transformed += normal * (baixo * uBerm * 0.012 + baixo * 0.002 + lycra * 0.004 + biq * 0.003 + solto * (0.004 + 0.016 * bate) + pelo * (0.012 + 0.012 * nT3(vB * 90.0))); }
         ${rb ? `vCab = aCab; ${fem ? "transformed += aCoqD * uSemCoq;" : ""} { float yq = vB.y - uYH; transformed += normal * aCab * uVolCab * (0.003 + 0.013 * smoothstep(0.1, 0.19, yq) + 0.009 * smoothstep(0.08, 0.16, yq) * (nT3(vB * 55.0) - 0.4));
           transformed += normal * uPorte * 0.012 * (1.0 - smoothstep(uYN - 0.03, uYN + 0.03, vB.y)) * (1.0 - smoothstep(uXM - 0.1, uXM - 0.02, abs(vB.x))) * smoothstep(0.1, 0.25, vB.y);      // porte: mais fino ou mais forte
           vec3 qB = vB - vec3(0.0, uYH, 0.0); transformed += normal * uFios.w * 0.012 * smoothstep(0.03, 0.0, qB.y) * smoothstep(0.03, 0.08, qB.z) * smoothstep(-0.03, -0.01, qB.y); }` : ""}   // cabelo com volume em cima
@@ -6453,6 +6594,7 @@ function vestirNPC(mat, M, L) {
         vec3 corB = mix(uCorB, uCorB2, uBerm * step(0.72, fract(vB.y * 8.0 + vB.x * 1.5)));     // bermuda com listras
         diffuseColor.rgb = mix(diffuseColor.rgb, corB * (1.0 - 0.35 * uMolhado), baixo);
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(uCorTop, uCorManga, braco) * 0.8 * (1.0 - 0.22 * uMolhado), max(lycra, biq));
+        if (pelo > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.89, 0.86) * (0.62 + 0.4 * nT3(vB * 150.0) + 0.12 * nT3(vB * 420.0)), pelo);   // pelo branco felpudo
         {   // camisa de time tricolor: faixa horizontal vermelha, branca e preta no peito
           // na frente: vermelho em cima, filete branco, preto embaixo (como a camisa de verdade); atrás fica branca pro número
           float fy = vB.y - uYPe;
@@ -6492,8 +6634,8 @@ async function carregarNPCs() {
   const tex = u => { const t = tl.load(u); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; return t; };
   const peles = {}; if (!rb) for (const t of ["m", "f"]) peles[t] = { dark: tex(ARQ_PELE[t].dark), light: tex(ARQ_PELE[t].light) };
   const tipos = { m: G.m && medirTipo(G.m), f: G.f && medirTipo(G.f) };
-  npcs.forEach((n, i) => {
-    const L = NPCS_GALERA[i], RB = rb && rb[L.id], T = RB || tipos[L.tipo];
+  MOD_NPC.vestir = (n, L, RB) => {
+    const T = RB || tipos[L.tipo];
     const raiz = RB ? RB.raiz : SU.clone(T.cena), O = RB ? RB.O : {}; let corpo = null;
     if (!RB) {
     raiz.traverse(o => { if (o.isBone) O[o.name] = o; if (o.isMesh) { o.frustumCulled = false; if (o.name === T.corpo) corpo = o; } });
@@ -6509,20 +6651,27 @@ async function carregarNPCs() {
     const pr = n.g.children.find(o => o.isMesh && o !== raiz);
     if (pr && L.prancha) { const c = { ...PRANCHA_PADRAO, ...L.prancha }; pr.geometry.dispose(); pr.geometry = geoPranchaCfg(c); pr.material = pr.material.clone(); pr.material.map = texturaPrancha(c); pr.material.vertexColors = temBordaPrancha(c); pr.material.color.set(0xffffff); pr.material.needsUpdate = true; n.L = c.pes * 0.3048; }
     else if (pr) { pr.geometry.dispose(); pr.geometry = geoPranchaCfg({ forma: L.forma, pes: FORMAS[L.forma].padrao }); pr.material.color.set(L.corPr); n.L = FORMAS[L.forma].padrao * 0.3048; }
-  });
+  };
+  npcs.forEach((n, i) => MOD_NPC.vestir(n, NPCS_GALERA[i], rb && rb[NPCS_GALERA[i].id]));
   MOD_NPC.ok = true;
+}
+async function chamarConvidado(id) {                        // alguém entrou online de Papai Noel: o boneco dele só existe enquanto ele estiver na sala
+  if (chamarConvidado.vindo) return; chamarConvidado.vindo = true;
+  try { while (!MOD_NPC.ok) await new Promise(r => setTimeout(r, 500));
+    const L = GALERA.find(p => p.id === id), RB = await montarRB(L), n = Object.assign(criarNPC(0), { id, nome: L.nome, convidado: true });
+    MOD_NPC.vestir(n, L, RB); npcs.push(n); netRecalcular(); } finally { chamarConvidado.vindo = false; }
 }
 carregarNPCs().catch(e => console.warn("NPCs 3D não carregaram, ficam os simples:", e));
 const _alvoN = {}; for (const k of ["pelvis", "peito", "frente", "peF", "peT", "maoF", "maoT", "dirPeF", "dirPeT", "olhar"]) _alvoN[k] = V3();
 function poseNPCModelo(n, dt) {                             // mesmas poses do Will, montadas pro estado do NPC
   const A = _alvoN, t = tempo + n.fase, col = COMP.coluna;
-  let deit = 1;
+  let deit = 1; n.P.base = lerp(n.P.base || 0, n.est === "surfando" ? 1 : 0, 1 - Math.exp(-6 * dt));
   if (n.est === "surfando") {
     deit = 0; const ag = n.agach, vida = Math.sin(t * 1.7) * 0.025;
-    A.pelvis.set(0, 0.8 - ag * 0.27, 0.03 + ag * 0.08);
+    A.pelvis.set(0, 0.8 - ag * 0.27, 0.03 - ag * 0.12);
     A.peito.set(0.06 + ag * 0.06, 0.47 - ag * 0.08, 0.12 + ag * 0.12).normalize().multiplyScalar(col).add(A.pelvis);
     A.frente.set(0.12, -0.05, 1).normalize();
-    A.peF.set(0.36, 0.05, 0.02); A.peT.set(-0.4, 0.05, 0.02);
+    A.peF.set(0.335, 0.05, 0.02); A.peT.set(-0.355, 0.05, 0.02);
     A.maoF.set(0.7 - ag * 0.12, 0.86 - ag * 0.22 + vida, 0.36 + ag * 0.1); A.maoT.set(-0.5 + ag * 0.22, 0.8 - ag * 0.4 - vida, 0.34 + ag * 0.16);
     A.dirPeF.set(0.35, 0, 1).normalize(); A.dirPeT.set(0.15, 0, 1).normalize(); A.olhar.set(0.85, -0.05 - ag * 0.1, 0.45).normalize();
   } else if (n.est === "sentado") {
@@ -6946,6 +7095,7 @@ function passo(dt) {
   atualizarLinhasSerie();
   atualizarSurfista(dt);
   { const desv = equilibrio(dt); if (desv > 1.0 && estado === "surfando" && !modoTreino) caixote("Perdeu o equilíbrio! 😵"); }
+  if (GORROS.length) atualizarGorros(dt);
   U_VENTO.value = (U_VENTO.value + dt * (estado === "surfando" ? 0.6 + sf.sp * 0.16 : 0.5)) % 1000;
   if (surfista.visible) aplicarPose(tempo);
   if (solta.on) { pranchaSolta(dt); superficie(sf.x, sf.z - onda.z); }
@@ -7024,7 +7174,9 @@ function netRecalcular() {
   [...NET.remotos.values()].sort((a, b) => a.p.desde - b.p.desde).forEach(r => {
     const n = npcs.find(n => n.id === r.p.id && !n.remoto); r.n = n || null;
     if (n) { n.remoto = r; if (antes.get(n) !== r) r.novo = true; }
+    else if (GALERA.find(p => p.id === r.p.id)?.especial && !npcs.some(n => n.id === r.p.id)) chamarConvidado(r.p.id).catch(e => console.warn("Convidado não carregou:", e));
   });
+  for (let i = npcs.length - 1; i >= 0; i--) { const n = npcs[i]; if (!n.convidado || n.remoto) continue; scene.remove(n.g); npcs.splice(i, 1); for (let k = GORROS.length - 1; k >= 0; k--) { let o = GORROS[k].preso; while (o && o !== n.g) o = o.parent; if (o) GORROS.splice(k, 1); } }
   npcs.forEach(n => { if (!n.remoto && antes.get(n)) { n.est = "voltando"; n.g.visible = true; } });
   const dup = outros.find(p => p.id === NET.eu.id && (p.desde < NET.desde || (p.desde === NET.desde && p.k < NET.eu.k)));
   if (dup && !NET.duplicado) { chatSistema(`⚠️ Já tem alguém como <b>${netEsc(NET.eu.nome)}</b> na sala. Troque de surfista no ⚙️ pra galera te ver!`); toast(`Já tem um ${NET.eu.nome} na sala!`, "#ffcc4d"); }

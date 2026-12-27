@@ -64,6 +64,7 @@
   #msg { position: fixed; top: 17%; left: 0; right: 0; text-align: center; font-size: clamp(26px, 3.5vw, 50px); padding: 0 14px; font-weight: 850; font-stretch: 118%; letter-spacing: -.035em; line-height: 1.05; text-shadow: 0 2px 3px #0006, 0 4px 28px #000a; pointer-events: none; text-wrap: balance; }
   #msg small { display: table; margin: 10px auto 0; padding: .4em .8em; border-radius: 5px; background: var(--placa); text-shadow: none; font-size: .4em; font-weight: 600; font-stretch: 100%; letter-spacing: 0; line-height: 1.25; }
   #toasts { position: fixed; top: 31%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: 8; }
+  .toast small { display: block; font-size: max(.42em, 13px); font-weight: 600; font-stretch: 100%; letter-spacing: 0; line-height: 1.35; color: #f3f6f2; margin-top: 4px; }
   .toast { font-size: clamp(22px, 3vw, 42px); font-weight: 850; font-stretch: 118%; letter-spacing: -.035em; line-height: 1.08; text-align: center; max-width: 88vw; text-shadow: 0 2px 3px #0007, 0 3px 26px #000b; animation: sobe 1.6s cubic-bezier(.2, .8, .2, 1) forwards; }
   @keyframes sobe { 0% { transform: translateY(22px); opacity: 0 } 14% { transform: none; opacity: 1 } 78% { transform: none; opacity: 1 } 100% { transform: translateY(-14px); opacity: 0 } }
   #remada, #tuboBarra { position: fixed; bottom: calc(26px + var(--mB)); left: 50%; transform: translateX(-50%); width: min(440px, 74vw); pointer-events: none; text-align: center; font-weight: 650; font-size: .96rem; line-height: 1.3; text-shadow: 0 1px 2px #000b, 0 1px 12px #000b; text-wrap: balance; }
@@ -120,7 +121,7 @@
   .galera button::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 48%, #08161bd9); border-radius: 6px; } .galera .no, .galera .eu { position: absolute; z-index: 1; left: 9px; } .galera .no { bottom: 7px; } .galera .eu { top: 8px; font-size: .74rem; font-weight: 750; background: var(--espuma); color: var(--tinta); border-radius: 3px; padding: 1px 6px; } .galera .eu:empty { display: none; } .galera button.ativo { box-shadow: 0 0 0 3px var(--espuma); } .galera button.ativo .eu { background: var(--verm); color: #fff; }
   .ceus button { position: relative; height: 78px; padding: 0 !important; overflow: hidden; background: linear-gradient(var(--c1, #3b6a78), var(--c2, #9cc) 58%, var(--c3, #164) 59%, var(--c4, #0a333a)) !important; color: #fff !important; text-align: left; } .ceus button span { position: absolute; left: 9px; bottom: 7px; right: 6px; font-size: .86rem; font-weight: 700; line-height: 1.1; text-shadow: 0 1px 3px #000b, 0 0 8px #0008; } .ceus button:hover { filter: brightness(1.12); } .ceus button.ativo, .aguas button.ativo { box-shadow: 0 0 0 3px var(--espuma); }
   .ceus button[data-h="chuva"]::before, .ceus button[data-h="solChuva"]::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(104deg, transparent 0 7px, #fff5 7px 8px); mask: linear-gradient(#000, transparent 75%); } .ceus button .sol { position: absolute; width: 15px; height: 15px; border-radius: 50%; background: #fff6dd; box-shadow: 0 0 14px 5px #ffe3ad99; right: 18px; }
-  .mares button { height: 88px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; text-align: left; padding: 9px 11px; position: relative; overflow: hidden; } .mares svg { position: absolute; right: 0; top: 0; width: 100%; height: 48px; fill: currentColor; opacity: .3; } .aguas button { height: 58px; text-align: left; padding: 9px 12px; color: #fff !important; font-weight: 700; } .aguas [data-agua=verde] { background: linear-gradient(120deg, #0f5a57, #38b59d) !important; } .aguas [data-agua=azul] { background: linear-gradient(120deg, #0d4170, #3f9fd3) !important; } .aguas #btnCristal { background: linear-gradient(120deg, #6b8f86, #b9cdb2) !important; color: #08261f !important; }
+  .mares button, .formas button { height: 88px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; text-align: left; padding: 9px 11px; position: relative; overflow: hidden; } .mares svg, .formas svg { position: absolute; right: 0; top: 0; width: 100%; height: 48px; fill: currentColor; opacity: .3; } .aguas button { height: 58px; text-align: left; padding: 9px 12px; color: #fff !important; font-weight: 700; } .aguas [data-agua=verde] { background: linear-gradient(120deg, #0f5a57, #38b59d) !important; } .aguas [data-agua=azul] { background: linear-gradient(120deg, #0d4170, #3f9fd3) !important; } .aguas #btnCristal { background: linear-gradient(120deg, #6b8f86, #b9cdb2) !important; color: #08261f !important; }
   .chave { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 0; border-bottom: 1px solid var(--linha); background: none; color: var(--espuma); padding: 14px 0; font-size: 1rem; font-weight: 650; text-align: left; cursor: pointer; } .chave small { display: block; font-size: .86rem; font-weight: 450; color: var(--nevoa); margin-top: 2px; line-height: 1.35; } .chave::after { content: ""; flex: none; width: 44px; height: 24px; border-radius: 12px; background: radial-gradient(circle at 12px 12px, var(--espuma) 8px, transparent 8.6px) #f3f6f238; transition: background .2s; } .chave.ativo::after { background: radial-gradient(circle at 32px 12px, #fff 8px, transparent 8.6px) var(--verm); }
   .nivelG { display: flex; align-items: flex-end; gap: 18px; } .nivelG .xp { width: 100%; height: 6px; margin-top: 10px; } .nivelG > b { font-size: 5.4rem; line-height: .78; font-weight: 850; font-stretch: 118%; letter-spacing: -.07em; } .nivelG > div { flex: 1; } .nivelG strong { display: block; font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; } .nivelG small { font-size: .9rem; color: var(--nevoa); }
   .cartoesD .d { padding: 13px 0; border-bottom: 1px solid var(--linha); font-weight: 600; display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; } .cartoesD .d span { font-weight: 750; font-variant-numeric: tabular-nums; } .cartoesD .xp { width: auto; grid-column: 1 / 3; margin: 3px 0 0; }
@@ -258,6 +259,11 @@
       <div class="horarios grade3 ceus"><button data-h="tarde"><span>Sol</span></button><button data-h="dourado"><span>Fim de tarde</span></button><button data-h="entardecer"><span>Pôr do sol</span></button><button data-h="roxo"><span>Pôr do sol roxo</span></button><button data-h="amanhecer"><span>Amanhecer</span></button><button data-h="nublado"><span>Nublado</span></button><button data-h="chuva"><span>Chuva</span></button><button data-h="solChuva"><span>Sol com chuva</span></button><button data-h="aleatorio"><span>Sortear</span></button></div>
       <div class="sec">Tamanho das ondas</div>
       <div class="horarios mares grade4"><button data-mar="pequeno"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V43.75C40 43.1 52 35 78 35 c12.6 0 16.6 3.9 13.95 7.15 C88 40.2 80 42.8 84 45.05 96 46 110 46 120 46V48z"/></svg>Pequenas<small>0,5 a 1 m</small></button><button data-mar="medio"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V40.5C40 39.2 52 22 78 22 c15.2 0 19.2 7.8 15.9 14.3 C88 32.4 80 37.6 84 43.1 96 46 110 46 120 46V48z"/></svg>Médias<small>1,5 a 2,5 m</small></button><button data-mar="grande"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V36C40 33.8 52 4 78 4 c18.8 0 22.8 13.2 18.6 24.200000000000003 C88 21.6 80 30.4 84 40.4 96 46 110 46 120 46V48z"/></svg>Ondonas<small>3 a 5 m</small></button><button data-mar="aleatorio">Sortear<small>cada série</small></button></div>
+      <div class="sec">Tipo de onda</div>
+      <div class="horarios formas grade3"><button data-tipo="cheia"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V41C30 39 44 17 68 17 90 17 100 44 120 46V48z"/></svg>Cheia<small>gorda e lenta</small></button><button data-tipo="cavada"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V39C34 37 46 9 72 9 82 9 87 13 86 18 80 24 80 36 90 42 100 46 110 46 120 46V48z"/></svg>Cavada<small>em pé e forte</small></button><button data-tipo="tubular"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V36C40 33.8 52 4 78 4c18.8 0 22.8 13.2 18.6 24.2C88 21.6 80 30.4 84 40.4 96 46 110 46 120 46V48z"/></svg>Tubular<small>abre o tubo</small></button><button data-tipo="rapida"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V12C10 6 18 18 28 11 34 8 40 14 48 14 74 16 98 24 120 26V48z"/></svg>Rápida<small>corre muito</small></button><button data-tipo="parede"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V24C8 17 14 25 22 20 54 17 88 19 120 22V48z"/></svg>Parede longa<small>abre certinha</small></button><button data-tipo="laje"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V28C30 26 40 3 70 3c26 0 34 14 28 31C90 19 72 22 74 38H120V48z"/></svg>Laje<small>seca e pesada</small></button><button data-tipo="fechadeira"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V13C14 7 22 15 34 10 48 6 60 14 74 9 90 6 104 14 120 10V48z"/></svg>Fechadeira<small>fecha logo</small></button><button data-tipo="mista"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V34C22 32 26 20 40 20 52 20 54 32 66 32 74 14 84 10 92 10 104 10 106 20 104 26 98 24 96 34 100 42L120 46V48z"/></svg>Mista<small>de tudo um pouco</small></button><button data-tipo="aleatorio">Sortear<small>cada série</small></button></div>
+      <p class="mDica" id="dicaTipo"></p>
+      <div class="sec">Lado</div>
+      <div class="horarios grade4"><button data-lado="direita">Direita</button><button data-lado="esquerda">Esquerda</button><button data-lado="a">Pico em A</button><button data-lado="aleatorio">Sortear</button></div>
       <div class="sec">Cor da água</div>
       <div class="horarios aguas grade3"><button data-agua="verde">Verde<small>Santos</small></button><button data-agua="azul">Azul<small>alto-mar</small></button><button id="btnCristal">Cristalina</button></div>
       <p class="mDica">Com a água cristalina dá pra ver o fundo: peixes, arraias, tartarugas e estrelas-do-mar.</p>
@@ -294,8 +300,9 @@
         <li><b>Sentado na prancha</b> (opção aqui em cima): <kbd>↑</kbd> ou <kbd>Espaço</kbd> deita pra remar · parado, <kbd>↓</kbd> senta de novo · sentado dá pra girar com <kbd>←</kbd> <kbd>→</kbd></li>
         <li><kbd>Espaço</kbd> no ritmo pra pegar a onda (barra na faixa verde) e de novo pra ficar de pé</li>
         <li><b>Na onda, a seta APONTA pra onde o Will vai:</b> a seta <b>do lado da onda</b> = subir quase reto pra crista · a outra = descer de bico · solte = ele volta pro meio da parede (<b>direita</b>: <kbd>→</kbd> sobe · <b>esquerda</b>: <kbd>←</kbd> sobe) · <kbd>↑</kbd> bombear (ganha velocidade) · <kbd>↓</kbd> frear · na câmera <b>Atrás do Will</b>, <kbd>←</kbd>/<kbd>→</kbd> apontam pra esquerda/direita da prancha, como num carro · <b>pico em A</b>: segure <kbd>←</kbd> ou <kbd>→</kbd> ao levantar pra escolher o lado</li>
-        <li><b>Batida:</b> suba <b>de frente</b> até a crista e vire pra baixo <b>lá em cima</b> (ou só encoste na crista): a prancha pivota na rabeta, sai do lip e joga o leque · mais alta, mais reta e mais rápida = mais pontos · perto da espuma = <b>batida no lip</b> · <kbd>↓</kbd> na hora = <b>rabetando</b> · <b>Rasgada:</b> comece a virar pra baixo <b>no meio da parede</b> = arco largo na borda, sem perder velocidade · <kbd>↑</kbd> junto da seta = <b>borda cravada</b> (curva mais forte e mais spray) · <b>Cavada:</b> lá embaixo, vire pra cima · <b>Cutback:</b> longe da espuma, <b>segure</b> a seta de descer: ele dá a volta até a espuma; aí use a outra seta pra voltar (<b>direita</b>: <kbd>←</kbd> vai, <kbd>→</kbd> volta · <b>esquerda</b>: <kbd>→</kbd> vai, <kbd>←</kbd> volta). Bateu na espuma = mais pontos</li>
-        <li><b>Manobra fácil: <kbd>X</kbd></b> (ou <kbd>Shift</kbd>) faz a manobra do lugar onde o Will está: <b>embaixo = cavada</b> · <b>em cima = batida</b> · <b>no meio, longe da espuma = cutback</b>. Olhe o aviso embaixo da tela: quando ficar <b>verde ✨</b>, é o ponto perfeito (+35% na nota)</li>
+        <li><b>Batida:</b> suba <b>de frente</b> até a crista e vire pra baixo <b>lá em cima</b> (ou só encoste na crista): a prancha pivota na rabeta, sai do lip e joga o leque · mais alta, mais reta e mais rápida = mais pontos · perto da espuma = <b>batida no lip</b> · <kbd>↓</kbd> na hora = <b>rabetando</b> · <b>Rasgada:</b> comece a virar pra baixo <b>no meio da parede</b> = arco largo na borda, sem perder velocidade · <kbd>↑</kbd> junto da seta = <b>borda cravada</b> (curva mais forte e mais spray) · <b>Cavada:</b> lá embaixo, vire pra cima · <b>Cutback:</b> longe da espuma, <b>segure</b> a seta de descer: a prancha dá a volta, sobe até o lip que ficou atrás, <b>bate nele e desce de novo</b>. Quer voltar antes? Use a outra seta (vale menos)</li>
+        <li><b>Floater:</b> perto da espuma (ou da junção), chegue lá em cima <b>de lado</b> segurando a seta da parede: ele passa por cima da espuma · a outra seta desce antes · <b>Layback:</b> <kbd>↓</kbd> durante a rasgada · <b>Batida 360:</b> <kbd>X</kbd> de novo logo que a batida começa · <b>Batida na junção:</b> bata no lip que está fechando na sua frente · <b>Hang five</b> (só longboard): <kbd>X</kbd> correndo reto no meio da parede</li>
+        <li><b>Manobra fácil: <kbd>X</kbd></b> (ou <kbd>Shift</kbd>) faz a manobra do lugar onde o Will está: <b>embaixo = cavada</b> · <b>em cima = batida</b> · <b>no meio, longe da espuma = cutback</b> · <b>em cima, colado na espuma = floater</b> · <b>no meio, com velocidade = rasgada ou layback</b>. Olhe o aviso embaixo da tela: quando ficar <b>verde ✨</b>, é o ponto perfeito (+35% na nota)</li>
         <li><b>Sair da onda:</b> <kbd>E</kbd> (no celular, o botão 🚪)</li>
         <li><b>Aéreo:</b> suba reto até a crista e aperte <kbd>Espaço</kbd> chegando lá (fora da hora, o Espaço não faz nada). No ar: <kbd>←</kbd>/<kbd>→</kbd> gira · <kbd>↑</kbd> flip · <kbd>↓</kbd> grab</li>
         <li id="ajudaBB"><b>🤙 Bodyboard</b> (escolha a modalidade na aba Surfista): <b>El rollo</b> = suba de frente e chegue no lip segurando <kbd>↑</kbd> · <b>ARS</b> = no meio do rolo, segure <kbd>↓</kbd> · <b>360</b> = <kbd>↓</kbd> + a seta da parede · <b>360 reverso</b> = <kbd>↓</kbd> + a seta da praia (vale mais no tubo) · no ar: <kbd>←</kbd>/<kbd>→</kbd> volta inteira, <kbd>↑</kbd> rola, <kbd>↓</kbd> invert (solte antes de cair) · <kbd>X</kbd> faz a do lugar</li>
@@ -491,7 +498,7 @@ const HORARIOS = {
     ceuH: 0xf6caa8, ceuZ: 0x7f9cc8, solCor: 0xffd3a2, fundo: 0x0b3e46, raso: 0x2a8a88, sss: 0x58d0b8, noite: 0.3, env: 0.6, nuvem: 0xffd8c4, quente: 0.6,
     nuvens: 0.45, teto: 0, chuva: 0, arco: 0, vento: 0.12, brilho: 1, sat: 1.1 },
 };
-let horario = "tarde", climaAtual = HORARIOS.tarde, escolhaClima = "aleatorio";
+let marBase = 1; let horario = "tarde", climaAtual = HORARIOS.tarde, escolhaClima = "aleatorio";
 const sortearClima = () => { const r = Math.random(); if (r < 0.22) return "dourado"; if (r < 0.42) return "roxo"; const k = Object.keys(HORARIOS); return k[Math.floor(Math.random() * k.length)]; };   // o fim de tarde dourado sai mais vezes
 const ceuCena = new Sky(); ceuCena.scale.setScalar(30000); scene.add(ceuCena);
 ceuCena.material.uniforms.uFoto = { value: 1 }; ceuCena.material.uniforms.uTeto = { value: 1e5 };
@@ -600,7 +607,7 @@ function aplicarHorario(nome) {
     const cA = coresAgua(h); u.uFundo.value.copy(cA.fundo); u.uRaso.value.copy(cA.raso); u.uSSS.value.copy(cA.sss); u.uClaro.value = cristal ? 1 : 0;
     u.uChuva.value = h.chuva; u.uVento.value = h.vento; u.uBrilho.value = h.brilho; u.uCeuK.value = h.teto > 0.8 ? 0 : 1 - 0.6 * h.teto;
   }
-  U_MAR_AMP.value = 0.75 + 0.75 * h.vento;
+  marBase = 0.75 + 0.75 * h.vento; U_MAR_AMP.value = marBase;
   for (const n of nuvens) { n.material.color.set(h.nuvem); n.visible = !comCeuFoto && !comNuvemFoto && n.userData.ordem < h.nuvens; n.material.opacity = n.userData.op * (0.55 + 0.45 * h.nuvens); }
   U_NOITE.value = h.noite; grade.uniforms.uQuente.value = h.quente; grade.uniforms.uSat.value = h.sat;
   { const k = clamp((h.exp - 0.45) / 0.17, 0, 1) * (1 - 0.6 * h.noite); grade.uniforms.uCurva.value = 0.38 * k; ceuCena.material.uniforms.uFoto.value = k; }   // tempo escuro já é escuro: a curva só entra com sol
@@ -836,7 +843,7 @@ const VERT_AGUA = `
     #include <fog_vertex>
   }`;
 const FRAG_AGUA = `
-  uniform float uTempo; uniform float uAbre; uniform samplerCube uCeuT; uniform float uCeuK; uniform vec4 uOndaR; uniform vec3 uSol; uniform sampler2D uNormal; uniform sampler2D uManchas; uniform sampler2D uEspuma;
+  uniform float uTempo; uniform float uAbre; uniform samplerCube uCeuT; uniform float uCeuK; uniform vec4 uOndaR; uniform vec4 uSurfR[2]; uniform vec3 uSol; uniform sampler2D uNormal; uniform sampler2D uManchas; uniform sampler2D uEspuma;
   ${GLSL_ONDAS}
   ${GLSL_RENDA}
   uniform float uChuva; uniform float uVento; uniform float uBrilho; uniform float uClaro;
@@ -855,6 +862,7 @@ const FRAG_AGUA = `
       N = normalize(mix(vec3(0.0, 1.0, 0.0), N, borda));      // nas bordas a onda vira "mar": nada de quadrado
       N = normalize(mix(N, vec3(0.0, 1.0, 0.0), smoothstep(0.965, 0.995, N.y)));   // partes quase planas = mar liso (sem riscos das colunas da malha)
     #endif
+    vec3 NG = N;
     // ondulação de verdade (mesma do vértice): dá a normal das ondas compridas
     float dist = distance(vWPos.xz, cameraPosition.xz);
     vec3 mo = marOndas(vWPos.xz, uTempo);
@@ -915,7 +923,17 @@ const FRAG_AGUA = `
     // O MAR REFLETE A PAREDE DA ONDA: o raio que sai pra trás bate nela se passar mais baixo que a crista
     { float tz = vWPos.z - uOndaR.x - 1.0; if (Rs.z < -0.02 && tz > 0.0 && uOndaR.y > 0.3) { float tt = tz / -Rs.z, yh = vWPos.y + ry * tt, xh = vWPos.x + Rs.x * tt, H1 = uOndaR.y;
         float eo = H1 / (tz + 2.0), bate = 0.85 * (1.0 - smoothstep(0.0, eo + 0.4, ry / -Rs.z)) * smoothstep(0.0, 9.0, tz) * smoothstep(0.02, 0.3, -Rs.z) * smoothstep(-260.0, -200.0, xh) * (1.0 - smoothstep(85.0, 130.0, xh)) * (1.0 - smoothstep(40.0, 90.0, tt)), quebrada = 1.0 - smoothstep(-26.0, 12.0, (xh - uOndaR.z) * uOndaR.w + N.x * 30.0);
-        vec3 cp = mix(uFundo * 0.9 + uRaso * 0.15, uRaso * 0.55 + uSSS * 0.3, smoothstep(0.2, 1.0, yh / H1)); cp = mix(cp, mix(uCeuH, vec3(0.7, 0.76, 0.78), 0.4) * 0.72, quebrada * 0.6); refl = mix(refl, cp, bate * paraCeu); } }
+        vec3 cp = mix(uFundo * 0.9 + uRaso * 0.15, uRaso * 0.55 + uSSS * 0.3, smoothstep(0.2, 1.0, yh / H1)); { float bx = smoothstep(0.35, 0.03, L.y) * min(uBrilho, 1.0) * smoothstep(0.02, 0.4, -L.z), hh = clamp(yh / H1, 0.0, 1.0); cp *= mix(vec3(1.0), mix(vec3(0.42, 0.46, 0.46), vec3(1.15, 0.95, 0.6), hh * hh), bx); cp += uSolCor * vec3(1.0, 0.72, 0.28) * 0.4 * bx * pow(hh, 4.0); }
+        cp = mix(cp, mix(uCeuH, vec3(0.7, 0.76, 0.78), 0.4) * 0.72, quebrada * 0.6); refl = mix(refl, cp, bate * paraCeu); } }
+    // REFLEXO DE QUEM SURFA: o raio espelhado passa pelo corpo? A água lisa mostra a silhueta comprida e tremida
+    float vulto = 0.0;
+    for (int i = 0; i < 2; i++) if (uSurfR[i].w > 0.0) { vec2 q = uSurfR[i].xz - vWPos.xz; float q2 = dot(q, q); if (q2 < 260.0) {
+      vec3 Rv = reflect(-V, normalize(mix(N, NG, 0.5))); float rh = max(dot(Rv.xz, Rv.xz), 1e-4), tq = max(dot(q, Rv.xz) / rh, 0.0), lado = length(q - Rv.xz * tq), hq = vWPos.y + Rv.y * tq - uSurfR[i].y;
+      vulto = max(vulto, (1.0 - smoothstep(0.04, (0.62 - 0.2 * clamp(hq, 0.0, 1.5)) * (1.0 + 0.05 * tq), lado)) * smoothstep(-0.35, 0.05, hq) * (1.0 - smoothstep(0.9, 1.75, hq)) * smoothstep(0.05, 0.5, tq) * smoothstep(260.0, 120.0, q2) * uSurfR[i].w); } }
+    #ifdef ONDA
+      vulto *= plano * (1.0 - vDados.y);   // na parede em pé, não: viraria uma mancha
+    #endif
+    refl *= 1.0 - 0.82 * vulto;
     vec3 Hs = normalize(L + V); float nh = max(dot(N, Hs), 0.05), t2 = (1.0 - nh * nh) / (nh * nh), vh = max(dot(V, Hs), 0.0), Fs = 0.02 + 0.98 * pow(1.0 - vh, 5.0);
     float s2s = s2v + 0.0006, spec = Fs * exp(-t2 / s2s) / (3.1416 * s2s * nh * nh * nh * nh * 4.0 * max(nv, 0.12));   // brilho do sol: quantas ondinhas estão viradas pra devolver o sol pro olho
     spec = min(spec * 3.2, 18.0) * uBrilho * step(0.0, dot(N, L) + 0.15);
@@ -939,7 +957,7 @@ const FRAG_AGUA = `
         vec3 parede = uFundo * (0.75 + 0.35 * max(dot(N, L), 0.0)) + (uRaso * 0.75 + uSSS * 0.55) * passaL * luzP * 1.25;
         agua = mix(parede, agua, plano * (1.0 - vDados.y)); sss *= plano * (1.0 - vDados.y); }
     #endif
-    vec3 cor = mix(agua + sss, refl, min(1.0, fres * 0.8)) + uSolCor * spec;
+    vec3 cor = mix((agua + sss) * (1.0 - 0.34 * vulto), refl, min(1.0, fres * 0.8)) + uSolCor * spec * (1.0 - vulto);
     cor *= 1.0 - 0.14 * uChuva;
     #ifndef ONDA
       // linhas da série: a frente de cada lombada (virada pra praia) aparece como uma faixa escura e a crista fica translúcida
@@ -971,6 +989,14 @@ const FRAG_AGUA = `
       float atras = smoothstep(0.05, 0.75, dot(normalize(vWN), -L)), fino = smoothstep(0.3, 1.0, alt); fino *= fino;
       vec3 passa = mix(uSSS * vec3(0.5, 1.0, 0.85), uSSS * vec3(1.5, 1.25, 0.95) + uSolCor * (0.12 + 0.75 * smoothstep(0.35, 0.03, L.y)), fino);   // sol baixo: a crista fica dourada
       cor += passa * fino * atras * (0.3 + 1.2 * contra) * (0.7 + 0.6 * listra) * (1.0 - vDados.x) * (1.0 - plano) * min(uBrilho, 1.0) * (0.75 + 0.75 * smoothstep(0.35, 0.03, L.y));
+      // SOL BAIXO ATRÁS DA ONDA (fim de tarde): o pé tem metros de água e fica quase preto; no meio só passa o verde; na crista, fininha, passa a cor do sol
+      float baixo = smoothstep(0.38, 0.05, L.y), atrasO = smoothstep(0.02, 0.4, -L.z) * min(uBrilho, 1.0), pele = (1.0 - vDados.x) * (1.0 - plano * (1.0 - vDados.y));
+      { float ruga = texture2D(uManchas, vec2(ux * 1.5, fl * 0.95 + uTempo * 0.3)).r, ruga2 = texture2D(uManchas, vec2(ux * 4.6 + 0.3, fl * 2.4 + uTempo * 0.5)).r;   // marolinhas deitadas na parede: umas acendem, outras não
+        float h = clamp(alt + (ruga - 0.5) * 0.16 * (1.0 - 0.6 * vDados.y), 0.0, 1.0), h2 = smoothstep(0.45, 1.0, h);
+        float azul = smoothstep(0.0, 0.15, uSSS.b - uSSS.g);   // água azul/roxa: a crista acende em rosa (dourado com azul viraria cinza)
+        vec3 filtro = mix(vec3(0.3, 0.36, 0.42), mix(mix(vec3(0.72, 0.86, 0.7), vec3(0.8, 0.74, 0.95), azul), mix(vec3(1.4, 1.02, 0.66), vec3(1.5, 0.85, 1.0), azul), h2), smoothstep(0.12, 0.62, h));
+        cor *= mix(vec3(1.0), mix(mix(vec3(0.72, 0.76, 0.8), vec3(1.08), smoothstep(0.1, 0.75, h)), filtro, baixo), atrasO * pele);
+        cor += uSolCor * mix(vec3(1.0, 0.7, 0.22), vec3(1.0, 0.5, 0.75), azul) * pow(h2, 1.6) * (0.55 + 0.32 * smoothstep(0.25, 0.9, ruga * 0.6 + ruga2 * 0.4) * (1.0 - 0.75 * vDados.y)) * (0.6 + 0.8 * contra) * baixo * atrasO * pele * 0.95 * (1.0 - 0.6 * vDados.y); }
       // ESPUMA MARMORIZADA: restos de espuma esticados pela parede, subindo com a água (linhas finas, tipo mármore)
       vec2 mu = vec2(ux * 4.2 + sin(fl * 2.1 + ux * 0.7) * 0.25, fl * 0.16 + uTempo * 0.055);   // esticada parede acima (a água sobe e estica a espuma)
       float m1 = texture2D(uManchas, mu).r, m2 = texture2D(uManchas, mu * vec2(1.9, 1.5) + vec2(0.37, -uTempo * 0.02)).r;
@@ -999,6 +1025,8 @@ const FRAG_AGUA = `
       float lamb = 0.74 + 0.34 * max(dot(normalize(vWN), L), 0.0);
       float claroE = clamp(0.5 + relevo * 1.25 + (puf - 0.45) * 0.75, 0.0, 1.0) * (0.72 + 0.28 * smoothstep(0.24, 0.5, alt));   // fresta e pé da espuma na sombra
       corEsp = mix(mix(uRaso, vec3(0.5, 0.63, 0.69), 0.82), vec3(1.0), smoothstep(-0.02, 0.8, claroE)) * lamb * mix(vec3(1.0), uSolCor, 0.2);
+      corEsp *= mix(vec3(1.0), vec3(0.66, 0.68, 0.78), baixo * atrasO * (1.0 - smoothstep(0.35, 0.95, alt)));   // sol atrás: o corpo da espuma fica na sombra (azulada)…
+      corEsp += uSolCor * vec3(1.0, 0.8, 0.5) * baixo * atrasO * smoothstep(0.55, 1.0, alt) * (0.18 + 0.75 * smoothstep(0.45, 0.8, puf));   // …e a borda de cima acende
       corEsp += uSSS * 0.3 * contra * (1.0 - puf) * f;                      // contraluz atravessando a espuma fina
       }
       cor = mix(cor, corEsp, esp);
@@ -1034,6 +1062,7 @@ const FRAG_AGUA = `
     #include <colorspace_fragment>
     #include <fog_fragment>
   }`;
+const U_SURF_R = { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] };   // quem aparece refletido na água: jogador e o amigo surfando mais perto da câmera
 const U_ONDA_R = { value: new THREE.Vector4(-9999, 0, 0, 1) };   // a onda que o mar reflete: (z da parede, altura, onde quebra, lado)
 const uAbre = { value: 1 };                               // 1 = o lip colado na câmera abre em fios · 0 = câmera dentro do tubo: teto inteiro
 function materialAgua(ehOnda) {
@@ -1048,7 +1077,7 @@ function materialAgua(ehOnda) {
     side: ehOnda ? THREE.DoubleSide : THREE.FrontSide, defines: ehOnda ? { ONDA: "" } : {},
   });
   m.uniforms.uNormal.value = normalAgua; m.uniforms.uManchas.value = manchas; m.uniforms.uEspuma.value = texEspuma; m.uniforms.uCampo.value = texCampo;
-  m.uniforms.uMarAmp = U_MAR_AMP; m.uniforms.uSerieZ = U_SERIE_Z; m.uniforms.uSerieA = U_SERIE_A; m.uniforms.uAbre = uAbre; m.uniforms.uOndaR = U_ONDA_R; m.uniforms.uCeuT.value = camRef.renderTarget.texture;   // compartilhados (o merge copia)
+  m.uniforms.uMarAmp = U_MAR_AMP; m.uniforms.uSerieZ = U_SERIE_Z; m.uniforms.uSerieA = U_SERIE_A; m.uniforms.uAbre = uAbre; m.uniforms.uOndaR = U_ONDA_R; m.uniforms.uSurfR = U_SURF_R; m.uniforms.uCeuT.value = camRef.renderTarget.texture;   // compartilhados (o merge copia)
   materiaisAgua.push(m); return m;
 }
 const matMar = materialAgua(false);
@@ -1070,15 +1099,26 @@ const H = 1.0, ZONA_TUBO = 16;
 const NC = 17, SUB = 4, NS = (NC - 1) * SUB + 1, J_FACE = 15 * SUB, J_PONTA = 7 * SUB;
 const X0 = -260, X1 = 130, NX = 196, DX = (X1 - X0) / (NX - 1);
 
-const SECOES = { tubo: { c: 1, peel: 1 }, cheia: { c: 0.18, peel: 0.78 }, rapida: { c: 0.72, peel: 1.38 } };
+const SECOES = { tubo: { c: 1, peel: 1 }, cheia: { c: 0.18, peel: 0.78 }, rapida: { c: 0.72, peel: 1.38 }, cavada: { c: 0.62, peel: 1.04 }, parede: { c: 0.44, peel: 0.95 } };
 const SEGUE = { rapida: { tubo: 1.5, cheia: 1.8, rapida: 0.3 }, cheia: { tubo: 1.4, cheia: 0.7, rapida: 1.3 }, tubo: { tubo: 0.8, cheia: 1.6, rapida: 1 } };   // que seção vem depois de qual
-const COMPRIDA = { tubo: [32, 60], cheia: [30, 52], rapida: [26, 40] };   // metros de cada uma: a rápida é curta o bastante pra dar tempo de passar
+const COMPRIDA = { tubo: [32, 60], cheia: [30, 52], rapida: [26, 40], cavada: [30, 52], parede: [55, 95] };   // metros de cada uma: a rápida é curta o bastante pra dar tempo de passar
 const TIPOS = [
   { nome: "Tubular", emoji: "🌀", secoes: { tubo: 0.6, cheia: 0.15, rapida: 0.25 }, peel: 7.6, altura: 1.0, peso: 3, remada: [2.8, 4.4], dicaRemada: "remada CURTA: a onda em pé te pega fácil" },
   { nome: "Cheia", emoji: "🌊", secoes: { tubo: 0.08, cheia: 0.77, rapida: 0.15 }, peel: 6.6, altura: 0.82, peso: 3, remada: [4.8, 6.6], dicaRemada: "remada FORTE: onda gorda e lenta" },
   { nome: "Rápida", emoji: "⚡", secoes: { tubo: 0.3, cheia: 0.1, rapida: 0.6 }, peel: 8.2, altura: 0.92, peso: 2, remada: [5.4, 7.2], dicaRemada: "remada FORTE e constante" },
   { nome: "Mista", emoji: "🎲", secoes: { tubo: 0.34, cheia: 0.33, rapida: 0.33 }, peel: 7.3, altura: 0.95, peso: 2, remada: [3.8, 5.6], dicaRemada: "remada MÉDIA" },
+  // (as de baixo entraram depois: ficam no fim pra não trocar o número das outras no modo online)
+  { nome: "Cavada", emoji: "🌊", secoes: { cavada: 0.72, tubo: 0.16, rapida: 0.12 }, peel: 7.6, altura: 1.06, peso: 2, lip: 0.8, remada: [3.2, 4.9], dicaRemada: "remada CURTA: a parede fica em pé rápido" },
+  { nome: "Parede longa", emoji: "🌊", secoes: { parede: 0.86, cheia: 0.14 }, peel: 7.1, altura: 0.98, peso: 2, lip: 0.5, junta: [250, 290], remada: [4.2, 6], dicaRemada: "remada MÉDIA: ela abre certinha" },
+  { nome: "Laje", emoji: "🌀", secoes: { tubo: 1 }, peel: 8.1, altura: 1.14, peso: 1, lip: 1.25, junta: [105, 140], remada: [5.2, 7], dicaRemada: "remada FORTE e decidida: o drop é seco" },
+  { nome: "Fechadeira", emoji: "⚡", secoes: { rapida: 0.75, tubo: 0.25 }, peel: 8.8, altura: 0.95, peso: 0.6, lip: 0.85, junta: [70, 95], remada: [4.6, 6.6], dicaRemada: "remada FORTE: ela fecha logo" },
 ];
+const TIPO_MAR = { cheia: "Cheia", cavada: "Cavada", tubular: "Tubular", rapida: "Rápida", parede: "Parede longa", laje: "Laje", fechadeira: "Fechadeira", mista: "Mista" };
+let escolhaTipo = localStorage.getItem("visurf3d-tipo") || "aleatorio", escolhaLado = localStorage.getItem("visurf3d-lado") || "aleatorio";   // o que o jogador pediu no menu Mar
+function sortearTipo() {
+  const fixo = TIPOS.find(t => t.nome === TIPO_MAR[escolhaTipo]); if (fixo) return fixo;
+  const pesos = {}; TIPOS.forEach((t, i) => pesos[i] = t.peso); return TIPOS[sortear(pesos)];
+}
 const TIPO_TREINO = { nome: "de treino", emoji: "📘", fixas: [["cheia", 75], ["tubo", 400]], peel: 6.8, altura: 0.95, remada: [3.0, 6.4], dicaRemada: "remada MÉDIA (faixa larga pra treinar)" };
 const sortear = pesos => { let r = Math.random() * Object.values(pesos).reduce((a, b) => a + b, 0); for (const [k, p] of Object.entries(pesos)) { r -= p; if (r <= 0) return k; } return Object.keys(pesos)[0]; };
 
@@ -1119,20 +1159,21 @@ function alturaCrescendo() { return lerp(onda.alt0, onda.altMax, Math.pow(clamp(
 function madura() { return onda.quebrou ? 1 : 0.32 + 0.68 * Math.pow(clamp((onda.z - onda.zSpawn) / Math.max(onda.zQuebra - onda.zSpawn, 1), 0, 1), 1.6); }   // o quanto ela já ficou em pé (1 = quebrando): é isso que diz se dá pra pegar
 function textoOnda() { $("tipoOnda").textContent = `${onda.tipo.emoji} ${onda.tam ? onda.tam.nome + " · " : ""}${onda.tipo.nome}` + ""; $("serie").textContent = onda.total && !modoTreino ? `Onda ${onda.n} de ${onda.total} da série` : ""; }
 
+let contaOnda = 0;                                         // cada onda tem seu número (quem está surfando segue a sua)
 function novaOnda(...a) { aposentarOnda(); montarOnda(...a); textoOnda(); }
 function montarOnda(zQuebra, xQuebra, tipo, dir = 1, atraso = 0, tam = null) {
-  if (!tipo) { const pesos = {}; TIPOS.forEach((t, i) => pesos[i] = t.peso); tipo = TIPOS[sortear(pesos)]; }
+  if (!tipo) tipo = sortearTipo();
   if (!tam) { if (tipo.fixas) tam = TAMANHOS[2]; else { const pt = {}; TAMANHOS.forEach((t, i) => { if (escolhaMar === "aleatorio" || t.mar === escolhaMar) pt[i] = t.peso; }); tam = TAMANHOS[sortear(pt)]; } }   // sem tamanho: sorteia um de verdade (treino: metrão, dá tubo)
   Object.assign(onda, { aFrame: false, bxB: -1e4, tipo, dir, zQuebra, xQuebra, zSpawn: zQuebra - 48, z: zQuebra - 48 - atraso, quebrou: false, bx: -1e4, altura: 0.3, peel: tipo.peel, altMax: tipo.altura * (tam ? tam.esc : 1), esc: tam ? tam.esc : 1, tam,
-    bx2: SEM_JUNCAO, curva: 0, xJuncao: clamp(xQuebra + dir * (tipo.fixas ? 190 : 150 + Math.random() * 80), X0 + 55, X1 - 40) });
-  onda.tQ = 0; onda.ar = 0; onda.secoes = []; onda.n = onda.total = 0; onda.nova = false;
+    bx2: SEM_JUNCAO, curva: 0, xJuncao: clamp(xQuebra + dir * (tipo.fixas ? 190 : tipo.junta ? lerp(...tipo.junta, Math.random()) : 150 + Math.random() * 80), X0 + 55, X1 - 40) });
+  onda.uid = ++contaOnda; onda.npc = null; onda.tQ = 0; onda.ar = 0; onda.secoes = []; onda.n = onda.total = 0; onda.nova = false;
   onda.alt0 = Math.min((0.35 + 1.3 * onda.esc) / 2, 0.9 * onda.altMax); onda.altura = onda.alt0;   // já nasce do tamanho da lombada que vinha lá do fundo
   let x = -50, primeira = true;                           // seções medidas a partir do pico, no sentido em que a onda quebra
   if (tipo.fixas) for (const [nome, len] of tipo.fixas) { onda.secoes.push({ x0: x, x1: x + len, nome, ...SECOES[nome] }); x += len; }
   else while (x < 420) {
     // a seção de agora puxa a próxima: depois da rápida a onda abre (hora do cutback) ou entuba; depois da cheia ela levanta de novo
     const ant = onda.secoes.length ? onda.secoes[onda.secoes.length - 1].nome : "", p = { ...tipo.secoes };
-    if (ant) for (const k in p) p[k] *= SEGUE[ant][k];
+    if (ant) for (const k in p) p[k] *= SEGUE[ant]?.[k] ?? 1;
     let nome = sortear(p); if (primeira && nome === "rapida") nome = "tubo";
     const [lMin, lMax] = COMPRIDA[nome], len = lMin + Math.random() * (lMax - lMin);
     onda.secoes.push({ x0: x, x1: x + len, nome, ...SECOES[nome] });
@@ -1193,6 +1234,10 @@ function controle(x) {
   const afina = onda.quebrou ? Math.max(0, 1 - (onda.tQ || 0) / 4) : 1;
   amp *= 1 - 0.38 * afina * (1 - Math.exp(-((dxP / 85) ** 2)));
   if (onda.quebrou && r > ZONA_TUBO + 60) amp *= lerp(1, 0.18, suave((r - ZONA_TUBO - 60) / 150));   // o ombro vai morrendo à frente
+  // RELEVO VIVO: calombos correm pela parede enquanto a onda anda e a crista ondula. Seção de tubo fica mais alta (o fundo concentra a energia), a cheia mais baixa. Vento maral amassa mais
+  const vivo = forma * (onda.quebrou && r < 0 ? suave(1 + r / 8) : 1), mexe = vivo * (1 + 1.1 * Math.max(-terral(), 0)), fz = onda.z;
+  amp *= 1 + mexe * (0.034 * Math.sin(x * 0.17 + fz * 0.11) + 0.021 * Math.sin(x * 0.43 - fz * 0.21)) + (onda.quebrou ? 0.07 * (secC - 0.6) * vivo * nasc : 0);
+  const ondula = mexe * (0.55 * Math.sin(x * 0.12 + fz * 0.06) + 0.22 * Math.sin(x * 0.31 - fz * 0.13));
   amp *= suave((x - X0) / 60) * suave((X1 - x) / 45);
   amp *= 1 - suave((onda.z - 140) / 25);
   // a linha da onda é curva: a parte da frente "embrulha" em direção à praia e fica de frente pro surfista (a parede se levanta na sua frente)
@@ -1210,7 +1255,7 @@ function controle(x) {
     let z = lerp(oz, tz, c), y = lerp(oy, ty, c);
     z = lerp(z, ESPUMA[i][0], b); y = lerp(y, ESPUMA[i][1] * (1 + 0.75 * pesoOnda()), b);   // ondona: a espuma é uma montanha branca
     if (rolo > 0 && i >= 9 && i <= 15) { z = lerp(z, ROLO2[i - 9][0], rolo); y = lerp(y, ROLO2[i - 9][1], rolo); }   // SEGUNDO ROLO: o lip bate e a água pula de novo na frente
-    ctrl[i * 2] = (z + curva) * larguraOnda(onda.esc); ctrl[i * 2 + 1] = y * amp;
+    ctrl[i * 2] = (z + curva + ondula) * larguraOnda(onda.esc); ctrl[i * 2 + 1] = y * amp;
   }
   ctrl[1] = -0.15; ctrl[(NC - 1) * 2 + 1] = -0.15;
   pC = c; pB = b; pS = s;
@@ -1220,7 +1265,7 @@ function controle(x) {
 // Medidas de onda real (Feddersen 2023, 22 ondas de 2,25 m): vão com largura/comprimento 0,5 no terral e 0,35 no maral. O terral segura a onda, engrossa o lip e deixa o tubo alto e quadrado
 const TERRAL = { tarde: 0.6, dourado: 0.6, entardecer: 0.5, roxo: 0.5, amanhecer: 1, nublado: 0.1, solChuva: -0.3, chuva: -0.7 };   // 1 = terral liso · negativo = maral
 const terral = () => TERRAL[horario] ?? 0.5;
-const forcaLip = () => ({ Tubular: 1, "Rápida": 0.75, Mista: 0.6, Cheia: 0.25 })[onda.tipo.nome] ?? 0.6;
+const forcaLip = () => onda.tipo.lip ?? ({ Tubular: 1, "Rápida": 0.75, Mista: 0.6, Cheia: 0.25 })[onda.tipo.nome] ?? 0.6;
 const JATO = { dz: 6.1, a: 2.4, esp: 1 };
 function medirJato() { const t = terral(), f = forcaLip(); JATO.dz = 5.4 + 0.7 * f + 0.8 * Math.min(t, 0); JATO.a = 1.5 + 0.6 * f + 1.0 * t; JATO.esp = 1 + 0.35 * t; }
 const LIP_S = [0, 0.36, 0.7, 1, 0.84, 0.56, 0.27], _lip = [0, 0];
@@ -2712,7 +2757,7 @@ const particulas = new THREE.Points(pGeo, new THREE.ShaderMaterial({
       float tam = aTam * (0.35 + 2.8 * aIdade * aIdade);            // gota pequena -> névoa que abre
       gl_PointSize = clamp(tam * uEscala / dist, 0.0, 18.0); vTam = gl_PointSize; vSem = fract(float(gl_VertexID) * 0.6180339) * 40.0;         // nunca vira bolha gigante na câmera
       vec3 olho = normalize(-(viewMatrix * vec4(position,1.0)).xyz);
-      float aS = max(dot(normalize(mv.xyz), normalize((viewMatrix * vec4(uSolDir,0.0)).xyz)), 0.0); vFrente = 0.45 * pow(aS, 2.0) + 1.1 * pow(aS, 14.0);
+      float aS = max(dot(normalize(mv.xyz), normalize((viewMatrix * vec4(uSolDir,0.0)).xyz)), 0.0); float bx = smoothstep(0.38, 0.05, uSolDir.y); vFrente = mix(0.45, 1.05, bx) * pow(aS, mix(2.0, 1.1, bx)) + 1.1 * pow(aS, 14.0);
       gl_Position = projectionMatrix * mv; }`,
   fragmentShader: `varying float vIdade; varying float vFrente; varying float vPerto; uniform float uLuz; uniform vec3 uSolCor; varying float vSem; varying float vTam;
     void main(){ vec2 c = gl_PointCoord - 0.5; float r = length(c) * 2.0; if (r > 1.0) discard;
@@ -2781,6 +2826,8 @@ function atualizarParticulas(dt) {
   }
   pGeo.attributes.position.needsUpdate = true; pGeo.attributes.aIdade.needsUpdate = true; pGeo.attributes.aTam.needsUpdate = true;
 }
+// O MAR RESPIRA: chegando a série a água fica mais mexida; no intervalo ela acalma
+function respirarMar(dt) { const n = fila.filter(w => w.o.z > -260).length + (onda.z < 60 ? 1 : 0), alvo = marBase * (0.86 + 0.09 * Math.min(n, 4)); U_MAR_AMP.value += (alvo - U_MAR_AMP.value) * (1 - Math.exp(-0.25 * dt)); }
 function atualizarLinhasSerie() {                          // longe ainda é uma lombada do mar, sempre no lugar exato da onda (não para, não some)
   const Z = U_SERIE_Z.value, A = U_SERIE_A.value, cs = ["x", "y", "z", "w"]; let i = 0;
   const por = (o, t) => { if (i > 3 || o.z > -72 || o.z < -330) return; Z[cs[i]] = o.z; A[cs[i]] = 1.7 * o.alt0 * (1 - surgeOnda(o.z)) * smoothstepJS(-330, -230, o.z) * suave(clamp(t / 5, 0, 1)); i++; };
@@ -2836,7 +2883,7 @@ function emitirFrente(soQuebra) {
   }
   // VÉU DA CRISTA: o vento terral arranca uma cortina fina de spray da crista INTEIRA da parede aberta (não só perto da espuma)
   if (soQuebra) return;
-  const vento = 0.45 + (climaAtual ? climaAtual.vento : 0.3), nV = Math.round(11 * vento * Math.min(1, onda.esc / 0.4 + 0.3) * (0.75 + 0.45 * Math.max(tr, 0)));
+  const vento = 0.45 + (climaAtual ? climaAtual.vento : 0.3), nV = Math.round(11 * vento * Math.min(1, onda.esc / 0.4 + 0.3) * (0.75 + 0.45 * Math.max(tr, 0)) * (tr > 0 && SOL.y < 0.2 ? 1.5 : 1));   // sol baixo + terral: o véu dourado
   for (let k = 0; k < nV; k++) {
     const x = onda.bx + onda.dir * rnd(4, 85);
     if (x < X0 + 30 || x > X1 - 20) continue;
@@ -2890,7 +2937,7 @@ const BRANCO = (() => {
         vec4 mvPosition = viewMatrix * vec4(aPos, 1.0);
         float c = cos(aInfo.z), s = sin(aInfo.z);
         vec2 qE = mat2(c, -s, s, c) * position.xy * aInfo.x; mvPosition.xy += qE; vAltE = (aPos.y + qE.y) / max(aInfo.x, 0.05);   // altura do pedaço sobre a água
-        float aS = max(dot(normalize(mvPosition.xyz), normalize((viewMatrix * vec4(uSolDir, 0.0)).xyz)), 0.0); vContra = 0.55 * pow(aS, 1.5) + 0.9 * pow(aS, 14.0);   // a gota espalha a luz pra FRENTE: acende com o sol atrás dela
+        float aS = max(dot(normalize(mvPosition.xyz), normalize((viewMatrix * vec4(uSolDir, 0.0)).xyz)), 0.0); float bx = smoothstep(0.38, 0.05, uSolDir.y); vContra = mix(0.55, 0.62, bx) * pow(aS, mix(1.5, 1.2, bx)) + 0.9 * pow(aS, 14.0);   // a gota espalha a luz pra FRENTE: acende com o sol atrás dela
         vLente = smoothstep(0.8, 4.5, -mvPosition.z);              // névoa colada na câmera some
         gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
@@ -3054,7 +3101,7 @@ const LEQUE = (() => {
         float compr = aInfo.x * (1.2 + aInfo.y * 0.8) + L * mix(0.012, 0.032, vFio);            // risco: mais rápido = mais esticado (borrão de movimento)
         float larg = aInfo.x * (0.2 + 0.8 * aInfo.y * aInfo.y);                        // gota que vai abrindo em névoa
         mvPosition.xy += eixo * position.y * compr + lado * position.x * larg;
-        float aS = max(dot(normalize(mvPosition.xyz), normalize((viewMatrix * vec4(uSolDir, 0.0)).xyz)), 0.0); vContra = 0.55 * pow(aS, 1.5) + 0.9 * pow(aS, 14.0);   // a gota espalha a luz pra FRENTE: acende com o sol atrás dela
+        float aS = max(dot(normalize(mvPosition.xyz), normalize((viewMatrix * vec4(uSolDir, 0.0)).xyz)), 0.0); float bx = smoothstep(0.38, 0.05, uSolDir.y); vContra = mix(0.55, 0.95, bx) * pow(aS, mix(1.5, 1.0, bx)) + 0.9 * pow(aS, 14.0);   // a gota espalha a luz pra FRENTE: acende com o sol atrás dela
         gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
       }`,
@@ -3548,13 +3595,16 @@ function poseLinha(nome, q, dentro = 1, dt = 0) {
 }
 // valor animado por chaves [tempo, valor] com passagem suave
 function porChaves(u, K) { let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++; const k = clamp((u - K[i][0]) / (K[i + 1][0] - K[i][0]), 0, 1); return lerp(K[i][1], K[i + 1][1], k * k * (3 - 2 * k)); }
-Object.assign(KP, { kT: 0, tor: 0, torV: 0, olh: 0, olhV: 0, pz: 0, pzV: 0 });
+Object.assign(KP, { fundo: 0, kT: 0, tor: 0, torV: 0, olh: 0, olhV: 0, pz: 0, pzV: 0 });
 const mola1 = (n, alvo, w, z, dt) => { KP[n + "V"] += ((alvo - KP[n]) * w * w - KP[n + "V"] * 2 * z * w) * dt; KP[n] += KP[n + "V"] * dt; };
 const _kpF = V3(), _kpT = V3();
 // lin = { nome, q, dentro }: dentro = +1/-1, o lado do corpo (peito/costas) que fica pra dentro da curva
 function atualizarKP(dt, fase, k, ws, lin = null) {
   dt = Math.min(dt, 1 / 30); KP.fase = lin ? lin.nome : fase;
   KP.kT = lerp(KP.kT, lin ? 1 : 0, 1 - Math.exp(-(lin ? 11 : 6) * dt));
+  // ENROLA: na cavada (e na volta da batida) o corpo vira uma mola apertada — quadril lá embaixo, peito em cima do joelho — e estica quando a prancha sobe
+  { const q = lin ? lin.q : 0, vel = clamp((sf.sp / vTrimOnda() - 0.45) / 0.4, 0, 1), alvo = !lin ? 0 : lin.nome === "cavada" ? vel * porChaves(q, [[0, 0.5], [0.14, 1], [0.5, 1], [0.85, 0.1], [1, 0]]) : lin.nome === "batida" ? 0.6 * porChaves(q, [[0, 0], [0.75, 0], [0.95, 1], [1, 1]]) : 0;
+    KP.fundo = lerp(KP.fundo, alvo, 1 - Math.exp(-(alvo > KP.fundo ? 13 : 6) * dt)); }
   if (lin) {
     const p = poseLinha(lin.nome, lin.q, lin.dentro, dt);
     _kpF.set(...p.hF); _kpT.set(...p.hT);
@@ -3654,6 +3704,8 @@ function calcularPose(t) {
   // postura de atleta: quadril BAIXO, joelhos dobrados, peito projetado por cima dos pés (nada de ficar em pé "esticado")
   const sp = V3(-0.05 - 0.05 * ag, 0.83 - ag * 0.36 - tb * 0.04, 0.03 - ag * 0.17 + inc * 0.12); sp.x += KP.px * KP.on; sp.z += KP.pz * KP.on;
   const sPeito = V3(0.12 + ag * 0.08 + tb * 0.1, 0.47 - ag * 0.12 - tb * 0.06, 0.12 + ag * 0.3 + clamp(inc, -0.6, 0.6) * 0.14 + tb * 0.05).normalize().multiplyScalar(COMP.coluna).add(sp);
+  const fd = (KP.fundo || 0) * KP.on * (1 - d) * (1 - tb);
+  if (fd > 0.01) { sPeito.sub(sp); sp.y -= 0.13 * fd; sp.x -= 0.03 * fd; sPeito.normalize(); sPeito.x += 0.3 * fd; sPeito.z += 0.2 * fd; sPeito.y -= 0.16 * fd; sPeito.normalize().multiplyScalar(COMP.coluna).add(sp); }
   // braços SOLTOS e baixos: o da frente aponta pra onde ele vai (guia a curva), o de trás fica baixo atrás equilibrando
   const sMaoF = V3(0.66 - ag * 0.08 + gp * 0.1 + gn * 0.08, 0.68 - ag * 0.2 + gp * 0.22 - gn * 0.14 + pb * 0.12 + vida, 0.4 + ag * 0.12 + inc * 0.26 + gn * 0.14);
   const sMaoT = V3(-0.42 + ag * 0.14 + gn * 0.3 - gp * 0.1, 0.6 - ag * 0.3 - gp * 0.22 + gn * 0.26 + pb * 0.1 - vida, 0.3 + ag * 0.16 + inc * 0.1 - gp * 0.06);
@@ -3664,6 +3716,7 @@ function calcularPose(t) {
     const dy = -(ag - 0.55) * 0.36;
     sMaoF.lerp(_aux3.copy(KP.hF).setY(KP.hF.y + dy + pb * 0.12 + vida), kw); sMaoT.lerp(_aux3.copy(KP.hT).setY(KP.hT.y + dy + pb * 0.1 - vida), kw);
   }
+  if (fd > 0.01) { sMaoF.y -= 0.16 * fd; sMaoF.x += 0.06 * fd; sMaoT.lerp(_aux3.set(-0.34, 0.2, sf.x !== undefined && onda.dir < 0 ? 0.5 : -0.34), 0.7 * fd); }   // mão de trás quase na água
   sMaoT.lerp(V3(-0.02, 0.14, 0.27), pose.grab); sMaoF.lerp(V3(0.55, 1.15, 0.45), pose.grab);
   if (tb > 0.01) sMaoF.lerp(V3(0.78, 0.62, 0.42), tb * 0.75);           // no tubo: braço da frente aponta a saída, baixo   // grab: segura a borda da prancha no ar
   // CAVADA: a mão de trás desce e toca a água do lado da onda ("cotovelo na água")
@@ -3689,6 +3742,14 @@ function calcularPose(t) {
   P.maoF.lerpVectors(sMaoF, dMaoF, d); P.maoT.lerpVectors(sMaoT, dMaoT, d);
   P.dirPeF.lerpVectors(V3(0.35, 0, 1), V3(-1, 0.25, 0), d).normalize(); P.dirPeT.lerpVectors(V3(0.15, 0, 1), V3(-1, 0.25, 0), d).normalize();
   P.olhar.lerpVectors(V3(0.85, 0.04 - ag * 0.08 + KP.on * KP.oy * 0.7, 0.45 + inc * 0.3), V3(1, 0.06, 0), d).normalize();
+  const bk = estado === "surfando" ? sf.bicoS || 0 : 0;
+  if (bk > 0.001) {                                                       // HANG FIVE: passos cruzados até o bico; lá na frente fica alto, solto, com o quadril projetado
+    const X = FIS.L * 0.45 - 0.36, a = suave(clamp(bk * 1.7, 0, 1)), b = suave(clamp(bk * 1.7 - 0.7, 0, 1)), m = (a + b) / 2;
+    P.peF.x += X * b; P.peT.x += (X + 0.3) * a; P.peF.y += 0.1 * Math.sin(Math.PI * b); P.peT.y += 0.12 * Math.sin(Math.PI * a); P.peT.z -= 0.16 * Math.sin(Math.PI * a);
+    for (const v of [P.pelvis, P.peito, P.maoF, P.maoT]) v.x += (X + 0.12) * m;
+    P.pelvis.y += 0.1 * m; P.pelvis.x += 0.05 * m; P.peito.y += 0.1 * m; P.peito.x -= 0.13 * m;
+    P.maoF.lerp(_aux3.set(P.peito.x + 0.42, P.pelvis.y + 0.22, 0.3), 0.7 * m); P.maoT.lerp(_aux3.set(P.peito.x - 0.5, P.pelvis.y + 0.18, 0.12), 0.7 * m);
+  }
   const st = pose.senta || 0;
   if (st > 0.001) {                                                       // SENTADO na prancha, pernas na água, esperando a série
     const bal = Math.sin(t * 0.9) * 0.03, olha = 0.35 * Math.sin(t * 0.25), pd = Math.sin(t * 1.3) * 0.06;
@@ -3717,6 +3778,12 @@ function calcularPose(t) {
     P.maoF.sub(P.peito).applyAxisAngle(_yEq, ol * 0.45).add(P.peito); P.maoF.y += 0.1 * ld;
     P.maoT.sub(P.peito).applyAxisAngle(_yEq, -ol * 0.18).add(P.peito);
   }
+  const ly = estado === "surfando" ? sf.layS || 0 : 0;
+  if (ly > 0.01 && d < 0.5) {                                              // LAYBACK: o quadril cai pra dentro da curva, o tronco deita sobre a água e a mão de trás desliza na parede
+    const s = onda.dir;
+    P.pelvis.lerp(_aux3.set(-0.08, 0.56, 0.25 * s), ly); _aux3.set(-0.2, 0.58, 0.78 * s).normalize().multiplyScalar(COMP.coluna).add(P.pelvis); P.peito.lerp(_aux3, ly);
+    P.maoT.lerp(_aux3.set(-0.5, 0.3, 1.02 * s), ly); P.maoF.lerp(_aux3.set(0.45, 1.12, 0.35 * s), ly);
+  }
   const vo = pose.voa || 0;
   if (vo > 0.01) {                                                        // VACA: corpo solto no ar, braços e pernas abanando
     const a1 = Math.sin(t * 9.5), a2 = Math.sin(t * 8.1 + 1.3), a3 = Math.sin(t * 7.3 + 2.1);
@@ -3732,7 +3799,7 @@ function calcularPose(t) {
   if (d < 0.5 && !(pose.voa > 0.3)) {
     _upTr.set(0, 1, 0).applyQuaternion(_qTr.copy(surfista.quaternion).invert());          // o "pra cima" do mundo, visto de dentro do corpo
     _nTr.subVectors(P.peito, P.pelvis); const Lc = _nTr.length() || 1; _nTr.divideScalar(Lc);
-    const yW = _nTr.dot(_upTr), MIN = estado === "surfando" ? lerp(0.66, 0.5, KP.kT) : 0.66;
+    const yW = _nTr.dot(_upTr), MIN = estado === "surfando" ? lerp(lerp(0.66, 0.5 - 0.1 * (KP.fundo || 0), KP.kT), 0.2, ly) : 0.66;
     if (yW < MIN) {
       _nTr.addScaledVector(_upTr, -yW); if (_nTr.lengthSq() < 1e-6) _nTr.set(1, 0, 0); _nTr.normalize().multiplyScalar(Math.sqrt(1 - MIN * MIN)).addScaledVector(_upTr, MIN);
       _dTr.copy(P.pelvis).addScaledVector(_nTr, Lc).sub(P.peito); P.peito.add(_dTr);
@@ -4896,28 +4963,35 @@ const sf = { x: -160, z: 12, y: 0, pv: 0, v: 0.7, th: 0, sp: 0, janela: 0, perde
              topo: false, tTopo: 0, fundo: false, noTubo: false, tuboT: 0, tCaixote: 0, giro: 0, remadaFase: 0, tDrop: 0, cavadas: 0, batidas: 0 };
 const tec = { sobe: false, desce: false, freia: false, bomba: false };
 
-function toast(txt, cor = "#fff") {
+function toast(txt, cor = "#fff", sub = "") {
   const d = document.createElement("div"); d.className = "toast"; d.textContent = adTxt(txtJog(txt)); d.style.color = COR_AVISO[cor] || "";
+  if (sub) { const s = document.createElement("small"); s.textContent = adTxt(sub); d.append(s); }
   $("toasts").appendChild(d); setTimeout(() => d.remove(), 1600);
 }
 // cada manobra entra no "registro" que os juízes avaliam: qualidade (valor) x quão crítica foi (perto do pico vale mais)
-function manobra(nome, valor, cor = "#ffcc4d", chave) {
+// crit = o que foi medido na manobra: [qualidade 0…1, o que faltou]. A média é a EXECUÇÃO: muda os pontos, o embalo que sobra e a dica embaixo do nome
+const nota01 = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
+function execucao(crit) { return crit.reduce((s, c) => s + c[0], 0) / crit.length; }
+function manobra(nome, valor, cor = "#ffcc4d", chave, crit) {
   if (chave) {                                               // a mesma manobra repetida em menos de 2,5 s não conta (nada de ficar girando)
     sf.ult = sf.ult || {};
     if (tempo - (sf.ult[chave] ?? -99) < 2.5) return false;
     sf.ult[chave] = tempo;
   }
   if (sf.perfeita && sf.perfeita.ate > tempo && chave && chave.startsWith(sf.perfeita.tipo)) {   // X apertado no ponto certo da onda: manobra perfeita
-    valor *= 1.35; nome = nome.replace(/!$/, "") + " perfeita! ✨"; cor = "#7dffb2"; sf.perfeita = null; tocar([784, 1175], 0.07, 0.1);
+    valor *= 1.35; nome = nome.replace(/!$/, "") + (/^(Cutback|Floater|Layback|Snap|Hang|Aéreo|Tub|360|Alley|El rollo|Rollo|ARS|Superman)/i.test(nome) ? " perfeito! ✨" : " perfeita! ✨"); cor = "#7dffb2"; sf.perfeita = null; tocar([784, 1175], 0.07, 0.1);
   }
+  let exec = null, dica = "", sub = "";
+  if (crit) { exec = execucao(crit); const pior = crit.reduce((a, b) => b[0] < a[0] ? b : a); dica = pior[0] < 0.6 ? pior[1] : ""; valor *= lerp(0.78, 1.2, exec);
+    sub = exec > 0.8 ? "Execução potente" : (exec > 0.42 ? "Boa" : "Fraca") + (dica ? ": " + dica : ""); }
   tremer(chave === "batida" || chave === "aereo" ? 45 : 22, clamp(valor / 3, 0.2, 0.8));
   const rel = (sf.x - onda.bx) * onda.dir, critico = rel < 12 ? 1.3 : rel > 60 ? 0.75 : 1;
   // FORÇA E LIGAÇÃO (critérios de juiz: velocidade, força, fluidez e combinação): entrar rápido vale mais, e emendar manobras DIFERENTES faz combo
   const forte = chave && chave !== "saida" ? lerp(0.88, 1.15, smoothstepJS(0.65, 1.25, sf.sp / Math.max(vTrimOnda(), 1))) : 1;
   const grande = chave && chave !== "saida" && chave !== "cavada", ant = sf.registro.findLast(m => m.chave), liga = !!(grande && ant && ant.tipo !== chave && tempo - ant.t < 4.5);   // a cavada prepara, não conta como elo
   const combo = liga ? (ant.combo || 1) + 1 : 1;
-  sf.registro.push({ tipo: chave || nome, valor: valor * forte, critico, chave: grande ? chave : null, t: tempo, combo }); sf.manobras.push(nome);
-  toast(combo > 1 ? nome.replace(/!$/, "") + " · combo " + combo + "x" : nome, combo > 1 ? "#7dffb2" : cor); return true;
+  sf.registro.push({ tipo: chave || nome, valor: valor * forte, critico, chave: grande ? chave : null, t: tempo, combo, exec, dica }); sf.manobras.push(nome);
+  toast(combo > 1 ? nome.replace(/!$/, "") + " · combo " + combo + "x" : nome, combo > 1 ? "#7dffb2" : cor, sub); return true;
 }
 
 /* ---------- JULGAMENTO: 5 juízes, nota de 0 a 10, descarta a maior e a menor, média das 3 do meio ---------- */
@@ -5119,7 +5193,7 @@ function acao() {
   else if (estado === "tomando") { /* tomando a onda na cabeça */ }
   else if (estado === "pegando") {
     if (onda.aFrame) { const l = ladoAFrame(); if (l !== onda.dir) { onda.dir = l; if (onda.quebrou) { const t = onda.bx; onda.bx = onda.bxB; onda.bxB = t; } } }
-    splash(0.35, 0.4, 0.3); estado = "surfando"; sf.spin = null; sf.rolo = null; sf.giroV = 0; sf.spinSolto = true; if (BB) impactoBB(3); sf.guia = null; sf.perfeita = null; sf.batida = null; sf.rasg = null; sf.lift = 0; sf.th = -0.8; sf.sp = Math.max(4.5, vTrimOnda() * 0.95); sf.v = 0.7; sf.tDrop = 0; sf.costas = false; sf.giroCarve = 0; sf.w = -0.6; sf.tSuave = 0; sf.bordaIn = 0; sf.enterra = 0; sf.avisoBorda = false; sf.rebate = null; sf._fhAnt = null; sf.yawR = 0; pose.mola = 0.5; pose.molaV = 2;
+    splash(0.35, 0.4, 0.3); estado = "surfando"; sf.spin = null; sf.rolo = null; sf.giroV = 0; sf.spinSolto = true; if (BB) impactoBB(3); sf.guia = null; sf.perfeita = null; sf.batida = null; sf.rasg = null; sf.bico = null; sf.bicoS = 0; sf.layS = 0; sf.cutTrava = false; sf.quer = ""; sf.lift = 0; sf.th = -0.8; sf.sp = Math.max(4.5, vTrimOnda() * 0.95); sf.v = 0.7; sf.tDrop = 0; sf.costas = false; sf.giroCarve = 0; sf.w = -0.6; sf.tSuave = 0; sf.bordaIn = 0; sf.enterra = 0; sf.avisoBorda = false; sf.rebate = null; sf._fhAnt = null; sf.yawR = 0; pose.mola = 0.5; pose.molaV = 2;
     if (!modoTreino) ondasPegas++;
     $("acao").textContent = "AÉREO ✈️"; msg(""); toast(modoTreino ? "Dropou! 🤙" : `Dropou! Onda #${ondasPegas} 🤙`, "#7dffb2"); atualizarPlacar();
   }
@@ -5341,7 +5415,7 @@ for (const b of document.querySelectorAll(".ceus button")) { const h = HORARIOS[
   if (h.brilho > 0) { const s = document.createElement("i"); s.className = "sol"; s.style.top = clamp(38 - h.elev * 1.1, 8, 34) + "px"; b.prepend(s); } }
 function marcarMar() { document.querySelectorAll(".mares button").forEach(b => b.classList.toggle("ativo", b.dataset.mar === escolhaMar)); }
 document.querySelectorAll(".mares button").forEach(b => b.addEventListener("click", () => {
-  escolhaMar = b.dataset.mar; localStorage.setItem("visurf3d-mar", escolhaMar); marcarMar();
+  escolhaMar = b.dataset.mar; localStorage.setItem("visurf3d-mar", escolhaMar); marcarMar(); marcarTipo();
   fila = fila.filter(w => w.o.z > -60 || (largarOnda(w), false)); atualizarProxima();   // a próxima série já vem do tamanho escolhido
 }));
 marcarMar();
@@ -5353,6 +5427,14 @@ function aplicarAgua(inicio) {                             // troca na hora: cor
   $("btnCristal").classList.toggle("ativo", cristal); $("btnCristal").innerHTML = "Cristalina<small>" + (cristal ? "ligada" : "desligada") + "</small>";
 }
 document.querySelectorAll(".aguas button[data-agua]").forEach(b => b.addEventListener("click", () => { corAgua = b.dataset.agua; aplicarAgua(); }));
+function marcarTipo() {
+  document.querySelectorAll("[data-tipo]").forEach(b => b.classList.toggle("ativo", b.dataset.tipo === escolhaTipo)); document.querySelectorAll("[data-lado]").forEach(b => b.classList.toggle("ativo", b.dataset.lado === escolhaLado));
+  $("dicaTipo").textContent = { cheia: "Gorda e lenta, a crista só esfarela. Boa pra cutback e pra pegar o jeito.", cavada: "Parede em pé e com força, sem fechar em tubo. Boa pra batida e aéreo.", tubular: "O lip é jogado longe e abre o tubo.", rapida: "Corre muito: bombeie pra não ficar pra trás. Boa pra floater.", parede: "Abre certinha por muito tempo, como num fundo de pedra. Dá pra emendar manobra atrás de manobra.", laje: "Quebra seco num fundo raso: drop difícil, tubo grosso e onda curta.", fechadeira: "Fecha logo. É pegar, dar uma manobra na junção e sair.", mista: "Um pouco de tudo na mesma onda.", aleatorio: "Cada série vem de um jeito." }[escolhaTipo] + (["tubular", "laje"].includes(escolhaTipo) && escolhaMar === "pequeno" ? " Nas ondas pequenas não abre tubo: escolha médias ou ondonas." : "");
+}
+function trocarSerie() { marcarTipo(); $("dicaTipo").textContent += " Vale a partir da próxima onda."; fila = fila.filter(w => w.o.z > -60 || (largarOnda(w), false)); atualizarProxima(); }   // a próxima série já vem do jeito escolhido
+document.querySelectorAll("[data-tipo]").forEach(b => b.addEventListener("click", () => { escolhaTipo = b.dataset.tipo; localStorage.setItem("visurf3d-tipo", escolhaTipo); trocarSerie(); }));
+document.querySelectorAll("[data-lado]").forEach(b => b.addEventListener("click", () => { escolhaLado = b.dataset.lado; localStorage.setItem("visurf3d-lado", escolhaLado); trocarSerie(); }));
+marcarTipo();
 $("btnCristal").addEventListener("click", () => { cristal = !cristal; aplicarAgua(); });
 aplicarAgua(true);
 function soltarTeclas() { for (const k in tec) tec[k] = false; }
@@ -5372,22 +5454,30 @@ const kSobe = () => ehDireita() ? "<kbd>→</kbd>" : "<kbd>←</kbd>", kDesce = 
    embaixo = CAVADA · em cima = BATIDA · no meio, longe da espuma = CUTBACK · no meio, perto da espuma = desce pra cavar.
    O Will faz a curva inteira sozinho (com a mesma física das setas); no ponto ideal ela sai PERFEITA (+35%). */
 function manobraDaVez() {
-  if (estado !== "surfando" || sf.floater || sf.costas) return null;
+  if (estado !== "surfando" || sf.floater || sf.costas || sf.rebate || sf.bico) return null;
   const rel = (sf.x - onda.bx) * onda.dir, vt = vTrimOnda();
   if (BB) { if (sf.rolo || sf.spin || sf.batida) return null;
     if (sf.v > 0.58 && sf.th > -0.3 && sf.sp > 0.6 * vt) { const ars = (sf.ult?.rolo ?? -99) > tempo - 25 && sf.sp > 0.8 * vt && !((sf.ult?.ars ?? -99) > tempo - 25); return { tipo: "rolo", ars, nome: ars ? "ARS" : "El rollo", icone: "🌀", perfeita: rel < 22 && sf.sp > 0.8 * vt && sf.th > 0.2 }; }
     if (sf.v >= 0.4 && !(rel > 26 && sf.sp > 0.72 * vt) && sf.sp > 3.5) { const d = sf.ultGiro === -1 ? 1 : -1; return { tipo: "giro", dir: d, nome: d > 0 ? "360" : "360 reverso", icone: "💫", perfeita: sf.noTubo || (sf.sp > 0.85 * vt && sf.v > 0.45 && sf.v < 0.8) }; } }
+  const faz = k => tempo - (sf.ult?.[k] ?? -99);                             // há quanto tempo ele não faz essa
+  if (!BB && podeFloater(rel) && sf.v > 0.55 && sf.th > -0.35 && sf.th < 1 && faz("floater") > 6) return { tipo: "floater", nome: "Floater", icone: "🫧", perfeita: sf.sp > 0.8 * vt && sf.v > 0.75 };
+  if (!BB && FIS.L > 2.5 && !sf.noTubo && sf.v > 0.32 && sf.v < 0.8 && Math.abs(sf.th) < 0.4 && Math.abs(sf.w || 0) < 0.8 && rel > 5 && faz("bico") > 7) return { tipo: "bico", nome: "Hang five", icone: "🦶", perfeita: sf.sp > 0.8 * vt && rel < 24 };
   if (sf.v < 0.4) return { tipo: "cavada", nome: "Cavada", icone: "↩️", perfeita: sf.v < 0.22 && sf.sp > 0.8 * vt };
   if ((sf.v > 0.62 && sf.th > -0.3) || (sf.v > 0.45 && sf.th > 0.35)) return { tipo: "batida", nome: "Batida", icone: "💥", perfeita: sf.v > 0.72 && sf.th > -0.1 && rel < 30 && sf.sp > 0.5 * vt };
-  if (rel > 16 && sf.sp > 0.5 * vt && sf.th > -0.4) return { tipo: "cutback", nome: "Cutback", icone: "🔄", perfeita: rel > 26 && sf.sp > 0.72 * vt };
+  if (rel > 16 + 4 * ocoFrente() && sf.sp > 0.5 * vt && sf.th > -0.4) return { tipo: "cutback", nome: "Cutback", icone: "🔄", perfeita: rel > 26 && sf.sp > 0.72 * vt };
+  if (!BB && sf.v > 0.42 && sf.th > -0.35 && sf.sp > 0.7 * vt && !(onda.esc >= ESC_TUBO && FA.c > 0.85) && faz("rasgada") > 3) { const lay = faz("layback") > faz("rasgada");
+    return { tipo: "rasgada", lay, nome: lay ? "Layback" : "Rasgada", icone: "🌊", perfeita: sf.sp > 0.9 * vt && sf.v > 0.5 }; }
   return { tipo: "descer", nome: "Descer", icone: "⬇️", perfeita: false };
 }
 function pedirManobra() {
   if (emAula || pausado) return;
+  if (sf.batida && !BB) { virar360(); return; }                            // X de novo no meio da batida: a rabeta continua e dá a volta inteira
   const m = manobraDaVez(); if (!m || sf.guia) return;
-  sf.guia = { ...m, t: 0, dur: m.tipo === "cutback" ? 1.8 : m.tipo === "descer" ? 1.4 : m.tipo === "cavada" ? 2 : 2.2 };
+  if (m.tipo === "rasgada") sf.quer = m.lay ? "lay" : "";
+  if (m.tipo === "bico") { sf.bico = { t: 0 }; }
+  sf.guia = { ...m, t: 0, dur: m.tipo === "cutback" ? 1.8 : m.tipo === "descer" ? 1.4 : m.tipo === "cavada" ? 2 : m.tipo === "bico" ? 0.1 : 2.2 };
   if (m.tipo === "giro") sf.ultGiro = m.dir; if (m.tipo === "cavada") sf.fundo = true;
-  sf.perfeita = m.perfeita ? { tipo: m.tipo, ate: tempo + (m.tipo === "cutback" ? 6 : 2.8) } : null;   // o cutback só termina quando volta da espuma
+  sf.perfeita = m.perfeita ? { tipo: m.lay ? "layback" : m.tipo, ate: tempo + (m.tipo === "cutback" ? 6 : m.tipo === "bico" || m.tipo === "floater" ? 4.5 : 2.8) } : null;   // o cutback só termina quando volta da espuma
   if (m.perfeita) for (let k = 0; k < 24; k++) emitir(sf.x, sf.y + 0.3, sf.z - 0.2, rnd(-1.5, 1.5), rnd(2, 5), rnd(-1.5, 0.5), 1.2);
 }
 let _manHud = "";
@@ -5478,11 +5568,10 @@ function crescerOnda(f) { onda.esc *= f; onda.altMax *= f; onda.alt0 = Math.min(
 const resumoOnda = o => ({ x: o.xQuebra, z: o.zQuebra, dir: o.dir, aFrame: o.aFrame });
 function atualizarProxima() { if (!netSeguidor() && !modoTreino) proxima = fila[0] ? resumoOnda(fila[0].o) : null; }
 function criarSerie(z1) {                                 // série nova: pico, lado, tipo e tamanho sorteados; todas as ondas já entram no mar, uma atrás da outra
-  const D = Math.random() < 0.5 ? 1 : -1, zona = D > 0 ? [-200, -30] : [-70, 90];
+  const D = escolhaLado === "direita" ? -1 : escolhaLado === "esquerda" ? 1 : Math.random() < 0.5 ? 1 : -1, tipo = sortearTipo(), zona = D > 0 ? [-200, -30] : [-70, 90];
   const px = clamp(Math.random() < 0.8 ? sf.x + ra(-22, 22) : ra(zona[0], zona[1]), zona[0], zona[1]);   // quase sempre dá pra chegar; às vezes é melhor deixar passar
-  const pesos = {}; TIPOS.forEach((t, i) => pesos[i] = t.peso);
   const pt = {}; TAMANHOS.forEach((t, i) => { if (escolhaMar === "aleatorio" || t.mar === escolhaMar) pt[i] = t.peso; });
-  const aF = Math.random() < 0.45, x = aF ? clamp(px, -150, 40) : px, zq = Z_QUEBRA + ra(-4, 4), tipo = TIPOS[sortear(pesos)], tam = TAMANHOS[sortear(pt)], total = 3 + Math.floor(Math.random() * 3);
+  const aF = escolhaLado === "a" || (escolhaLado === "aleatorio" && !(tipo.junta?.[1] < 200) && Math.random() < 0.45), x = aF ? clamp(px, -150, 40) : px, zq = Z_QUEBRA + ra(-4, 4), tam = TAMANHOS[sortear(pt)], total = 3 + Math.floor(Math.random() * 3);
   for (let n = 1; n <= total; n++) {                       // mesma bancada: o pico mexe só uns metrinhos de uma onda pra outra
     const w = { o: { ...onda }, t: 0 };
     const f = pesoNaSerie(n, total);
@@ -5494,7 +5583,6 @@ function criarSerie(z1) {                                 // série nova: pico, 
 function proximaOnda() {
   if (netSeguidor()) return;                              // online: a próxima onda vem do dono do mar
   sf.perdeu = false; sf.empurrado = false; sf.acimaT = 0; sf.furou = false; feitos.delete("rema");
-  npcs.forEach(n => { if (n.est === "surfando" && !n.remoto) { n.est = "voltando"; n.z = n.g.position.z - 1.2; n.rumo = Math.PI; } });   // quem ainda estava na onda que passou sai por trás dela
   if (modoTreino) { const p = proxima || { z: Z_QUEBRA, x: clamp(sf.x - 8, -200, -40), dir: 1 }; proxima = null; novaOnda(p.z, p.x, TIPO_TREINO, p.dir); }   // no treino o pico fica pertinho, com o Will no lado aberto
   else {
     if (!fila.length) criarSerie(-110);
@@ -5606,6 +5694,12 @@ function cortina(n, f, alt = 1) {
     if (Math.random() < (sf.batida ? 0.035 : 0.05)) BRANCO.soltar(p.x, p.y, p.z, _latC.x * a * 0.55, _latC.y * a * 0.55 + 1.2, _latC.z * a * 0.4 + onda.vel * 0.9, rnd(0.3, 0.6) * f, rnd(0.55, 1), 1, 0.9, 2.4);   // névoa fina no meio do leque
   }
 }
+// 360: em vez de a rabeta voltar, ela continua escorregando por cima do lip e a prancha dá a volta inteira
+function virar360() {
+  const b = sf.batida; if (!b || b.volta || b.u > 0.5) return;
+  if (b.sp0 < 0.72 * vTrimOnda()) { toast("Pouca velocidade pro 360", "#ffcc4d"); return; }
+  b.volta = true; b.u0 = b.u; b.dur *= 1.45; b.t = b.u * b.dur; b.lift *= 1.3;
+}
 function atualizarBatida(dt) {
   const b = sf.batida; b.t += dt;
   const u = b.u = Math.min(b.t / b.dur, 1);
@@ -5618,35 +5712,51 @@ function atualizarBatida(dt) {
   const s = porChaves(u, [[0, 0], [0.4, 1], [0.62, 0.9], [1, 0]]);
   sf.phi = sf.phiVis = -0.8 * s; sf.aLat = sf.w * Math.max(sf.sp, 2.5); sf.giroCarve = -s; sf.bordaIn = -0.35 * s;
   sf.lift = b.lift * porChaves(u, [[0, 0], [0.2, 0.1], [0.5, 1], [0.78, 0], [1, 0]]);
+  if (b.volta) { const k = clamp((u - b.u0) / (0.93 - b.u0), 0, 1); sf.giroV = -6.28318 * (0.35 * k + 0.65 * k * k * (3 - 2 * k)); sf.beta *= 0.4; b.pit *= 0.5; b.rol *= 0.55; }
   if (!b.spray && u > 0.24) { b.spray = true; splash(1, 0.22, 0.55); }
   if (u > 0.22 && u < 0.74) {
-    const f = clamp(b.sp0 / vTrimOnda(), 0.5, 1.25) * (b.rabeta ? 1.3 : 1) * porChaves(u, [[0.22, 0.4], [0.44, 1], [0.74, 0.35]]);
+    const pot = 0.72 + 0.42 * (clamp((b.v0 - 0.72) / 0.26, 0, 1) + clamp((b.th0 - 0.45) / 0.8, 0, 1)) / 2;   // alta e vertical joga mais água
+    const f = pot * clamp(b.sp0 / vTrimOnda(), 0.5, 1.25) * (b.rabeta ? 1.3 : 1) * porChaves(u, [[0.22, 0.4], [0.44, 1], [0.74, 0.35]]);
     b.ac = (b.ac || 0) + dt * 8500 * f * clamp(0.5 + 0.3 * onda.esc, 0.6, 1.2); const n = Math.floor(b.ac); b.ac -= n; cortina(n, f * 1.08, 1.5);
   }
   if (u < 1) return;
   // voltou pra onda: absorve com os joelhos e conta a manobra
-  sf.batida = null; sf.lift = 0; sf.beta = 0; sf.w = 0; sf.manTipo = null;
+  sf.batida = null; sf.lift = 0; sf.beta = 0; sf.giroV = 0; sf.w = 0; sf.manTipo = null;
   const vt = vTrimOnda(), rel = (sf.x - onda.bx) * onda.dir;
   const qAlt = clamp((b.v0 - 0.72) / 0.26, 0, 1), qAng = clamp((b.th0 - 0.45) / 0.8, 0, 1), qVel = clamp(b.sp0 / vt, 0.3, 1.3);
-  const critica = onda.quebrou && rel < 14;
+  const critica = onda.quebrou && rel < 14, crit = [[qAlt, "bata mais alto, colado na crista"], [qAng, "suba mais reto pro lip"], [nota01(b.sp0 / vt, 0.55, 1.15), "chegue mais rápido, cave fundo antes"]], ex = execucao(crit);
+  sf.sp = Math.max(sf.sp + (ex - 0.55) * 1.6, 2.5); if (ex < 0.3) empurrao(rnd(-0.6, 0.6), 0.3);   // bem feita, sai com embalo; mal feita, perde o embalo e balança
   let nome = critica ? "Batida no lip" : b.v0 < 0.82 ? "Snap" : "Batida";
-  if (b.rabeta) nome += " rabetando";
-  const valor = 0.7 + 0.6 * qAlt + 0.5 * qAng + 0.6 * qVel + (b.rabeta ? 0.35 : 0) + (critica ? 0.35 : 0);
-  if (manobra(nome + "!", valor, critica ? "#ff8a7d" : undefined, "batida")) { sf.batidas++; if (qAlt > 0.7 && qAng > 0.55 && qVel > 0.7) camLenta(0.5); }
+  const junta = onda.bx2 !== SEM_JUNCAO && (onda.bx2 - sf.x) * onda.dir < 24;                          // bateu na parte que está fechando na frente dele
+  if (junta) nome = "Batida na junção"; if (b.volta) nome = junta ? "360 na junção" : "Batida 360"; else if (b.rabeta) nome += " rabetando";
+  const valor = 0.7 + 0.6 * qAlt + 0.5 * qAng + 0.6 * qVel + (b.rabeta ? 0.35 : 0) + (critica ? 0.35 : 0) + (junta ? 0.6 : 0) + (b.volta ? 0.7 : 0);
+  if (manobra(nome + "!", valor, critica ? "#ff8a7d" : undefined, b.volta ? "volta360" : "batida", crit)) { sf.batidas++; if (qAlt > 0.7 && qAng > 0.55 && qVel > 0.7) camLenta(0.5); }
 }
 /* ---------- RASGADA: a curva forte pra baixo no meio da parede, na borda (sem ir até o lip) ----------
    Vem subindo, inclina e desenha um arco largo de volta pra baixo, jogando uma cortina de água. ↑ junto = borda cravada (mais spray e pontos). */
+/* ---------- CUTBACK (o "8"): arco pra trás, sobe até o lip perto da espuma, bate nele e desce de novo ----------
+   A prancha mira um ponto do lip logo à frente da espuma, já contando que a espuma vem vindo ao encontro dele. */
+const ocoFrente = () => { if (onda.esc < ESC_TUBO || !onda.quebrou) return 0; secaoEm(onda.bx + 9 * onda.dir); const o = smoothstepJS(0.72, 0.95, secC); secaoEm(sf.x); return o; };
+function linhaDoCutback() {
+  const oco = ocoFrente();      // onde o lip está sendo jogado longe, bate antes dele
+  const rel = (sf.x - onda.bx) * onda.dir, len = FA.len / Math.sqrt((onda.esc + larguraOnda(onda.esc)) / 2), falta = Math.max(0, 1.15 - sf.v) * len / 1.15;
+  const T = clamp((rel - lerp(5, 20, oco)) / (sf.sp * 0.9 + onda.peel * 0.8), 0.2, 0.7), sobe = Math.asin(clamp(falta / (T * Math.max(sf.sp, 3)), 0.22, 0.8));
+  let d = Math.PI - sobe - sf.th; d = Math.atan2(Math.sin(d), Math.cos(d)); if (d > 1.2) d -= 2 * Math.PI;             // nunca desfaz o arco pelo outro lado
+  return clamp(d * 2.4, -3.4, 2.4);
+}
 function rasgada() {
   const vt = vTrimOnda();
   if (sf.v < 0.25 || sf.v > 0.95) { sf.rasg = null; return; }
-  if (sf.th > 0.35 && sf.phiVis > -0.2) { sf.rasg = { t: tempo, phi: 0, crava: false }; return; }   // ainda subindo, sem virar: a rasgada começa aqui
+  if (sf.th > 0.35 && sf.phiVis > -0.2) { sf.rasg = { t: tempo, phi: 0, crava: false, v0: sf.v }; return; }   // ainda subindo, sem virar: a rasgada começa aqui
   const r = sf.rasg; if (!r) return;
-  r.phi = Math.max(r.phi, -sf.phiVis); r.crava = r.crava || sf.crava;
+  if (tec.freia || sf.quer === "lay") r.lay = (r.lay || 0) + 1;                                           // ↓ na rasgada: deita o corpo pra trás, em cima da água
+  r.phi = Math.max(r.phi, -sf.phiVis); r.v0 = Math.max(r.v0, sf.v); r.crava = r.crava || sf.crava;
   if (sf.th < -0.35) {
     sf.rasg = null;
     if (tempo - r.t < 1.8 && r.phi > 0.6 && sf.sp > 0.6 * vt) {
       const valor = 0.8 + 0.6 * Math.min(sf.sp / vt, 1.3) + 0.5 * clamp((r.phi - 0.6) / 0.4, 0, 1) + (r.crava ? 0.35 : 0);
-      if (manobra(r.crava ? "Rasgada cravada!" : "Rasgada!", valor, "#ffd27d", "rasgada")) {
+      const lay = r.lay > 6; sf.quer = "";
+      if (manobra(lay ? onda.dir < 0 ? "Layback!" : "Rasgada com a mão na água!" : r.crava ? "Rasgada cravada!" : "Rasgada!", valor + (lay ? 0.45 : 0), "#ffd27d", lay ? "layback" : "rasgada", [[nota01(sf.sp / vt, 0.6, 1.15), "entre mais rápido na curva"], [nota01(r.phi, 0.55, 1), "segure a seta até a borda entrar"], [nota01(r.v0 ?? 0.6, 0.4, 0.78), "comece mais alto na parede"]])) {
         splash(0.7, 0.2, 0.5);
       }
     }
@@ -5714,32 +5824,43 @@ function atualizarElRollo(dt) {
 let lentaAte = 0;
 function camLenta(seg) { lentaAte = performance.now() + seg * 1000; }
 // FLOATER: chegou rápido e de lado na parte que está quebrando = passa POR CIMA da espuma e desce de volta
+function podeFloater(rel) {
+  const junta = onda.bx2 !== SEM_JUNCAO && (onda.bx2 - sf.x) * onda.dir < 16;
+  return onda.quebrou && !sf.noTubo && (rel < 13 || junta) && sf.sp > 0.5 * vTrimOnda();
+}
 function iniciarFloater() {
-  sf.floater = { t: 0, dur: clamp(0.45 + sf.sp * 0.05, 0.6, 1.3) };
-  sf.th = clamp(sf.th, 0, 0.5); sf.beta = 0; sf.phi = 0; sf.phiVis = 0; sf.topo = false;
+  sf.floater = { t: 0, dur: clamp(0.75 + sf.sp * 0.06, 1, 1.7), y0: sf.y, z0: sf.z - onda.z, sp0: sf.sp };
+  sf.th = clamp(sf.th, 0, 0.5); sf.guia = null; sf.batida = null; sf.rasg = null; sf.lift = 0; sf.beta = 0; sf.phi = 0; sf.phiVis = 0; sf.topo = false;
   pose.molaV += 4; splash(0.45, 0.4, 0.3);
   toast("Por cima da espuma! 🫧", "#b8f0ff");
 }
 function atualizarFloater(dt) {                                          // devolve true enquanto está em cima da espuma
   const F = sf.floater; F.t += dt;
-  sf.sp = Math.max(0, sf.sp - (2.4 + 0.02 * sf.sp * sf.sp) * dt);      // a espuma é fofa: freia
+  sf.sp = Math.max(0, sf.sp - (1 + 0.012 * sf.sp * sf.sp) * dt);      // a espuma é fofa: freia
   sf.th = lerp(sf.th, 0, 1 - Math.exp(-5 * dt));
   sf.x += sf.sp * Math.cos(sf.th) * dt * onda.dir;
+  if (onda.quebrou && (sf.x - onda.bx) * onda.dir < 1.5) sf.x = onda.bx + 1.5 * onda.dir;      // a espuma rola por baixo e carrega ele junto
   face(sf.x, 1);
-  if (sf.sp < 3.2) { sf.floater = null; caixote("Ficou preso no lip! 💥"); return true; }
+  if (sf.sp < Math.min(3.2, 0.42 * vTrimOnda())) { sf.floater = null; caixote("Ficou preso no lip! 💥"); return true; }
   let jt = 0; for (let j = 1; j < NS; j++) if (pf[j * 2 + 1] > pf[jt * 2 + 1]) jt = j;   // ponto mais alto da crista: em cima do lip, não debaixo dele
   if (F.t >= F.dur || (tDesce() && F.t > 0.3)) {                       // desce da espuma: cai do lip na parede e a queda vira velocidade
     sf.floater = null;
-    sf.ar = { y: pf[jt * 2 + 1] + 0.08, z: pf[jt * 2], vy: 0.8, vz: 1.2, ya: 0.1, vx: Math.max(3, sf.sp), giro: 0, flip: 0, grab: 0, t: 0, hmax: 0, sp: sf.sp, cimaSolto: false, floater: F.t };
+    if (FA.c < 0.75) {                                                   // a espuma escorre pela frente: ele desce junto com ela, colado na água
+      const vt = vTrimOnda(); manobra("Floater!", 1.0 + F.t * 0.7 + F.sp0 / 30, "#b8f0ff", "floater", [[nota01(F.t, 0.4, 1.2), "fique mais tempo em cima da espuma"], [nota01(F.sp0 / vt, 0.55, 1.1), "chegue mais rápido"]]);
+      sf.v = 0.92; sf.th = -0.75; sf.w = 0; sf.bordaIn = 0; sf.kTopo = 1; sf.fundo = false; sf.sp = Math.max(sf.sp, 0.8 * F.sp0, 0.8 * vt); sf.tSuave = 0.35; pose.molaV += 4; splash(0.5, 0.3, 0.4);
+      sf.guia = { tipo: "descer", nome: "Descer", t: 0, dur: 0.7 }; return true;
+    }
+    sf.ar = { y: pf[jt * 2 + 1] + 0.08, z: pf[jt * 2], vy: 1.4, vz: 3.2 + 1.8 * onda.esc, ya: 0.1, vx: Math.max(3, sf.sp), giro: 0, flip: 0, grab: 0, t: 0, hmax: 0, sp: Math.max(sf.sp, 0.8 * F.sp0), cimaSolto: false, floater: F.t };
     estado = "aereo"; return true;
   }
-  sf.y = pf[jt * 2 + 1] + 0.08; sf.z = onda.z + pf[jt * 2];
-  vF.set(onda.dir, 0, 0); vN.set(0, 1, 0);
+  { const e = smoothstepJS(0, 0.26, F.t); sf.y = lerp(F.y0, pf[jt * 2 + 1] + 0.08, Math.min(1, e * 1.6)) + (0.18 + 0.16 * onda.esc) * Math.sin(Math.PI * smoothstepJS(-0.06, 0.34, F.t)); sf.z = onda.z + lerp(F.z0, pf[jt * 2], e); }
+  { const u = F.t / F.dur, des = -0.22 * Math.sin(Math.PI * Math.min(1, u * 1.1)) + 0.5 * smoothstepJS(0.75, 1, u); vF.set(onda.dir, -0.25 * smoothstepJS(0.8, 1, u), des).normalize(); }   // desliza meio de lado e, no fim, aponta o bico pra base
+  vN.set(0, 1, 0);
   surfista.position.set(sf.x, sf.y, sf.z);
   orientar(vF, vN, Math.sin(F.t * 9) * 0.06, dt, 9);                  // equilibrando em cima da espuma
   pose.mola = lerp(pose.mola, 0.62, 1 - Math.exp(-8 * dt)); pose.molaV = 0; pose.agacha = pose.mola;
   pose.inclina = lerp(pose.inclina, 0, 1 - Math.exp(-6 * dt)); pose.bomba = lerp(pose.bomba, 0, 1 - Math.exp(-8 * dt));
-  if (Math.random() < 0.8) emitir(sf.x - onda.dir * 0.6, sf.y, sf.z, -onda.dir * rnd(1, 3), rnd(1, 3), rnd(-1, 1), 0.9);
+  if (Math.random() < 0.8) for (let k = 0; k < 4; k++) emitir(sf.x - onda.dir * rnd(0.2, 0.9), sf.y, sf.z + rnd(-0.3, 0.3), -onda.dir * rnd(0, 3), rnd(0.8, 3), rnd(-1, 2.5), 0.9);
   sf.tempoSurf += dt; sf.distSurf += sf.sp * dt;
   return true;
 }
@@ -5913,12 +6034,17 @@ function atualizarSurfista(dt) {
         if (!g.desce && !sf.batida && (sf.v < 0.84 || sf.th < 0.6) && g.t < 1.6) { sobeK = true; desceK = false; }   // chega de frente (inclinado) no lip
         else { g.desce = true; desceK = true; sobeK = false; if (!sf.batida && sf.th < -0.9) fim = true; }
       }
+      else if (g.tipo === "floater") { desceK = false; sobeK = sf.v < 0.6 && sf.th < 0.6;           // chega na crista já deitando a linha: raso, não de frente (senão vira batida)
+        if (sf.v > 0.55) { const alvo = clamp((1.02 - sf.v) * 1.7 + 0.12, 0.2, 0.75), th0 = sf.th; sf.th = lerp(sf.th, alvo, 1 - Math.exp(-7 * dt)); sf.bordaIn = clamp((sf.th - th0) / Math.max(dt, 1e-4) * 0.2, -0.32, 0.4); } if (!podeFloater((sf.x - onda.bx) * onda.dir) && g.t > 0.8) fim = true; }
+      else if (g.tipo === "rasgada") {                        // sobe um tiquinho e deita na borda num arco só
+        if (!g.vira && sf.th < 0.5 && sf.v < 0.8 && g.t < 0.7) { sobeK = true; desceK = false; } else { g.vira = true; sobeK = false; desceK = true; if (sf.th < -0.8) fim = true; } }
       else if (g.tipo === "descer") { desceK = sf.th > -1.05; sobeK = false; if (sf.v < 0.2) fim = true; }   // desce até o pé da onda: aí a cavada sai perfeita
       else if (g.tipo === "cutback") { if (sf.costas) fim = true; else { sobeK = false; desceK = true; querCut = true; } }   // vira por baixo, de volta pra espuma; daí até ela já é automático
       else if (g.tipo === "rolo") { sobeK = true; desceK = false; if (sf.v > 0.84 && sf.th > 0.3) { iniciarElRollo(false); if (g.ars) virarARS(); return; } }   // bodyboard: sobe de frente e bate no lip
       else if (g.tipo === "giro") { fim = true; if (!sf.spin) iniciarSpin(g.dir); }
       if (fim) sf.guia = null;
     }
+    if (sf.cutTrava) { if (desceK && !sf.guia) desceK = false; else sf.cutTrava = false; }          // bateu no lip ainda com a seta apertada: não emenda outro cutback; solte e aperte de novo
     const giro = (sobeK ? 1 : 0) - (desceK ? 1 : 0);
     sf.giro = lerp(sf.giro, giro, 1 - Math.exp(-8 * dt));
     // BORDA PROGRESSIVA: segurar a seta vai colocando a borda aos poucos (toque = ajuste leve · segurar = curva forte).
@@ -5945,7 +6071,7 @@ function atualizarSurfista(dt) {
       if (quer && sf.tSpin > (sf.noTubo ? 0.4 : 0.12) && sf.spinSolto && sf.sp > 3 && sf.v > 0.06 && !sf.guia) iniciarSpin(giro);                                  // ↓ + seta = 360 pro lado da seta
       else if (tec.bomba && !sf.guia && !(sf.pedeAereo > 0) && sf.v > 0.86 && sf.th > 0.42 && sf.sp > 0.55 * vTrimOnda()) { iniciarElRollo(false); return; }   // chegou no lip com ↑ = el rollo
     }
-    if (!sf.batida && !sf.spin && !sf.costas && !sf.floater && sf.th > 0.45 && sf.sp > 2.5 && viraNoLip) { const jaVirando = sf.w < -0.8; iniciarBatida(); if (jaVirando) sf.batida.t = 0.16 * sf.batida.dur; }   // só com a seta: chegou no lip e virou pra baixo
+    if (!sf.batida && !sf.spin && !sf.costas && !sf.floater && sf.guia?.tipo !== "floater" && sf.th > 0.45 && sf.sp > 2.5 && viraNoLip) { const jaVirando = sf.w < -0.8; iniciarBatida(); if (jaVirando) sf.batida.t = 0.16 * sf.batida.dur; }   // só com a seta: chegou no lip e virou pra baixo
     // RABETADA (vídeo "batida rabetando"): no snap lá em cima a rabeta solta e escorrega, a prancha gira além da trajetória e joga um leque de água
     const rabetando = Math.abs(sf.beta || 0) > 0.28 && sf.v > 0.7 && sf.sp > Math.min(4.5, 0.55 * vTrimOnda());   // a rabeta derrapou de verdade (ver curvaBorda)
     if (rabetando && !sf.rabetou) {
@@ -5964,17 +6090,17 @@ function atualizarSurfista(dt) {
     // CUTBACK DE VERDADE: lá no ombro, longe da espuma, você continua a curva pra baixo e a prancha dá a volta até apontar pra espuma
     // (na direita: ← vai até a espuma, → traz de volta · na esquerda, o contrário). Subindo ninguém passa da vertical: ali é batida.
     if (!sf.costas && !sf.rebate && !sf.batida && !sf.spin) {
-      const longe = !sf.noTubo && (sf.x - onda.bx) * onda.dir > 9 && sf.sp > 0.45 * vTrimOnda();
+      const longe = !sf.noTubo && (sf.x - onda.bx) * onda.dir > 9 + 9 * ocoFrente() && sf.sp > 0.45 * vTrimOnda();
       if (sf.th > -0.3 || giro >= 0) sf.cutOk = false; else if (sf.th < -0.5 && sf.th > -1.2 && sf.v > 0.28 && longe) sf.cutOk = true;   // o arco começou do meio da parede pra cima e você continua segurando
       const podeCut = longe && sf.cutOk;
       if (sf.th < -1.75 && !podeCut) { sf.th = -1.75; sf.w = Math.max(sf.w || 0, 0); }   // perto da espuma ou já lá embaixo: no máximo reto pra baixo
       if (sf.th > 1.5) { sf.th = 1.5; sf.w = Math.min(sf.w || 0, 0); }
       if (sf.th < 0 && Math.cos(sf.th) < -0.25) {
-        sf.costas = true; sf.cutVolta = false; sf.cutQ = 0;
-        if (!sf.dicaCut) { sf.dicaCut = true; toast(`↩️ CUTBACK! Vá até a espuma e volte com ${ehDireita() ? "→" : "←"}`, "#ff9ad5"); }
+        sf.costas = true; sf.cutVolta = false; sf.cutQ = 0; sf.cutSp = Math.min(sf.sp, 1.25 * vTrimOnda());
+        if (!sf.dicaCut) { sf.dicaCut = true; toast("↩️ CUTBACK! Ele sobe até o lip e bate", "#ff9ad5"); }
       }
     }
-    if (sf.costas && sf.th > 0 && sf.th < 2.5) { sf.th = 2.5; sf.w = Math.max(sf.w || 0, 0); }   // já aponta pra espuma e pra cima: não dá a volta completa por cima da crista
+    if (sf.costas && sf.th > 0 && sf.th < 2.2) { sf.th = 2.2; sf.w = Math.max(sf.w || 0, 0); }   // já aponta pra espuma e pra cima: não dá a volta completa por cima da crista
     if (sf.costas && (sf.w || 0) > 0.6 && sf.bordaIn > 0) { if (!sf.cutVolta) { sf.cutVolta = true; sf.cutQ = 0; } }
     if (sf.costas && Math.cos(sf.th) > 0.25) sf.costas = false;
     if (sf.batida) atualizarBatida(dt);
@@ -5998,9 +6124,10 @@ function atualizarSurfista(dt) {
         const peso = Math.min(1, 1 - Math.abs(sf.bordaIn) * 1.4);               // logo que solta a seta a curva ainda termina; depois ela entra na linha
         if (peso > 0) wAlvo += (clamp(((zonaTubo ? 0.5 : 0.55) - sf.v) * 0.9, -0.35, 0.35) - sf.th) * (zonaTubo ? 1.6 : 2.0) * peso;
       }
-      // indo pra espuma sem apertar nada: ele segue reto até ela, no meio da parede
-      if (sf.costas && !sentido) { let d = Math.PI - clamp((0.55 - sf.v) * 1.3, -0.35, 0.45) - sf.th; d = Math.atan2(Math.sin(d), Math.cos(d)); wAlvo += d * 2.4 * Math.min(1, 1 - Math.abs(sf.bordaIn) * 1.2 > 0 ? 1 - Math.abs(sf.bordaIn) * 1.2 : 0); }
-      curvaBorda(wAlvo, dt, sentido !== 0);
+      // virou pra espuma: a prancha fecha o arco e SOBE de volta até o lip que ficou atrás (lá ela bate e desce de novo). A outra seta volta antes
+      const autoCut = sf.costas && !sf.cutVolta && sentido <= 0;
+      if (autoCut) wAlvo = linhaDoCutback();
+      curvaBorda(wAlvo, dt, sentido !== 0 || autoCut);
       sf.giroCarve = clamp(sf.phiVis / PHI_MAX, -1, 1);
       if (!sf.costas) rasgada();
       if (snap && sf.sp > 0.75 * vTrimOnda()) for (let k = 0; k < 5; k++) emitir(sf.x - vF.x * 0.8, sf.y + 0.3, sf.z - 0.4, rnd(-1.5, 1.5) - vF.x * 3, rnd(4, 8), rnd(-2.5, -0.5), 1.6);   // leque de água do snap
@@ -6023,7 +6150,10 @@ function atualizarSurfista(dt) {
       sf.th = lerp(r.a, r.b, e); { const d = sf.th - th0; sf.w = Math.atan2(Math.sin(d), Math.cos(d)) / Math.max(dt, 1e-4); } sf.bordaIn = 0;
       sf.cutQ = r.t / r.dur; { const xMin = onda.bx + 0.6 * onda.dir; if ((sf.x - xMin) * onda.dir < 0) sf.x = xMin; }   // em cima da espuma: ela carrega ele junto
       sf.phi = sf.phiVis = clamp(Math.atan(sf.w * Math.max(sf.sp, 2.5) / 9.8) * 0.85, -PHI_MAX, PHI_MAX); sf.giroCarve = sf.phiVis / PHI_MAX;   // deita na borda durante o giro
-      if (r.t >= r.dur) { sf.rebate = null; if (sf.th > Math.PI) sf.th -= 2 * Math.PI; }
+      const uR = clamp(r.t / r.dur, 0, 1); sf.beta = 0.5 * Math.sin(Math.PI * Math.min(1, uR * 1.25)) * (uR < 0.8 ? 1 : 0);          // a rabeta solta em cima e as quilhas engatam na descida
+      if (r.lip) { sf.lift = 0.22 * clamp(FA.len / 4, 0.3, 1) * Math.sin(Math.PI * uR); if (!r.spray && uR > 0.2) { r.spray = true; splash(0.95, 0.22, 0.55); tremer(35, 0.5); }
+        if (uR > 0.15 && uR < 0.75) { r.ac = (r.ac || 0) + dt * 6500 * clamp(r.sp / vTrimOnda(), 0.5, 1.2); const n = Math.floor(r.ac); r.ac -= n; cortina(n, 0.95, 1.4); } }
+      if (r.t >= r.dur) { sf.rebate = null; sf.lift = 0; sf.tSuave = 0.25; if (sf.th > Math.PI) sf.th -= 2 * Math.PI; }
     }
     const sinA = Math.sin(FA.ang), rel = (sf.x - onda.bx) * onda.dir, voltando = Math.cos(sf.th) < -0.2;
     const escF = (onda.esc + larguraOnda(onda.esc)) / 2;
@@ -6033,7 +6163,9 @@ function atualizarSurfista(dt) {
     if (sf.v >= 0.995 && grav < 0) grav *= 0.15;                // já está no topo (não sobe mais): quase não perde velocidade
     // FÍSICA DO SURFE: a água subindo a parede sustenta a velocidade de "trim" (a onda empurra quem está no lugar certo);
     // a gravidade troca velocidade por altura: subir pra batida custa velocidade, descer devolve. Assim a manobra tem flow.
-    const vTrim = vTrimOnda() * (0.3 + 0.7 * forca);
+    // ONDE A ONDA EMPURRA: o bolsão, logo à frente da espuma, tem mais força; no ombro ela vai acabando (por isso existe o cutback). Seção cheia empurra menos, seção em pé empurra mais
+    secaoEm(sf.x); const bolsao = !onda.quebrou || sf.noTubo ? 1 : lerp(1.05, 0.88, smoothstepJS(16, 46, rel)) * lerp(0.96, 1.03, secC);
+    const vTrim = vTrimOnda() * (0.3 + 0.7 * forca) * bolsao;
     let acc = grav + (sf.sp > vTrim ? 0.3 : 0.7) * (vTrim - sf.sp);
     acc += (sf.estica || 0) * 2.4 * Math.max(forca, 0.35);   // EXTENSÃO: esticar as pernas saindo da curva empurra a borda na água e vira velocidade   // a velocidade que ganhou descendo dura (a onda não "segura" ela de volta na hora)
     acc -= 0.012 * (sf.aLat || 0) ** 2 / Math.max(sf.sp, 3);                  // curva forte segura um pouco a prancha (arrasto da borda)
@@ -6047,19 +6179,26 @@ function atualizarSurfista(dt) {
     if (tec.bomba && (sf.v > 0.15 || sf.noTubo)) acc += (sf.noTubo ? 5.5 : 2.6 * 1) * Math.max(forca, 0.15) * folga;   // bombar DESCENDO a parede rende mais (comprime lá em cima, solta o peso na descida)   // no tubo: peso no pé da frente   // bombar rende menos quando já está rápido
     if (tec.bomba && !sf.noTubo) acc += 2.6 * smoothstepJS(0.1, 0.45, -Math.sin(sf.th)) * smoothstepJS(0.12, 0.35, sf.v) * Math.max(forca, 0.15) * clamp((vMax - sf.sp) / 0.8, 0, 1);   // solta o peso na descida
     if (sf.sp > vMax) acc -= (sf.sp - vMax) * 2.2;                // a água segura: arrasto cresce rápido acima do limite
-    if (tec.freia && !querCut) acc -= sf.noTubo ? 2.2 : 3.5;                   // mão na parede / peso na rabeta
+    { const r = sf.rasg, lay = !BB && r && r.lay > 1 && sf.th < 0.6 && sf.w < -0.4 ? 1 : 0; sf.layS = lerp(sf.layS || 0, lay, 1 - Math.exp(-(lay ? 9 : 5) * dt)); }
+    if (sf.bico) {                                                   // LONGBOARD: anda até o bico e fica lá enquanto a linha estiver limpa
+      const q = sf.bico; q.t += dt; const sai = q.fim || giro || tec.freia || sf.noTubo || sf.costas || sf.batida || Math.abs(sf.th) > 0.75 || q.t > 4.2;
+      if (sai && !q.fim) { q.fim = true; if (q.t > 1.3) manobra(q.t > 3 ? "Hang ten!" : "Hang five!", 0.9 + 0.45 * Math.min(q.t, 4), "#ffd27d", "bico"); }
+      sf.bicoS = clamp((sf.bicoS || 0) + (q.fim ? -1.9 : 1.15) * dt, 0, 1); if (q.fim && sf.bicoS <= 0) sf.bico = null;
+    } else sf.bicoS = 0;
+    if (tec.freia && !querCut) acc -= sf.noTubo ? 2.2 : sf.layS > 0.3 ? 0.8 : 3.5;                   // mão na parede / peso na rabeta
     if (sf.v < 0) acc -= 0.15 - sf.v * 0.5;                          // passou do pé da onda: a água plana freia, mas de leve
     if (!sf.batida && sf.v >= 0.97 && sf.th > 0 && Math.cos(sf.th) > 0 && sf.sp < 4.5) sf.th -= 2.4 * (1 - sf.sp / 4.5) * dt;   // estolou lá em cima: o bico cai de volta pra onda                   // na água plana, na frente da onda: sem empurrão, vai perdendo velocidade
     // passou da vertical lá em cima (voltando de costas): a crista não segura ninguém, o arco fecha e ele DESCE de volta (nada de deslizar pela crista)
     if (!sf.batida && !sf.rebate && sf.v >= 0.93 && Math.sin(sf.th) > 0 && Math.cos(sf.th) < 0) sf.th += (1.2 + 2.8 * smoothstepJS(0.93, 1.0, sf.v)) * dt;
     sf.sp = clamp(sf.sp + acc * dt, 0, 24);
+    if (sf.costas && sf.cutSp) sf.sp = Math.max(sf.sp, 0.86 * sf.cutSp);          // a borda cravada carrega o embalo até o lip: cutback não é freio
     // DENTRO DO TUBO a parede vira teto: quanto mais alto, menos a prancha consegue apontar pra cima. Ela corre a linha alta, rente ao teto, e nunca atravessa pro lip
     let sobeT = 1, desceT = 1;
     const barril = onda.quebrou && onda.esc >= ESC_TUBO && rel > -1 && onda.bx2 === SEM_JUNCAO ? smoothstepJS(0.46, 0.58, FA.pF || 0) : 0;
     // onde o lip já está sendo jogado não existe crista pra subir: o teto da linha vai baixando conforme o lip se arma
     const lipJoga = onda.quebrou && onda.esc >= ESC_TUBO && rel > -1 && rel < ZONA_TUBO && onda.bx2 === SEM_JUNCAO ? smoothstepJS(0.56, 0.76, FA.c) : 0;
     const teto = lerp(1.25, TETO_TUBO, sf.noTubo ? Math.max(lipJoga, 0.6) : lipJoga);
-    if ((sf.noTubo || barril > 0.2 || lipJoga > 0) && !sf.batida && !sf.rebate && !sf.costas && !(BB && (sf.guia || tec.bomba))) {
+    if ((sf.noTubo || barril > 0.2 || lipJoga > 0) && !sf.batida && !sf.rebate && !sf.costas && !(BB && (sf.guia || tec.bomba)) && sf.guia?.tipo !== "floater") {
       sobeT = 1 - smoothstepJS(teto - 0.2, teto, sf.v);
       const thMax = 0.06 + 0.8 * sobeT;
       if (sf.th > thMax && sf.th < 2.2) { sf.th = lerp(sf.th, thMax, 1 - Math.exp(-14 * dt)); if (sf.w > 0) sf.w *= Math.exp(-10 * dt); if (sf.bordaIn > 0.35) sf.bordaIn = lerp(sf.bordaIn, 0.35, 1 - Math.exp(-8 * dt)); }
@@ -6071,19 +6210,21 @@ function atualizarSurfista(dt) {
     }
     if (barril > 0 && sf.v < CHAO_TUBO && sf.v > -0.1) sf.v = lerp(sf.v, CHAO_TUBO, barril * (1 - Math.exp(-9 * dt)));
     sf.x += sf.sp * Math.cos(sf.th) * dt * onda.dir;
-    sf.v += sf.sp * (Math.sin(sf.th) > 0 ? sobeT : desceT) * Math.sin(sf.th) * dt / (FA.len / Math.sqrt(escF)) * (sf.rebate ? 0.45 : sf.cutOk || sf.costas ? 0.8 : 1);   // no cutback o arco é mais deitado na parede; batendo na espuma, ela segura ele no alto
+    sf.v += sf.sp * (Math.sin(sf.th) > 0 ? sobeT : desceT) * Math.sin(sf.th) * dt / (FA.len / Math.sqrt(escF)) * (sf.rebate ? 0.6 : sf.costas ? (Math.sin(sf.th) > 0 ? 1.15 : 0.3) : sf.cutOk ? 0.42 : 1);   // no cutback o arco é mais deitado na parede; batendo na espuma, ela segura ele no alto
       // na onda pequena a parede é curta: normaliza (de leve) pra não ficar arisco demais
     if (sf.v < 0) sf.v += onda.vel * 0.55 * dt / (FA.len / Math.sqrt(escF));   // a onda vem andando: quem passou do pé é alcançado por ela (não fica parado lá embaixo)
     if (sf.v < -0.6) sf.v = lerp(sf.v, -0.6, 1 - Math.exp(-3 * dt));
     if (sf.v < -5) sf.v = -5;
     // dentro do barril o teto é o lip girando: o Will fica no meio da parede (não anda de ponta-cabeça no teto)
-    if (lipJoga > 0 && !sf.batida && sf.v > teto + 0.03 && !(BB && sf.th > 0.42 && sf.sp > 0.55 * vTrimOnda() && (tec.bomba || sf.guia?.tipo === "rolo"))) {   // bodyboard: com ↑ ele vai pro lip de propósito (el rollo)
+    if (lipJoga > 0 && !sf.batida && sf.guia?.tipo !== "floater" && !sf.costas && !sf.rebate && sf.v > teto + 0.03 && !(BB && sf.th > 0.42 && sf.sp > 0.55 * vTrimOnda() && (tec.bomba || sf.guia?.tipo === "rolo"))) {   // bodyboard: com ↑ ele vai pro lip de propósito (el rollo)
       sf.v = lerp(sf.v, teto, 1 - Math.exp(-(3 + 4 * lipJoga) * dt)); if (sf.th > 0 && !sf.costas) sf.th *= 1 - 4 * lipJoga * dt; }
+    // FLOATER: raso e rápido lá em cima, com a espuma chegando (ou a junção fechando na frente), segurando a seta da parede = passa por cima
+    if (!BB && !sf.batida && !sf.costas && !sf.rebate && sf.v > 0.95 && (giro > 0 || sf.guia?.tipo === "floater") && Math.cos(sf.th) > 0.72 && podeFloater(rel)) { iniciarFloater(); return; }
     if (sf.v > 1) {
       sf.v = 1;
       if (sf.th > 0 && !sf.batida && !sf.costas && onda.quebrou && rel < ZONA_TUBO + 6 && FA.c > 0.5) {
         if (BB && sf.th > 0.35 && sf.sp > 0.55 * vTrimOnda()) { iniciarElRollo(false); return; }                       // deitado, o lip que joga vira el rollo
-        if (!sf.noTubo && lipJoga < 0.4 && Math.cos(sf.th) > 0.5 && sf.sp > 0.7 * vTrimOnda()) { iniciarFloater(); return; }   // chegou rápido e de lado: passa POR CIMA da espuma
+        if (podeFloater(rel) && Math.cos(sf.th) > 0.5) { iniciarFloater(); return; }   // chegou rápido e de lado: passa POR CIMA da espuma
         if (modoTreino) { resgatarTreino("lip", "Cuidado com o lip! 💥", "Perto do tubo, se o Will sobe até o topo, a crista (o <b>lip</b>) joga ele pra frente: é caixote.<br><br>Faça as <b>batidas</b> mais longe da espuma, onde a onda ainda não está quebrando."); return; }
         caixote("Foi pro lip! 💥"); return;
       }
@@ -6102,24 +6243,25 @@ function atualizarSurfista(dt) {
     // cutback: voltou em direção à espuma e retomou a linha
     if (sf.costas && Math.cos(sf.th) < -0.7 && !sf.cut) { sf.cut = true; sf.tCut = tempo; }
     if (sf.cut && Math.cos(sf.th) > 0.6) {
-      if (tempo - sf.tCut < 7 && sf.sp > 0.6 * vTrimOnda() && manobra("Cutback!", 0.9 + 0.6 * sf.sp / vTrimOnda(), "#ff9ad5", "cutback")) sf.cutbacks++;
+      if (tempo - sf.tCut < 7 && sf.sp > 0.6 * vTrimOnda() && manobra("Cutback!", 0.9 + 0.6 * sf.sp / vTrimOnda(), "#ff9ad5", "cutback", [[nota01(sf.sp / vTrimOnda(), 0.55, 1.1), "guarde velocidade pra volta"], [0.4, "vá até a espuma antes de voltar"]])) sf.cutbacks++;
       sf.cut = false;
     }
     // rebatida: voltando, encostou na espuma -> o Will rebate nela e volta pra frente
-    if (voltando && onda.quebrou && rel < 4 && !sf.rebate) {
-      const alvoTh = sf.th > 0 ? 2 * Math.PI - 0.3 : -0.3;               // bate na espuma e a prancha volta por baixo, já apontada pro ombro
-      sf.rebate = { a: sf.th, b: alvoTh, t: 0, dur: 0.24 * Math.abs(alvoTh - sf.th) };
+    const noLipCut = sf.costas && !sf.cutVolta && sf.th > 0 && (sf.v > 0.86 || (sf.v > 0.55 && rel < 16.5 && ocoFrente() > 0.6));       // chegou no lip que ficou pra trás
+    if (voltando && onda.quebrou && (rel < 4 || noLipCut) && !sf.rebate) {
+      const alvoTh = sf.th > 0 ? 2 * Math.PI - 0.8 : -0.8;               // bate e a prancha vira por baixo, DESCENDO a parede de novo
+      sf.rebate = { a: sf.th, b: alvoTh, t: 0, dur: clamp(0.2 * Math.abs(alvoTh - sf.th), 0.4, 0.72), lip: noLipCut, sp: sf.sp }; sf.cutTrava = true;
       const comCut = sf.cut && tempo - sf.tCut < 7;                       // veio de um cutback: vale a manobra completa
       sf.sp = sf.sp * 0.95 + 1.5; sf.cut = false; sf.costas = false; sf.bordaIn = 0;   // gira suave na rebatida   // a espuma devolve o Will pra frente com pressão
       pose.molaV += 5;                                                    // absorve o impacto: joelho dobra e solta
-      if (comCut) { if (manobra("Cutback na espuma!", 1.4 + 0.6 * sf.sp / vTrimOnda(), "#ff9ad5", "cutback")) sf.cutbacks++; }
+      if (comCut) { if (manobra(rel < 9 ? "Cutback com batida na espuma!" : "Cutback com batida no lip!", 1.4 + 0.6 * sf.sp / vTrimOnda(), "#ff9ad5", "cutback", [[nota01(sf.sp / vTrimOnda(), 0.6, 1.2), "guarde velocidade pra volta"], [1, ""]])) sf.cutbacks++; }
       else manobra("Rebatida na espuma!", 0.8 + 0.5 * sf.sp / vTrimOnda(), "#ff9ad5", "rebatida");
       for (let k = 0; k < 120; k++) emitir(sf.x, sf.y + 0.6, sf.z - 0.4, rnd(-4, 1), rnd(3, 8), rnd(-2, 2), 2);
     }
     if (feitos.has("parede")) {
       if (sf.v < 0.16 && sf.th < 0) aula("cavada", "Lá embaixo: hora da CAVADA ↩️", `O Will está no pé da onda. Agora <b>segure</b> ${kSobe()}: quanto mais tempo segurando, mais a borda entra e mais fechada fica a curva. Ele sobe <b>de frente pra crista</b>. Solte quando estiver apontando pro lip.<br>Cuidado: borda demais com pouca velocidade <b>enterra</b> e ele cai!<br>Quanto mais rápido, mais pontos a cavada vale!<br><br>Junto com <kbd>↑</kbd>, a borda <b>crava</b>: curva mais forte e mais spray.`, `Segure ${kSobe()} pra cavar e subir`);
       if (sf.v > 0.72 && sf.th > 0.1 && feitos.has("cavada")) aula("batida", "Lá em cima: hora da BATIDA 💥", `O Will está chegando na crista. Aperte ${kDesce()} <b>agora, lá em cima</b>: a prancha pivota na rabeta, sai um pouquinho do lip e joga um leque de água!<br><br>Se não virar, o lip empurra o bico de volta, mas é você que tem que virar pra fazer a batida.<br><br>💡 Mais <b>alta</b>, mais <b>de frente</b> e mais <b>rápida</b> = mais pontos. Virar antes, no meio da parede, vira uma <b>rasgada</b> (arco largo na borda).`, `${kDesce()} lá em cima = batida 💥`);
-      if (feitos.has("batida") && rel > 18 && !sf.noTubo && sf.v > 0.3) aula("cutback", "Volte pra espuma: CUTBACK ↩️", `Quando o Will estiver longe da espuma, dá pra <b>voltar</b> até ela!<br><br>No meio da parede, <b>segure</b> ${kDesce()}: ele faz o arco e dá a volta <b>até a espuma</b>.<br><br>Chegando nela, segure ${kSobe()} pra <b>voltar</b> pro lado aberto. Se bater na espuma, ela te devolve (mais pontos)!`, `Segure ${kDesce()} até a espuma, depois ${kSobe()} pra voltar`);
+      if (feitos.has("batida") && rel > 18 && !sf.noTubo && sf.v > 0.3) aula("cutback", "Volte pra espuma: CUTBACK ↩️", `Quando o Will estiver longe da espuma, dá pra <b>voltar</b> até ela!<br><br>No meio da parede, <b>segure</b> ${kDesce()}: ele faz o arco, sobe até o <b>lip que ficou atrás</b>, bate nele e <b>desce de novo</b>, tudo no embalo.<br><br>Quer voltar antes? Aperte ${kSobe()} no meio do arco (vale menos pontos).`, `Segure ${kDesce()}: arco, lip e desce de novo`);
       if (feitos.has("cutback") && sf.v < 0.25 && rel > 20) aula("preAereo", "Quer voar? Hora do AÉREO ✈️", `Pra decolar:<br>1. Desça até o pé da onda (${kDesce()}).<br>2. Faça a cavada e suba <b>reto</b> (${kSobe()}).<br>3. Chegando na crista, aperte <kbd>Espaço</kbd>: o Will sai voando!<br><br>Sem o <kbd>Espaço</kbd>, vira uma batida normal.`, "Suba reto até a crista e aperte <kbd>Espaço</kbd>");
       if (rel < 8 && !sf.noTubo && secNome !== "tubo") aula("foge", "A espuma está chegando! 🏃", "A onda está quebrando atrás do Will. Segure <kbd>↑</kbd> para <b>bombear</b> e ganhar velocidade, assim ele foge da espuma.");
     }
@@ -6164,7 +6306,7 @@ function atualizarSurfista(dt) {
     { const pm = smoothstepJS(0.93, 0.995, -FA.tz) * (1 - smoothstepJS(1.0, 2.2, FA.y + 0.05)); if (pm > 0.001) sf.y += marOndas(sf.x, sf.z, tempo) * pm; }   // igual ao shader da onda
     vU.set(0, FA.ty, FA.tz);
     vX.set(onda.dir, 0, 0);
-    const thV = sf.th + (sf.beta || 0) + (sf.spin ? sf.giroV : 0);                              // visual: na rabetada o bico vai mais pra baixo que a trajetória
+    const thV = sf.th + (sf.beta || 0) + (sf.spin || sf.batida?.volta ? sf.giroV : 0);                              // visual: na rabetada o bico vai mais pra baixo que a trajetória
     vF.copy(vX).multiplyScalar(Math.cos(thV)).addScaledVector(vU, Math.sin(thV)).normalize();
     vN.set(0, -vU.z, vU.y);
     // lá em cima a parede fica quase vertical: o corpo do surfista não deita junto (ele fica mais em pé, como na batida de verdade)
@@ -6183,12 +6325,15 @@ function atualizarSurfista(dt) {
     { const crv = Math.min(1, Math.abs(rolPr) / 0.6), pit = 0.035 + 0.075 * crv * (sf.v < 0.55 ? 1 : 0.5) + (tec.freia ? 0.1 : 0) - (tec.bomba ? 0.03 : 0) - (sf.tDrop < 0.6 ? 0.03 : 0);
       if (BB) { sf.pitBB = 0.05 + 0.05 * crv + (tec.freia && !sf.spin ? 0.14 : 0) - (tec.bomba ? 0.035 : 0) + (sf.spin ? 0.02 : 0); }
       sf.pitch = lerp(sf.pitch || 0, BB && !sf.batida ? sf.pitBB : sf.batida ? sf.batida.pit ?? pit : pit, 1 - Math.exp(-(sf.batida ? 20 : 7) * dt)); }
-    _fPr.copy(vF).multiplyScalar(Math.cos(sf.pitch)).addScaledVector(_vNF, Math.sin(sf.pitch)); _nPr.copy(_vNF).multiplyScalar(Math.cos(sf.pitch)).addScaledVector(vF, -Math.sin(sf.pitch));
+    // TREPIDAÇÃO: correndo, a prancha bate nas marolinhas da parede (mais rápido e mais vento = mais); no terral e no tubo a água é lisa
+    const trep = sf.batida || sf.spin ? 0 : (0.3 + 0.9 * (climaAtual ? climaAtual.vento : 0.3)) * smoothstepJS(0.6, 1.3, sf.sp / Math.max(vTrimOnda(), 1)) * (sf.noTubo ? 0.35 : 1);
+    const tq1 = Math.sin(tempo * 27 + sf.x * 1.7), tq2 = Math.sin(tempo * 17.3 + sf.x * 0.9 + 1), pitT = sf.pitch + trep * (0.013 * tq1 + 0.012 * tq2); sf.trepida = trep * tq2;
+    _fPr.copy(vF).multiplyScalar(Math.cos(pitT)).addScaledVector(_vNF, Math.sin(pitT)); _nPr.copy(_vNF).multiplyScalar(Math.cos(pitT)).addScaledVector(vF, -Math.sin(pitT));
     // PIVÔ NO PÉ DE TRÁS: quem segue a linha é a rabeta; o bico é que varre (antes girava pelo meio, igual ponteiro de relógio)
     sf.betaS = lerp(sf.betaS || 0, sf.beta || 0, 1 - Math.exp(-20 * dt));
     { const cb = Math.cos(sf.th), sb = Math.sin(sf.th); surfista.position.addScaledVector(vX, PIVO * (Math.cos(thV) - cb)).addScaledVector(vU, PIVO * (Math.sin(thV) - sb)); }
     surfista.position.addScaledVector(_vNF, (BB ? 0.3 : 0.42) * Math.sin(Math.max(sf.pitch, 0)));                       // gira em cima da rabeta: o meio sobe um tiquinho, a rabeta fica na água
-    orientarPrancha(_fPr, _nPr, -rolPr * DIR, dt, sf.batida ? 40 : 24);   // na batida a prancha fica na parede (antes ficava em pé, espetada na água com as quilhas de lado)                 // prancha: rápida, borda inteira
+    orientarPrancha(_fPr, _nPr, -rolPr * DIR + trep * 0.016 * Math.sin(tempo * 21 + sf.x), dt, sf.batida ? 40 : 24);   // na batida a prancha fica na parede (antes ficava em pé, espetada na água com as quilhas de lado)                 // prancha: rápida, borda inteira
     { // CORPO COMO MOTO NA CURVA: em pé em relação à GRAVIDADE (não à parede) e inclinado pra DENTRO da curva pelo quanto ela "puxa" (v²/r = giro × velocidade)
       // o que o corpo sente = gravidade + a curva (puxa pra dentro) − o tanto que ele já está subindo/caindo junto com a prancha
       _trjB.copy(vX).multiplyScalar(Math.cos(sf.th)).addScaledVector(vU, Math.sin(sf.th));
@@ -6239,9 +6384,9 @@ function atualizarSurfista(dt) {
       else if (sf.costas) {                                                                                    // cutback: 1) arco de costas pro ombro, olhando a espuma · 2) troca de borda e volta
         sf.manTipo = null; const c = Math.cos(sf.th);
         if (sf.cutVolta) { sf.cutQ = Math.max(sf.cutQ, clamp((c + 1) / 1.25, 0, 1)); lin = { nome: "cutback", q: 0.5 + 0.5 * sf.cutQ, dentro: DIR }; }
-        else lin = { nome: "cutback", q: 0.5 * clamp((1 - c) / 1.85, 0, 1), dentro: DIR };
+        else lin = { nome: "cutback", q: sf.th > 0 ? lerp(0.36, 0.48, smoothstepJS(0.6, 0.95, sf.v)) : 0.4 * clamp((1 - c) / 1.95, 0, 1), dentro: DIR };       // subindo pro lip: fica comprimido e torcido, e só solta chegando lá
       }
-      else if (!sf.noTubo && Math.sin(sf.th) < 0 && Math.cos(sf.th) < 0.45 && sf.w < -0.5) lin = { nome: "cutback", q: 0.5 * clamp((1 - Math.cos(sf.th)) / 1.85, 0, 1), dentro: DIR };   // a rasgada passou do ponto e virou cutback: segue o arco, sem voltar pra pose neutra no meio
+      else if (!sf.noTubo && Math.sin(sf.th) < 0 && Math.cos(sf.th) < 0.45 && sf.w < -0.5) lin = { nome: "cutback", q: 0.4 * clamp((1 - Math.cos(sf.th)) / 1.95, 0, 1), dentro: DIR };   // a rasgada passou do ponto e virou cutback: segue o arco, sem voltar pra pose neutra no meio
       else if (!sf.costas && !sf.noTubo && !sf.rebate && Math.cos(sf.th) > -0.2) {
         const s = Math.abs(sf.w || 0) > 0.55 && sf.sp > 2.5 ? Math.sign(sf.w) : 0, tipo = s < 0 && sf.v > (sf.manTipo === "rasgada" ? 0.12 : 0.34) ? "rasgada" : s > 0 && sf.v < 0.62 && sf.th < 1.15 ? "cavada" : null;
         if (tipo !== sf.manTipo) { sf.manT = (sf.manT || 0) + dt; if (tipo ? sf.manT > 0.04 : sf.manT > 0.1) { sf.manTipo = tipo; sf.manTh = sf.th; sf.manQ = 0; sf.manT = 0; } } else sf.manT = 0;
@@ -6280,6 +6425,7 @@ function atualizarSurfista(dt) {
     if (sf.tDrop < 0.35) alvoMola = 0.75;                                 // acabou de levantar: absorve o drop
     alvoMola = clamp(alvoMola, -0.15, 1.1);
     pose.tubo = lerp(pose.tubo || 0, sf.noTubo ? 1 : sobLip ? 0.45 : 0, 1 - Math.exp(-5 * dt));
+    alvoMola += 0.05 * (sf.trepida || 0);                      // os joelhos trabalham como amortecedor
     pose.molaV += ((alvoMola - pose.mola) * lerp(95, 230, KP.kT) - pose.molaV * lerp(8.5, 21, KP.kT)) * dt;
     pose.mola = clamp(pose.mola + pose.molaV * dt, -0.18, 1.1);
     pose.agacha = pose.mola;
@@ -6427,7 +6573,7 @@ function aterrissar() {
   if (a.grab > 0.25) { nome += " com grab"; valor += 0.4; }
   valor += clamp(a.hmax / 3, 0, 0.5);
   if (a.floater !== undefined) manobra("Floater!", 1.0 + a.floater * 0.7 + a.sp / 30, "#b8f0ff", "floater");
-  else manobra(nome + "!", valor, "#9ad8ff", "aereo");
+  else manobra(nome + "!", valor, "#9ad8ff", "aereo", [[nota01(a.hmax, 0.4, 1.8), "suba mais rápido pra voar mais alto"], [nota01(sup.v, 0.15, 0.55), "aterrisse mais alto na parede"], bb ? [1, ""] : [1 - nota01(restoGiro, 0.2, 0.95), "termine o giro antes de cair"]]);
   const vDesce = Math.max(0, -a.vy), descida = vDesce * Math.sin(sup.ang);   // caindo na parede inclinada, a queda vira velocidade
   estado = "surfando"; sf.batida = null; sf.rasg = null; sf.lift = 0; sf.rebate = null; sf.ritmo = 0; sf.w = 0; sf.tSuave = 0.3; sf.v = clamp(sup.v, 0.05, 0.95); sf.th = -clamp(Math.atan2(descida, a.vx), 0.25, 1.2); sf.sp = clamp(Math.hypot(a.vx, descida) * 0.85, 0.6 * vTrimOnda(), 16); sf.beta = 0; sf.topo = false; sf.fundo = false; sf.costas = false;
   pose.molaV += 7; splash(0.7, 0.35, 0.45); empurrao(rnd(-1, 1) * (1.4 + a.hmax * 0.6), 1.2 + a.hmax * 0.4);                                                        // aterrissou: os joelhos absorvem e ele estende de novo
@@ -6885,7 +7031,9 @@ function corpoVisivel(v) {                       // na 1ª pessoa o corpo some (
 const _olho = V3(), _frente = V3(), _praOnda = V3(), _olhar = V3(0, 0, -1);
 let corpoEscondido = false;
 const _camDirS = V3(1, 0, 0), _camP = { p: V3(), ok: false };
-function cameraEspecial(dt) {          // devolve true se cuidou da câmera neste frame
+const _vCam = V3(), miraDrop = V3(); let noDrop = false;   // mira do drop: vale por último, mesmo se a câmera for corrigida pra não entrar na parede
+function cameraEspecial(dt) {
+  noDrop = false;          // devolve true se cuidou da câmera neste frame
   const jogando = estado === "saindo" || estado === "remando" || estado === "pegando" || estado === "surfando" || estado === "aereo" || estado === "fim";
   const pov = modoCam === "pov" && jogando && surfista.visible;
   if (pov !== corpoEscondido) { corpoVisivel(!pov); corpoEscondido = pov; }
@@ -6931,7 +7079,12 @@ function cameraEspecial(dt) {          // devolve true se cuidou da câmera nest
     if (surfandoC && sf.camMan > 0.01) { _nAux.set(p.x + 1.3 * onda.dir, p.y + 0.7, p.z - 0.6); dAlvo.lerp(_nAux, sf.camMan * 0.85); }
     if (estado === "remando") { dPos.y = p.y + 2.2; }
     camPos.lerp(dPos, 1 - Math.exp(-(surfandoC ? 4 : 3.5) * dt)); camAlvo.lerp(dAlvo, 1 - Math.exp(-(surfandoC ? 5.5 : 4) * dt));
-    camera.position.copy(camPos); camera.lookAt(camAlvo);
+    // DROP: a câmera vinha atrás dele remando e precisa ir pro lado. Ela dá a volta em arco, olhando pra ele (antes cortava caminho por dentro e o surfista sumia do quadro)
+    const kD = surfandoC ? 1 - smoothstepJS(0.7, 1.9, sf.tDrop) : 0; _nAux.copy(camAlvo);
+    if (kD > 0) { const ox = camPos.x - p.x, oz = camPos.z - p.z, l = Math.hypot(ox, oz) || 1e-3, lm = 3.4 * Math.min(1, kD * 2.5); if (l < lm) { camPos.x = p.x + ox / l * lm; camPos.z = p.z + oz / l * lm; }
+      _nAux.lerp(_vCam.set(p.x + 0.8 * onda.dir, p.y + 0.8, p.z), 0.9 * Math.min(1, kD * 1.6)); }
+    miraDrop.copy(_nAux); noDrop = kD > 0;
+    camera.position.copy(camPos); camera.lookAt(miraDrop);
   } else {
     // olho: a cabeça do modelo 3D (ou um ponto acima da prancha)
     const cab = WILL.ok && WILL.ossos.Head;
@@ -6961,7 +7114,7 @@ function vaoBarril(x, y, z) {
 let kFrente = 0;                                          // 1 = ele está na crista, do lado do tubo: a câmera filma da frente da onda (não de baixo do lip)
 let kBarril = 0;                                          // 0 = câmera livre · 1 = câmera presa dentro do tubo com ele
 function cameraDentroDoTubo(dt) {
-  const vivo = onda.quebrou && onda.esc >= ESC_TUBO && estado === "surfando" && !sf.floater && !sf.batida && onda.bx2 === SEM_JUNCAO;
+  const vivo = onda.quebrou && onda.esc >= ESC_TUBO && estado === "surfando" && !sf.floater && !sf.batida && onda.bx2 === SEM_JUNCAO && !(noDrop && !sf.noTubo);   // no drop quem manda é a câmera do drop
   let dentro = false;
   if (vivo) { const v = vaoBarril(sf.x, sf.y + 0.9, sf.z - onda.z); dentro = sf.noTubo || (v.pF > 0.36 && sf.v < 0.8 && sf.z - onda.z < v.z);
     // ele já saiu pela boca, mas a câmera (que vem atrás) ainda está debaixo do lip: ela sai pela boca também, sem cortar caminho por dentro da água
@@ -7035,7 +7188,7 @@ function cameraSegue(dt) {
     camPos.lerp(dPos, 1 - Math.exp(-4.5 * dt)); camAlvo.lerp(dAlvo, 1 - Math.exp(-5 * dt));
     camera.position.copy(camPos); camera.lookAt(camAlvo); cameraForaDagua(); dinamicaCamera(dt); return;
   }
-  if (cameraEspecial(dt)) { if (modoCam !== "pov" && (modoCam !== "linha" || sf.noTubo)) cameraNoBarril(); if (modoCam !== "pov") cameraDentroDoTubo(dt); else { kBarril = 0; uAbre.value = sf.noTubo ? 0 : 1; } cameraForaDagua(); dinamicaCamera(dt); return; }   // na linha: só puxa pra dentro quando ele está no tubo de verdade
+  if (cameraEspecial(dt)) { if (modoCam !== "pov" && (modoCam !== "linha" || sf.noTubo)) cameraNoBarril(); if (modoCam !== "pov") cameraDentroDoTubo(dt); else { kBarril = 0; uAbre.value = sf.noTubo ? 0 : 1; } cameraForaDagua(); if (noDrop && !sf.noTubo) camera.lookAt(miraDrop); dinamicaCamera(dt); return; }   // na linha: só puxa pra dentro quando ele está no tubo de verdade
   const p = surfista.position;
   if (estado === "menu" || (estado === "fim" && !surfista.visible)) {
     dPos.set(-150 + Math.sin(tempo * 0.04) * 60, 16 + Math.sin(tempo * 0.07) * 3, -10);
@@ -7315,7 +7468,120 @@ function montarCorpoNPC(n, dt) {
   }
 }
 const npcs = NPCS_GALERA.map((p, i) => Object.assign(criarNPC(i), { id: p.id, nome: p.nome }));
-let ondaNPC = "", npcPegou = null;
+let ondaNPC = "";
+/* ---- A GALERA SURFANDO: cada um desenha a própria linha na parede (velocidade + direção), lê a distância da espuma e escolhe a manobra ---- */
+function naOndaDe(uid, f) {                                 // roda f com a onda desse número (a que vale, uma que vem ou uma que já passou)
+  if (onda.uid === uid) { f(); return true; }
+  const w = passadas.find(w => w.o.uid === uid) || fila.find(w => w.o.uid === uid); if (!w) return false;
+  comOnda(w, f); return true;
+}
+const FITA_N = 40, fitasNPC = Array.from({ length: 3 }, () => {   // o risco branco que a prancha deixa na parede
+  const g = new THREE.BufferGeometry(), ix = []; for (let i = 0; i < FITA_N - 1; i++) for (const q of [0, 1]) { const a = i * 3 + q; ix.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); }
+  g.setIndex(ix); for (const [k, t] of [["position", 3], ["color", 4], ["uv", 2]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(FITA_N * 3 * t).fill(k === "color" ? 1 : 0), t));
+  const m = new THREE.Mesh(g, rastroMesh.material); m.frustumCulled = false; m.visible = false; scene.add(m); return { m, dono: null, L: [], z0: 0, q: 0 };
+});
+function soltarFita(n) { const f = fitasNPC.find(f => f.dono === n); if (f) { f.dono = null; f.L.length = 0; f.m.visible = false; } }
+const _fC = new Float32Array(FITA_N * 5);
+function riscarFita(n) {
+  let f = fitasNPC.find(f => f.dono === n); if (!f) { f = fitasNPC.find(f => !f.dono); if (!f) return; f.dono = n; f.L.length = 0; f.q = 0; }
+  const L = f.L, novo = { x: n.x - Math.cos(n.th) * 0.8 * onda.dir, v: clamp(n.v - Math.sin(n.th) * 0.12, 0, 1), t: tempo, c: Math.min(1.3, Math.abs(n.w) / 3), a: n.man === "aereo" ? 0 : 1 }, u = L[1];
+  if (!u || Math.hypot(novo.x - u.x, (novo.v - u.v) * 6) > 0.6) L.unshift(novo); else L[0] = novo;
+  while (L.length > FITA_N || (L.length > 2 && tempo - L[L.length - 1].t > 3.6)) L.pop();
+  f.m.position.z = onda.z - f.z0; f.m.visible = n.perto !== false && L.length > 2; if (!f.m.visible || f.q++ % 2) return;
+  f.z0 = onda.z; f.m.position.z = 0; const N = L.length, P = f.m.geometry.attributes.position.array, C = f.m.geometry.attributes.color.array, U = f.m.geometry.attributes.uv.array;
+  for (let i = 0; i < N; i++) { face(L[i].x, L[i].v); _fC.set([L[i].x, FA.y, onda.z + FA.dz, -FA.tz, FA.ty], i * 5); }
+  let lx = 0, ly = 0, lz = 1;
+  for (let i = 0; i < FITA_N; i++) {
+    const j = Math.min(i, N - 1), r = L[j], c = j * 5, p = Math.max(j - 1, 0) * 5, q = Math.min(j + 1, N - 1) * 5, ny = _fC[c + 3], nz = _fC[c + 4], dx = _fC[p] - _fC[q], dy = _fC[p + 1] - _fC[q + 1], dz = _fC[p + 2] - _fC[q + 2];
+    const ax = dy * nz - dz * ny, ay = -dx * nz, az = dx * ny, m = Math.hypot(ax, ay, az); if (m > 0.05) { lx = ax / m; ly = ay / m; lz = az / m; }
+    const id = clamp((tempo - r.t) / 3.6, 0, 1), larg = 0.15 + 0.5 * id + 0.4 * r.c, al = i < N ? Math.pow(1 - id, 1.4) * Math.min(1, 0.65 + 0.7 * r.c) * r.a * clamp(i / 2, 0.3, 1) : 0;
+    for (let k = 0; k < 3; k++) { const s = 1 - k, o = i * 3 + k; P[o * 3] = _fC[c] + lx * larg * s; P[o * 3 + 1] = _fC[c + 1] + ly * larg * s + ny * 0.05; P[o * 3 + 2] = _fC[c + 2] + lz * larg * s + nz * 0.05;
+      U[o * 2] = _fC[c] * 0.42 + lx * larg * s * 0.42; U[o * 2 + 1] = (_fC[c + 2] - onda.z + _fC[c + 1]) * 0.42 + (lz + ly) * larg * s * 0.42; C[o * 4 + 3] = s ? 0 : al; }
+  }
+  for (const k of ["position", "color", "uv"]) f.m.geometry.attributes[k].needsUpdate = true;
+}
+const AGACHA = { drop: 0.6, linha: 0.3, desce: 0.28, cavada: 0.72, batida: 0.4, rasgada: 0.52, floater: 0.5, cutback: 0.5, rebote: 0.45, tubo: 1, aereo: 0.85, saida: 0.3 };
+const VIRADA = { drop: 2.5, linha: 3, desce: 3.2, cavada: 3.4, batida: 7, rasgada: 4.6, floater: 6, cutback: 3.3, rebote: 6, tubo: 3, aereo: 2, saida: 4 };
+function mudarNPC(n, man) { n.man = man; n.tm = 0; (n.feitas ??= []).push(man); if (n.feitas.length > 40) n.feitas.shift(); }
+function escolherManobra(n, rel) {                          // o que a onda está pedindo?
+  const longo = n.L > 2.5, tubular = onda.esc >= ESC_TUBO && secC > 0.8;
+  if (!onda.quebrou) return "linha";
+  const f = onda.esc >= ESC_TUBO ? 4 : 0; if (rel > 16 + f) return "cutback";
+  const P = { batida: longo ? 0.6 : 4, rasgada: longo ? 2 : 3, floater: rel < 9 ? 2.2 : 0.5, cutback: rel > 11 + f ? 3 : 0, tubo: tubular && rel < 13 && n.tOnda - (n.tTubo ?? -9) > 9 ? 2.5 : 0, linha: rel < 4.5 ? 5 : longo ? 2 : 0.5, aereo: longo || n.bb || onda.esc < 0.22 || rel < 6 ? 0 : 0.8 };
+  if (P[n.ultMan]) P[n.ultMan] *= 0.25;                     // não repete a mesma
+  return sortear(P);
+}
+const _lat = V3(), _aPe = V3(), _qS = new THREE.Quaternion();
+function surfarNPC(n, dt, jogadorNaOnda) {                  // devolve true quando a onda dele acabou
+  const D = onda.dir, ref = onda.quebrou ? onda.bx : onda.xQuebra; n.tOnda += dt; n.tm += dt;
+  const anda = onda.quebrou && n.bxA !== undefined ? clamp((onda.bx - n.bxA) * D / Math.max(dt, 1e-3), 2, 12) : 4.5; n.bxA = onda.quebrou ? onda.bx : undefined; n.pv = lerp(n.pv ?? 5, anda, 1 - Math.exp(-3 * dt));   // a que velocidade a onda está abrindo
+  const rel = (n.x - ref) * D; secaoEm(n.x);
+  const sepX = n.x - sf.x, cola = jogadorNaOnda && Math.abs(sepX) < 10;
+  if ((cola || n.sair || n.tOnda > 26 || onda.z > 112 || (onda.bx2 !== SEM_JUNCAO && (onda.bx2 - n.x) * D < 14)) && n.man !== "saida" && n.man !== "aereo") mudarNPC(n, "saida");   // onda ocupada, junção ou fim: sai por trás
+  // ---- a linha ----
+  const cavado = onda.esc >= ESC_TUBO ? smoothstepJS(0.5, 0.9, secC) : 0; let alvo = 0, relAlvo = 9 + 5 * cavado; face(n.x, clamp(n.v, 0, 1)); const oco = FA.pF, len = FA.len;
+  const M = n.man, teto = oco > 0.25 ? 0.66 : 0.97;
+  if (oco > 0.3 && n.v > 0.55 && ["cavada", "batida", "rasgada", "linha", "floater"].includes(M)) { if (n.tOnda - (n.tTubo ?? -9) > 7) mudarNPC(n, "tubo"); else if (M !== "rasgada") mudarNPC(n, "rasgada"); }   // o lip fechou por cima: tubo
+  switch (n.man) {
+    case "drop": alvo = -0.95; if (n.v < 0.34) { n.prox = escolherManobra(n, rel); mudarNPC(n, n.prox === "linha" ? "linha" : "cavada"); } break;
+    case "desce": alvo = -0.9; if (n.v < 0.36) { n.prox = escolherManobra(n, rel); mudarNPC(n, n.prox === "linha" || n.prox === "tubo" ? n.prox : "cavada"); } break;
+    case "linha": alvo = clamp((0.5 - n.v) * 2, -0.5, 0.5) + 0.38 * Math.sin(n.tm * 4.6); relAlvo += 3; if (n.tm > (onda.quebrou ? 1.5 : 0.8) && onda.quebrou) mudarNPC(n, "desce"); break;   // bombando
+    case "cavada": alvo = n.prox === "floater" ? 0.8 : n.prox === "cutback" ? 0.75 : 1.2;
+      if (n.v > ({ batida: 0.82, rasgada: 0.64, floater: 0.84, cutback: 0.6, aereo: 0.93 })[n.prox] || (n.tm > 2.2)) { n.ultMan = n.prox; mudarNPC(n, n.prox || "rasgada"); } break;
+    case "batida": alvo = -1.15; if (n.th < -0.85) mudarNPC(n, "desce"); break;
+    case "rasgada": alvo = -1; if (n.th < -0.8) mudarNPC(n, "desce"); break;
+    case "floater": alvo = clamp((0.95 - n.v) * 5, -0.3, 0.6); relAlvo = 3; if (n.tm > 1.15) mudarNPC(n, "desce"); break;
+    case "cutback": alvo = -3.65; if (rel < 6 + 8 * cavado || n.tm > 2.8 || (n.th < -3.4 && n.v > 0.72)) mudarNPC(n, "rebote"); break;   // volta até a espuma...
+    case "rebote": alvo = -0.6; if (n.th > -0.95) { n.prox = escolherManobra(n, rel); if (n.prox === "cutback" || n.prox === "linha" || n.prox === "tubo") n.prox = "batida"; mudarNPC(n, n.v > 0.4 ? "desce" : "cavada"); } break;       // ...e bate nela pra virar de novo
+    case "tubo": alvo = clamp((0.3 - n.v) * 3, -0.6, 0.6); relAlvo = 5.5; if (n.tm > 2.6 && (oco < 0.2 || n.tm > 4)) { n.ultMan = "tubo"; n.tTubo = n.tOnda; n.prox = Math.random() < 0.5 ? "batida" : "rasgada"; mudarNPC(n, "cavada"); } break;
+    case "aereo": alvo = -0.5; if (n.tm > n.durAr) { n.v = 0.74; n.giroAr = 0; mudarNPC(n, "desce"); n.pouso = 0.35; } break;
+    case "saida": alvo = 1.25; break;
+  }
+  if (n.man === "aereo" && n.tm === 0) { n.durAr = clamp(0.62 + 0.3 * onda.esc, 0.65, 0.95); n.altAr = 4.9 * (n.durAr / 2) ** 2 + 0.35; n.sentAr = Math.random() < 0.6 ? 1 : 0; }
+  const tx = VIRADA[n.man]; n.w = lerp(n.w || 0, clamp((alvo - n.th) * 6, -tx, tx), 1 - Math.exp(-13 * dt)); n.th += n.w * dt;
+  const cs = Math.cos(n.th), quer = n.man === "cutback" || n.man === "rebote" ? 6.2 : clamp((n.pv + (relAlvo - rel) * 0.7) / Math.max(cs, 0.5), 4.2 + 2.2 * Math.min(onda.esc, 1), 12.5);
+  n.sp = lerp(n.sp ?? 6, quer, 1 - Math.exp(-3 * dt));
+  let vx = D * cs * n.sp; if (cola) vx += (sepX * D >= 0 ? D : -D) * 7 * (1 - Math.abs(sepX) / 10);
+  n.x += vx * dt;
+  if (n.man === "aereo") n.v = 0.97; else n.v = clamp(n.v + clamp(Math.sin(n.th) * n.sp / len, -1.25, 1.25) * dt, 0.05, n.man === "saida" ? 1.02 : teto);
+  // ---- prancha na parede ----
+  face(n.x, clamp(n.v, 0, 1));
+  _e2.set(0, FA.tz, -FA.ty); if (_e2.y < 0) _e2.negate(); _e2.normalize();                  // normal da parede
+  _e3.set(0, FA.ty, FA.tz); if (_e3.y < 0) _e3.negate();                                      // subindo a parede
+  let topo = 0; if (n.man === "floater" || n.sobeF > 0.05) for (let j = 1; j < NS; j++) { const a = pf[(j - 1) * 2], b = pf[j * 2]; if ((FA.dz - a) * (FA.dz - b) <= 0) topo = Math.max(topo, lerp(pf[(j - 1) * 2 + 1], pf[j * 2 + 1], clamp((FA.dz - a) / ((b - a) || 1e-4), 0, 1)) - FA.y); }
+  n.sobeF = lerp(n.sobeF || 0, n.man === "floater" ? 0.2 + Math.min(topo, 2.2) : 0, 1 - Math.exp(-8 * dt)); let th = n.th, y = n.sobeF;   // no floater ele passa POR CIMA da espuma
+  if (n.man === "aereo") { const s = clamp(n.tm / n.durAr, 0, 1); y = 4 * n.altAr * s * (1 - s) * 0.9; n.giroAr = -Math.PI * 2 * n.sentAr * suave(s); th = lerp(0.9, -0.5, s) + n.giroAr; _e2.lerp(_UP, Math.sin(s * Math.PI) * 0.8).normalize(); _e3.set(0, _e2.z, -_e2.y).multiplyScalar(-1); if (_e3.y < 0) _e3.negate(); }
+  const ct = Math.cos(th), st = Math.sin(th);
+  _e1.set(D * ct, 0, 0).addScaledVector(_e3, st).normalize(); _lat.set(-D * st, 0, 0).addScaledVector(_e3, ct).normalize();   // _lat = pra onde a prancha está virando (th crescendo)
+  const rola = n.man === "aereo" ? 0 : clamp(n.w * (n.man === "cavada" || n.man === "cutback" ? 0.24 : 0.15), -0.85, 0.85);
+  _e2.multiplyScalar(Math.cos(rola)).addScaledVector(_lat, Math.sin(rola)).normalize();
+  _aPe.copy(_UP).addScaledVector(_e1, -_e1.y); { const l = _aPe.length(); if (l > 0.12) { _aPe.divideScalar(l); const lim = 0.5 * Math.min(1, l * 2); for (let k = 0; k < 6 && _e2.dot(_aPe) < lim; k++) _e2.lerp(_aPe, 0.25).normalize(); } }   // ninguém surfa de cabeça pra baixo
+  _e4.crossVectors(_e1, _e2).normalize(); _e2.crossVectors(_e4, _e1); (n.cima ??= V3()).lerp(_aPe.set(_e1.y, _e2.y, _e4.y), 1 - Math.exp(-12 * dt));   // onde fica o céu, visto da prancha
+  _qS.setFromRotationMatrix(_mN.makeBasis(_e1, _e2, _e4)); if (n.tOnda <= dt * 1.5) n.g.quaternion.copy(_qS); else n.g.quaternion.slerp(_qS, 1 - Math.exp(-20 * dt));
+  n.g.position.set(n.x, FA.y + 0.02 + y, onda.z + FA.dz + n.sobeF * 0.6).addScaledVector(_e2, 0.08 + 0.12 * Math.abs(Math.sin(rola)));
+  // ---- corpo: comprime embaixo, estende em cima, tronco lidera a curva ----
+  n.pouso = Math.max(0, (n.pouso || 0) - dt);
+  n.agach = lerp(n.agach, clamp(AGACHA[n.man] + (n.man === "linha" ? 0.3 * Math.sin(n.tm * 4.6 + 1.5) : 0) + n.pouso, 0, 1), 1 - Math.exp(-9 * dt));
+  n.wC = clamp(n.w / 4, -1, 1); n.cv = lerp(n.cv || 0, n.wC * (_lat.dot(_e4) >= 0 ? 1 : -1), 1 - Math.exp(-11 * dt));
+  // ---- água: a borda joga leque pra fora da curva ----
+  const forte = Math.abs(n.w) - 1.6;
+  if (n.g.visible && forte > 0 && n.man !== "aereo" && n.man !== "drop") {
+    n.acL = (n.acL || 0) + dt * Math.min(forte, 4) * n.sp * (n.man === "batida" || n.man === "rebote" ? 9 : 5); const f = n.w > 0 ? -1 : 1, esc = 0.7 + 0.5 * Math.min(onda.esc, 1);
+    while (n.acL > 1) { n.acL--; const s = rnd(0.25, 0.8) * n.sp * f, up = rnd(1.2, 4.6) * esc, a = -rnd(0.1, 0.85);
+      LEQUE.soltar(n.g.position.x + _e1.x * a, n.g.position.y + _e1.y * a, n.g.position.z + _e1.z * a, _lat.x * s + _e1.x * rnd(0, 2) + rnd(-0.6, 0.6), up + Math.max(0, _lat.y * s), _lat.z * s + onda.vel * 0.6 + rnd(-0.6, 0.6), rnd(0.14, 0.34), rnd(0.5, 1.2)); }
+  }
+  riscarFita(n);
+  n.engolido = onda.quebrou && rel < (n.man === "floater" ? -3 : 0.6) ? (n.engolido || 0) + dt : 0;
+  if ((n.man === "saida" && (n.v >= 1 || n.tm > 2)) || n.engolido > 0.35 || onda.z > 135 || (D > 0 ? n.x > X1 - 25 : n.x < X0 + 25)) { n.z = onda.z + FA.dz - 1.2; return true; }
+  return false;
+}
+function pegarOnda(naBoa, longe) {                          // quem está no lugar certo rema nessa onda (a que vale ou uma das que vêm atrás)
+  if (onda.npc || onda.quebrou && onda.tQ > 2 || onda.altMax / onda.esc * madura() < 0.55) return;
+  const ref = onda.quebrou ? onda.bx : onda.xQuebra, C = npcs.filter(n => !n.remoto && (n.est === "sentado" || n.est === "voltando") && n.z - onda.z > 2 && n.z - onda.z < 17 && (n.x - ref) * onda.dir > 5 && (n.x - ref) * onda.dir < 60);
+  if (!C.length) return;
+  if (!naBoa || Math.random() > (longe ? 0.95 : 0.6)) { onda.npc = "ninguem"; return; }
+  const n = C[Math.floor(Math.random() * C.length)]; onda.npc = n.id || "alguem"; n.uid = onda.uid; n.est = "remandoOnda"; n.t = 0;
+}
 function posicionarNaAgua(n, yExtra, pitchExtra) {
   const fx = Math.sin(n.rumo), fz = Math.cos(n.rumo), L = n.L * 0.45;
   const yc = alturaAgua(n.x, n.z), yf = alturaAgua(n.x + fx * L, n.z + fz * L), yb = alturaAgua(n.x - fx * L, n.z - fz * L);
@@ -7355,55 +7621,37 @@ function atualizarNPCs(dt) {
   separarSurfistas(dt);
   camera.updateMatrixWorld(); _frNPC.setFromProjectionMatrix(_mFr.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const D = onda.dir, chave = onda.xQuebra + ":" + onda.zSpawn;
-  if (chave !== ondaNPC) { ondaNPC = chave; npcPegou = null; }
+  ondaNPC = chave;
   const ref = onda.quebrou ? onda.bx : onda.xQuebra;
-  const jogadorNaOnda = estado === "surfando" || estado === "saindo" || estado === "pegando" || estado === "aereo";
+  const uidJog = onda.uid, jogadorNaOnda = estado === "surfando" || estado === "saindo" || estado === "pegando" || estado === "aereo";
+  if (!jogadorNaOnda) pegarOnda(true, estado !== "remando" || sf.z - onda.zQuebra > 18);
+  for (const w of fila) if (w.o.z > -45 && w.o.z < 40 && !w.o.npc) comOnda(w, () => pegarOnda(true, true));
+  for (const f of fitasNPC) if (f.dono && f.dono.est !== "surfando") soltarFita(f.dono);
   for (const n of npcs) {
     if (n.remoto) { atualizarRemoto(n, dt); continue; }   // online: esse boneco é de alguém de verdade
     n.t += dt;
     const spotX = clamp(onda.xQuebra + D * n.ox, X0 + 30, X1 - 20), spotZ = onda.zQuebra - n.oz;
     const d = n.z - onda.z, relP = (n.x - ref) * D;
     if (n.est === "surfando") {
-      n.tOnda += dt;
-      // corre na frente da espuma (antes da quebra: desce reto pro ombro); nunca anda pra trás
-      let vx = onda.quebrou ? (onda.bx + D * (6 + 4 * Math.sin(n.tOnda * 0.7 + n.fase)) - n.x) * 1.5 : D * 5;
-      const sepX = n.x - sf.x, cola = jogadorNaOnda && Math.abs(sepX) < 10;
-      if (cola) { n.tOnda = Math.max(n.tOnda, 6.5); vx += (sepX * D >= 0 ? D : -D) * 9 * (1 - Math.abs(sepX) / 10); }   // onda ocupada: abre espaço e sai por trás, sem atravessar quem joga
-      vx = D > 0 ? clamp(vx, 2.5, 14) : clamp(vx, -14, -2.5); n.x += vx * dt;
-      const vAlvo = n.tOnda > 6.5 ? 1.05 : 0.62 + 0.2 * Math.sin(n.tOnda * 1.6 + n.fase);   // sobe e desce a parede (cavada e batida)
-      const dv = (vAlvo - n.v); n.v += dv * (1 - Math.exp(-(cola ? 5 : 2.5) * dt));
-      n.agach = clamp(0.5 - 0.5 * Math.cos(n.tOnda * 1.6 + n.fase) + (n.tOnda < 0.6 ? 0.6 : 0), 0, 1);
-      face(n.x, clamp(n.v, 0, 1));
-      _e2.set(0, FA.tz, -FA.ty); if (_e2.y < 0) _e2.negate(); _e2.normalize();              // normal da parede
-      _e3.set(0, FA.ty, FA.tz); if (_e3.y < 0) _e3.negate();                                  // subindo a parede
-      const sobe = clamp(dv * 1.6, -0.7, 0.7);
-      _e1.set(D, 0, 0).multiplyScalar(Math.cos(sobe)).addScaledVector(_e3, Math.sin(sobe)).normalize();
-      _e4.crossVectors(_e1, _e2).normalize(); _e2.crossVectors(_e4, _e1);
-      n.g.quaternion.setFromRotationMatrix(_mN.makeBasis(_e1, _e2, _e4));
-      n.g.position.set(n.x, FA.y + 0.02, onda.z + FA.dz).addScaledVector(_e2, 0.08);   // um pouco acima da parede, sem a água atravessar a prancha
-      if (n.tOnda > 7.3 || (onda.quebrou && relP < 1) || onda.z > 150 || (D > 0 ? n.x > X1 - 25 : n.x < X0 + 25)) {                   // sai por trás da onda e volta remando
-        n.est = "voltando"; n.z = onda.z + FA.dz - 1.2; n.rumo = Math.PI; if (npcPegou === n) npcPegou = "feito";
-      }
+      let fim = false;
+      if (!naOndaDe(n.uid, () => { fim = surfarNPC(n, dt, jogadorNaOnda && n.uid === onda.uid && n.uid === uidJog); }) || fim) { n.est = "voltando"; n.rumo = Math.PI; if (!fim) n.z = n.g.position.z; n.sair = false; }
     } else {
-      // decide: pegar a onda (no ombro, se o Will não estiver nela) · furar a espuma · ou voltar pro lugar
-      if (n.est === "sentado" && !npcPegou && !jogadorNaOnda && d > 2 && d < 9 && relP > 5 && relP < 50 && onda.altMax > 0.45 && madura() > 0.85) {
-        npcPegou = Math.random() < 0.75 ? n : "ninguem";
-        if (npcPegou === n) { n.est = "remandoOnda"; n.t = 0; }
-      }
       if (n.est === "remandoOnda") {
-        n.rumo = lerp(n.rumo, 0, 1 - Math.exp(-5 * dt)); n.z += 1.8 * dt; n.rema += dt * 9;
-        if (d < 2.2 && madura() > 0.5) { n.est = "surfando"; n.tOnda = 0; n.v = 0.45; }
-        else if (d < -1 || n.t > 4) n.est = "voltando";
+        n.rumo = lerpAng(n.rumo, 0, 1 - Math.exp(-5 * dt)); n.z += 1.8 * dt; n.rema += dt * 9;
+        const tem = naOndaDe(n.uid, () => { const dw = n.z - onda.z;
+          if (dw < 2.2 && madura() > 0.5) { n.est = "surfando"; n.tOnda = 0; n.v = 0.72; n.th = -0.7; n.w = 0; n.sp = 6; n.pv = 5; n.bxA = undefined; n.feitas = []; n.ultMan = ""; n.sair = false; n.engolido = 0; n.tTubo = undefined; mudarNPC(n, "drop"); }
+          else if (dw < -1 || n.t > 7) n.est = "voltando"; });
+        if (!tem) n.est = "voltando";
       } else if (onda.quebrou && relP < 4 && d > -1.5 && d < 2.5 && n.est !== "furando") { n.est = "furando"; n.t = 0; }   // joelhinho na espuma
       if (n.est === "furando") {
         n.rema += dt * 3; n.baixo = n.t < 0.15 ? n.t / 0.15 : n.t < 0.9 ? 1 : Math.max(0, 1 - (n.t - 0.9) / 0.4);
         if (n.t > 1.4) { n.est = "voltando"; n.baixo = 0; }
       }
       const dx = spotX - n.x, dz = spotZ - n.z, dist = Math.hypot(dx, dz);
-      if (dist > 80) { n.x = spotX; n.z = spotZ; n.est = "sentado"; }                         // o pico mudou de lado: ele já estava lá
+      if (dist > 80 && n.est !== "remandoOnda" && n.est !== "surfando" && (!n.g.visible || camera.position.distanceTo(n.g.position) > 130)) { n.x = spotX; n.z = spotZ; n.est = "sentado"; }                         // o pico mudou de lado: ele já estava lá
       if (n.est === "voltando" || (n.est === "sentado" && dist > 3)) {
         n.est = dist > 1.5 ? "voltando" : "sentado";
-        if (n.est === "voltando") { n.rumo = lerpAng(n.rumo, Math.atan2(dx, dz), 1 - Math.exp(-2 * dt)); n.x += Math.sin(n.rumo) * 1.1 * dt; n.z += Math.cos(n.rumo) * 1.1 * dt; n.rema += dt * 6; }
+        if (n.est === "voltando") { n.rumo = lerpAng(n.rumo, Math.atan2(dx, dz), 1 - Math.exp(-2 * dt)); const vR = dist > 15 ? 1.9 : 1.1; n.x += Math.sin(n.rumo) * vR * dt; n.z += Math.cos(n.rumo) * vR * dt; n.rema += dt * 6; }
       }
       if (n.est === "sentado") n.rumo = lerpAng(n.rumo, Math.atan2(onda.xQuebra - n.x, -25) , 1 - Math.exp(-0.8 * dt));   // olhando pro horizonte, de olho no pico
       for (const o of npcs) { if (o === n || o.est === "surfando") continue; const ax = n.x - o.x, az = n.z - o.z, dd = Math.hypot(ax, az); if (dd < 2.6 && dd > 1e-3) { n.x += ax / dd * (2.6 - dd) * dt * 1.5; n.z += az / dd * (2.6 - dd) * dt * 1.5; } }
@@ -7415,7 +7663,7 @@ function atualizarNPCs(dt) {
     const d2 = camera.position.distanceToSquared(n.g.position), perto = n.perto = d2 < 320 * 320, tela = perto && npcNaTela(n), voltou = tela && !n.g.visible;
     n.g.visible = tela; n.dtPose = Math.min((n.dtPose || 0) + dt, 0.2);
     if (tela) { if (n.rig) { n.cad = (n.cad ?? Math.floor(Math.random() * 8)) + 1;
-                   if (voltou || n.cad % cadenciaNPC(d2) === 0) { poseNPCModelo(n, n.dtPose); n.dtPose = 0; } }
+                   if (voltou || n.cad % Math.min(cadenciaNPC(d2), n.est === "surfando" ? 2 : 8) === 0) { poseNPCModelo(n, n.dtPose); n.dtPose = 0; } }
                  else montarCorpoNPC(n, dt); }
   }
 }
@@ -7623,7 +7871,7 @@ const _alvoN = {}; for (const k of ["pelvis", "peito", "frente", "peF", "peT", "
 const _oBB = {};
 function poseNPCbb(n, dt) {                                 // quem está na água de bodyboard: mesma pose do jogador, com o balanço dele
   const t = tempo + n.fase, o = Object.assign(_oBB, { bx: 0, rl: 0, tor: 0, olh: 0, oy: 0.04, arq: 0.35, pern: 0, comp: 0, maos: 1, brac: 0, arr: 0, kick: 0, esp: 0, quic: 0, solta: 0, ws: -onda.dir, fk: t * 11, fb: n.rema });
-  if (n.est === "surfando") { const s = Math.cos(n.tOnda * 1.6 + n.fase); o.maos = 0; o.rl = o.ws * (0.2 + 0.6 * s); o.tor = o.ws * 0.6 * s; o.olh = o.ws * (0.1 + 0.7 * s); o.kick = 0.05; o.comp = 0.3 * n.agach; }
+  if (n.est === "surfando") { const s = n.remoto ? Math.cos(n.tOnda * 1.6 + n.fase) : n.wC || 0; o.maos = 0; o.rl = o.ws * (0.2 + 0.6 * s); o.tor = o.ws * 0.6 * s; o.olh = o.ws * (0.1 + 0.7 * s); o.kick = 0.05; o.comp = 0.3 * n.agach; }
   else if (n.est === "sentado") { o.esp = 1; o.arq = 0.45; o.olh = n.falando > 0 ? 0.5 * Math.sin(t * 2.2) : 0.45 * Math.sin(t * 0.27); }
   else { o.kick = 0.8; o.brac = n.est === "remandoOnda" ? 1 : 0; }
   alvoBB(_alvoN, o, t);
@@ -7644,6 +7892,14 @@ function poseNPCModelo(n, dt) {                             // mesmas poses do W
     A.peF.set(0.335, 0.05, 0.02); A.peT.set(-0.355, 0.05, 0.02);
     A.maoF.set(0.7 - ag * 0.12, 0.86 - ag * 0.22 + vida, 0.36 + ag * 0.1); A.maoT.set(-0.5 + ag * 0.22, 0.8 - ag * 0.4 - vida, 0.34 + ag * 0.16);
     A.dirPeF.set(0.35, 0, 1).normalize(); A.dirPeT.set(0.15, 0, 1).normalize(); A.olhar.set(0.85, -0.05 - ag * 0.1, 0.45).normalize();
+    const c = n.remoto ? 0 : n.cv || 0, m = Math.abs(c);          // na curva: quadril pra dentro, tronco e olhar na frente da prancha, mão de dentro perto da água e a outra equilibrando
+    if (m > 0.02) { A.pelvis.z += 0.13 * c; A.pelvis.y -= 0.07 * m; A.peito.z += 0.3 * c; A.peito.y -= 0.05 * m; A.frente.set(0.12 - 0.6 * c, -0.05, 1).normalize(); A.olhar.set(0.85 - 0.45 * m, -0.05, 0.45 + 0.75 * c).normalize();
+      if (c > 0) { A.maoF.z += 0.32 * c; A.maoF.y -= 0.34 * c; A.maoT.y += 0.3 * c; A.maoT.x -= 0.1 * c; } else { A.maoT.z -= 0.62 * m; A.maoT.y -= 0.2 * m; A.maoF.y += 0.28 * m; A.maoF.z -= 0.2 * m; } }
+    if (n.cima && !n.remoto) { const u = n.cima, px = A.peito.x, py = A.peito.y, pz = A.peito.z;      // as pernas seguem a prancha, o tronco busca a vertical
+      A.pelvis.x += 0.12 * u.x; A.pelvis.z += 0.16 * u.z; A.peito.sub(A.pelvis).normalize(); A.peito.x += 0.75 * u.x; A.peito.z += 0.75 * u.z; A.peito.y = Math.max(A.peito.y, 0.25); A.peito.normalize().multiplyScalar(col).add(A.pelvis);
+      const dx = (A.peito.x - px) * 0.85, dy = (A.peito.y - py) * 0.85, dz = (A.peito.z - pz) * 0.85; for (const h of [A.maoF, A.maoT]) { h.x += dx; h.y += dy; h.z += dz; } }
+    if (n.man === "aereo" && !n.remoto) { A.maoT.set(0.02, 0.16, 0.24); A.maoF.y += 0.35; }        // segura a borda no ar
+    else if (n.man === "tubo" && !n.remoto) { A.maoF.set(0.62, 0.72, 0.3); A.maoT.set(-0.42, 0.62, -0.25); }
   } else if (n.est === "sentado") {
     deit = 0; const bal = Math.sin(t * 0.9) * 0.03, olha = n.falando > 0 ? 0.5 * Math.sin(t * 2.2) : 0.35 * Math.sin(t * 0.25);
     A.pelvis.set(-0.22, 0.13, 0);
@@ -7832,7 +8088,7 @@ const FEITOS = [
   [/tubo|Tubaço/i, ["{o} {j} sumiu no tubo e voltou! 🌀🔥", "Que tubo, {j}!! 🤙", "Saiu seco do tubo, {j}! Absurdo! 😱", "Eu vi tudo daqui, {j}! Tubaço! 🌀"]],
   [/ARS|rollo|360|Invert/i, ["Rodou bonito, {j}! 🌀", "Fiquei tonto só de olhar, {j}! 😵‍💫😂", "Olha o giro d{o} {j}! 🔥"]],
   [/Aéreo|Air|flip/i, ["Voou, {j}!! ✈️🔥", "Pediu autorização pra decolar, {j}? 😂✈️", "Alguém filmou esse aéreo?! 📸"]],
-  [/perfeita/i, ["Que batida limpa, {j}! 👏", "Que manobra, {j}! Coisa de vídeo! 📸"]],
+  [/perfeit[ao]/i, ["Que batida limpa, {j}! 👏", "Que manobra, {j}! Coisa de vídeo! 📸"]],
 ];
 const so = (quando, conv) => Object.assign(conv, { quando });          // papo que só sai quando combina com o momento
 const DIA = (() => { const d = new Date(), m = d.getMonth() + 1, x = d.getDate(); return { natal: m === 12 && x >= 15 && x <= 26, ano: m === 12 && x > 26 || m === 1 && x <= 6 }; })();
@@ -8004,18 +8260,18 @@ function checarRabeada() {
   const D = onda.dir, ref = onda.quebrou ? onda.bx : onda.xQuebra, relW = (sf.x - ref) * D;
   for (const n of npcs) {
     if (n.est !== "surfando" && n.est !== "remandoOnda") continue;
-    if (n.remoto || Math.abs(n.x - sf.x) > 45) continue;
+    if (n.remoto || n.uid !== onda.uid || Math.abs(n.x - sf.x) > 45) continue;
     rabeadaOnda = ondaNPC;
     const relN = (n.x - ref) * D;
     if (relW > relN + 1) {                                   // o Will entrou na frente de quem estava mais perto da quebra: RABEADA
       falar(n, linha(n, "xinga"), "bravo");
-      if (n.est === "remandoOnda") n.est = "voltando"; else n.tOnda = Math.max(n.tOnda, 6.6);
+      if (n.est === "remandoOnda") n.est = "voltando"; else n.sair = true;
       const outros = npcsPerto(90, o => o !== n && o.est !== "surfando");
       if (outros.length) { const o = sortearDe(outros); falar(o, linha(o, "comenta"), "papo", 1.3); }
       toast("Rabeada! 😬 A galera não gostou...", "#ff8080");
     } else {                                                 // quem entrou na frente foi o NPC: ele pede desculpa e sai
       falar(n, linha(n, "desculpa"), "papo");
-      if (n.est === "remandoOnda") n.est = "voltando"; else n.tOnda = Math.max(n.tOnda, 6.6);
+      if (n.est === "remandoOnda") n.est = "voltando"; else n.sair = true;
     }
     break;
   }
@@ -8211,8 +8467,10 @@ function hud(dt) {
 function passo(dt) {
   tempo += dt; U_COPA.value = tempo;
   andarTrem(dt); atualizarOnda(dt); atualizarCampoEspuma(dt);
-  atualizarLinhasSerie();
-  atualizarSurfista(dt);
+  atualizarLinhasSerie(); respirarMar(dt);
+  { // aparelho lento: em vez de um passo grande, a prancha anda em passinhos (a curva e a batida saem iguais às de um aparelho rápido)
+    const n = estado === "surfando" ? Math.max(1, Math.round(dt * 60)) : 1; atualizarSurfista(dt / n);
+    for (let k = 1; k < n && estado === "surfando"; k++) atualizarSurfista(dt / n); }
   if (TOQUE && estado === "remando") { const e = $("remadaTxt"), a = e.textContent, b = adTxt(a).replace("Sentado · ▲ ou botão vermelho deita pra remar", "▲ deita"); if (a !== b) e.textContent = b; }
   atualizarBateria(dt);
   { const desv = equilibrio(dt); if (desv > 1.0 && estado === "surfando" && !modoTreino) caixote("Perdeu o equilíbrio! 😵"); }
@@ -8231,6 +8489,8 @@ function passo(dt) {
   atualizarCeu(dt);
   atualizarVida(dt);
   for (const m of materiaisAgua) m.uniforms.uTempo.value = tempo;
+  { const [a, b] = U_SURF_R.value; a.set(surfista.position.x, surfista.position.y, surfista.position.z, estado === "surfando" && surfista.visible ? 1 : 0); b.w = 0; let m = 1e9;
+    for (const n of npcs) if (n.est === "surfando" && n.g.visible) { const d = n.g.position.distanceToSquared(camera.position); if (d < m && d < 6400) { m = d; b.set(n.g.position.x, n.g.position.y, n.g.position.z, 1); } } }
   U_ONDA_R.value.set(onda.z, onda.altura * onda.esc * FACE_POR_ESC * surgeOnda(onda.z), onda.quebrou ? onda.bx : -9999 * onda.dir, onda.dir);
   seguirMar(camera.position);
   espumas.forEach((m, k) => {
@@ -8310,10 +8570,10 @@ function netRecalcular() {
 const netOnda = o => ({ tipo: TIPOS.indexOf(o.tipo), tam: o.tam ? TAMANHOS.indexOf(o.tam) : -1,
   dir: o.dir, zQuebra: o.zQuebra, xQuebra: o.xQuebra, zSpawn: o.zSpawn, z: o.z, vel: o.vel, quebrou: o.quebrou,
   bx: o.bx, bxB: o.bxB, bx2: o.bx2, tQ: o.tQ || 0, altMax: o.altMax, alt0: o.alt0, esc: o.esc, peel: o.peel, xJuncao: o.xJuncao,
-  curva: o.curva, aFrame: !!o.aFrame, sec: o.secoes.map(s => [s.x0, s.x1, s.nome]), serie: o.total ? [o.n, o.total] : null });
+  curva: o.curva, aFrame: !!o.aFrame, sec: o.secoes.map(s => s.nome === "cavada" || s.nome === "parede" ? [s.x0, s.x1, s.nome === "cavada" ? "rapida" : "cheia", s.nome] : [s.x0, s.x1, s.nome]), serie: o.total ? [o.n, o.total] : null });
 const netLerOnda = (m, atraso) => ({ tipo: TIPOS[m.tipo] || TIPOS[0], tam: m.tam >= 0 ? TAMANHOS[m.tam] : null, dir: m.dir, zQuebra: m.zQuebra, xQuebra: m.xQuebra, zSpawn: m.zSpawn,
   z: m.z + m.vel * atraso, vel: m.vel, quebrou: m.quebrou, bx: m.bx, bxB: m.bxB, bx2: m.bx2, tQ: m.tQ, altMax: m.altMax, alt0: m.alt0 ?? 0.32 * m.altMax, esc: m.esc, peel: m.peel,
-  xJuncao: m.xJuncao, curva: m.curva, aFrame: m.aFrame, secoes: m.sec.map(([x0, x1, nome]) => ({ x0, x1, nome, ...SECOES[nome] })), n: m.serie ? m.serie[0] : 0, total: m.serie ? m.serie[1] : 0, nova: false });
+  xJuncao: m.xJuncao, curva: m.curva, aFrame: m.aFrame, secoes: m.sec.map(([x0, x1, velho, novo]) => { const nome = SECOES[novo] ? novo : SECOES[velho] ? velho : "tubo"; return { x0, x1, nome, ...SECOES[nome] }; }), n: m.serie ? m.serie[0] : 0, total: m.serie ? m.serie[1] : 0, nova: false });
 function netSerializarOnda() {
   return { id: NET.eu.k + "#" + NET.ondaN, ...netOnda(onda), hor: horario, prox: proxima ? { x: proxima.x, z: proxima.z, dir: proxima.dir, aFrame: !!proxima.aFrame } : null, fila: fila.slice(0, 2).map(w => netOnda(w.o)) };
 }
@@ -8518,9 +8778,9 @@ const DESAFIOS = [
   { id: "vari3", txt: "Faça 3 manobras diferentes na mesma onda", alvo: 1, xp: 60, v: r => r.tipos >= 3 },
   { id: "perf3", txt: "Acerte 3 manobras perfeitas ✨", alvo: 3, soma: true, xp: 70, v: r => r.perfeitas },
   { id: "tubo1", txt: "Fique 1 segundo no tubo", alvo: 1, xp: 70, v: r => r.tubo >= 1 },
-  { id: "bat3", txt: "Dê 3 batidas na mesma onda", alvo: 1, xp: 80, v: r => (r.cont.batida || 0) >= 3 },
+  { id: "bat3", txt: "Dê 3 batidas na mesma onda", alvo: 1, xp: 80, v: r => (r.cont.batida || 0) + (r.cont.volta360 || 0) >= 3 },
   { id: "seq3", txt: "Termine 3 ondas seguidas sem cair", alvo: 1, xp: 80, v: () => CAR.seq >= 3 },
-  { id: "rasg5", txt: "Dê 5 rasgadas", alvo: 5, soma: true, xp: 70, so: "surf", v: r => r.cont.rasgada || 0 },
+  { id: "rasg5", txt: "Dê 5 rasgadas", alvo: 5, soma: true, xp: 70, so: "surf", v: r => (r.cont.rasgada || 0) + (r.cont.layback || 0) },
   { id: "rolo4", txt: "Acerte 4 el rollos", alvo: 4, soma: true, xp: 80, so: "bb", v: r => r.cont.rolo || 0 },
   { id: "giro4", txt: "Complete 4 giros de 360", alvo: 4, soma: true, xp: 80, so: "bb", v: r => r.cont.giro || 0 },
   { id: "cut4", txt: "Faça 4 cutbacks", alvo: 4, soma: true, xp: 80, v: r => r.cont.cutback || 0 },
@@ -8529,7 +8789,7 @@ const DESAFIOS = [
   { id: "aer1", txt: "Aterrisse um aéreo", alvo: 1, xp: 100, v: r => r.cont.aereo || 0 },
   { id: "tubo25", txt: "Fique 2,5 segundos no tubo", alvo: 1, xp: 120, v: r => r.tubo >= 2.5 },
   { id: "gran", txt: "Surfe uma onda de 3 metros ou mais sem cair", alvo: 1, xp: 120, v: r => !r.caiu && r.face >= 3.5 },
-  { id: "tb", txt: "Tubo + batida na mesma onda", alvo: 1, xp: 120, v: r => r.cont.tubo && r.cont.batida },
+  { id: "tb", txt: "Tubo + batida na mesma onda", alvo: 1, xp: 120, v: r => r.cont.tubo && (r.cont.batida || r.cont.volta360) },
   { id: "venc", txt: "Vença uma bateria contra a galera", alvo: 1, xp: 150, v: () => 0 },
   { id: "bateria12", txt: "Some 12 pontos (2 melhores ondas)", alvo: 1, xp: 130, v: () => bateriaAtual >= 12 },
   { id: "nota8", txt: "Tire 8.00 numa onda", alvo: 1, xp: 180, v: r => r.nota >= 8 },
@@ -8555,7 +8815,7 @@ function cumpriu(d) {
 function carreiraOnda(nota, completa, caiu, recorde) {    // chamada antes de zerar os dados da onda
   const cont = {}; sf.registro.forEach(m => cont[m.tipo] = (cont[m.tipo] || 0) + 1);
   const tubo = Math.max(0, ...sf.manobras.map(m => parseFloat((/^Tubaço ([\d.]+)s/.exec(m) || [])[1]) || 0));
-  const r = { nota, completa, caiu, cont, tubo, tipos: Object.keys(cont).filter(t => t !== "saida").length, perfeitas: sf.manobras.filter(m => m.includes("perfeita! ✨")).length, face: onda.tam ? onda.tam.face : 0 };
+  const r = { nota, completa, caiu, cont, tubo, tipos: Object.keys(cont).filter(t => t !== "saida").length, perfeitas: sf.manobras.filter(m => / perfeit[ao]! ✨/.test(m)).length, face: onda.tam ? onda.tam.face : 0 };
   CAR.ondas++; CAR.manobras += sf.registro.length; CAR.tubo = Math.max(CAR.tubo, tubo); CAR.seq = caiu ? 0 : CAR.seq + 1; CAR.media = CAR.ondas === 1 ? nota : lerp(CAR.media, nota, 0.2);
   ganharXP(Math.round(nota * 10)); if (recorde) setTimeout(() => tocar([523, 659, 784, 1047, 1319], 0.1, 0.16), 3000);
   for (const id of [...CAR.ativos]) {
@@ -8567,9 +8827,10 @@ function carreiraOnda(nota, completa, caiu, recorde) {    // chamada antes de ze
 }
 // o que os juízes viram: as 3 que mais valeram + UMA dica do que faltou
 function resumoDaOnda(caiu) {
-  const L = sf.registro.map((m, i) => ({ nome: (sf.manobras[i] || m.tipo).replace(/ perfeita! ✨/, " ✨").replace(/!$/, ""), v: m.valor * m.critico, tipo: m.tipo, c: m.critico })).filter(m => m.tipo !== "saida").sort((a, b) => b.v - a.v);
+  const L = sf.registro.map((m, i) => ({ nome: (sf.manobras[i] || m.tipo).replace(/ perfeit[ao]! ✨/, " ✨").replace(/!$/, ""), v: m.valor * m.critico, tipo: m.tipo, c: m.critico })).filter(m => m.tipo !== "saida").sort((a, b) => b.v - a.v);
   const tipos = new Set(L.map(m => m.tipo)).size;
-  const dicaN = !L.length ? "Faça manobras: X faz a do lugar onde você está" : caiu ? "A queda tirou 20% da nota" : tipos < 3 ? "Varie: manobra diferente soma mais que repetida"
+  const fracas = {}; sf.registro.forEach(m => { if (m.dica && m.exec < 0.7) fracas[m.dica] = (fracas[m.dica] || 0) + 1; }); const dicaExec = (Object.entries(fracas).sort((a, b) => b[1] - a[1])[0] || [])[0];   // o defeito que mais se repetiu
+  const dicaN = !L.length ? "Faça manobras: X faz a do lugar onde você está" : caiu ? "A queda tirou 20% da nota" : dicaExec ? "Pra melhorar: " + dicaExec : tipos < 3 ? "Varie: manobra diferente soma mais que repetida"
     : L.filter(m => m.c < 1.1).length > L.length * 0.6 ? "Manobra perto da espuma vale 30% a mais" : !L.some(m => m.tipo === "tubo") && onda.esc >= ESC_TUBO ? "Nessa onda cabia um tubo 🌀" : "Boa linha! Agora mais fundo e mais forte";
   return (L.length ? L.slice(0, 3).map(m => `<b>${m.nome}</b>`).join(" · ") : "Nenhuma manobra") + `<i>💡 ${adTxt(dicaN)}</i>`;
 }

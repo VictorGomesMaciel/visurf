@@ -1677,7 +1677,8 @@ const plano = (w, d, cor, x, y, z, rough = 0.95) => {
   decor.add(new THREE.Mesh(g, comFoto(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), "areia", { esc: 0.3, forca: 0.75, relevo: 0.7 })));
 }
 // marcos reais: posição ao longo da praia, em metros a partir do Quebra-Mar (x = 160), medida no OpenStreetMap
-const CANAIS = [-308, -945], UNIVERSO_X = -106, POSTO_X = -258;
+const CANAIS = [-308, -945], UNIVERSO_X = -106, POSTO_X = -258, OKA_X = -46, OKA_AREIA = [-50, 174], okaVista = x => x > OKA_X - 19 && x < OKA_X + 13;   // Oka: vizinho do Universo (o mapa só dá o trecho da avenida, a posição é aproximada)
+let KAKOLU = null;                                           // [x, topo, frente, largura] do prédio que leva o letreiro da Kakolu
 const livre = (x, f = 6) => CANAIS.every(c => Math.abs(x - c) > f) && Math.abs(x - POSTO_X) > f + 5;
 // JARDIM DA ORLA (o maior jardim de praia do mundo): gramado largo cheio de árvores e palmeiras, calçadão e ciclovia
 comTex(plano(3200, 30, 0x5c8f43, 0, 2.2, 244), T_GRAMA, 400, 3.75);
@@ -1712,7 +1713,7 @@ function matBarraca() {
   const cores = [0xd23a32, 0xe8b22f, 0x2478bd, 0xc9c5ba, 0x37b26c, 0xff7a2f, 0x7b4fd6];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), cor = new THREE.Color();
   for (let i = 0; i < n; i++) {
-    const x0 = rnd(-750, 110), x = Math.abs(x0 - CANAIS[0]) < 11 ? x0 + 24 : x0, z = rnd(186, 221), y = (z - 160) * 0.025;
+    const x0 = rnd(-750, 110), z = rnd(186, 221), x = Math.abs(x0 - CANAIS[0]) < 11 ? x0 + 24 : Math.abs(x0 - OKA_AREIA[0]) < 13 && z < 198 ? x0 + 27 : x0, y = (z - 160) * 0.025;
     q.setFromEuler(e.set(rnd(-0.12, 0.12), 0, rnd(-0.12, 0.12)));
     m.compose(V3(x, y, z), q, V3(1, 1, 1)); pols.setMatrixAt(i, m); cops.setMatrixAt(i, m); cops.setColorAt(i, cor.set(cores[i % cores.length]));
   }
@@ -1807,6 +1808,17 @@ const sortearR = pesos => { let r = rnd() * Object.values(pesos).reduce((a, b) =
   fileira(320, 338, 34, 96, [2, 7], false);
   fileira(362, 382, 28, 92, [4, 14], false);
   fileira(412, 442, 22, 74, [6, 20], false);
+  { // terreno do OKA SURF CLUB: sai quem o sorteio pôs ali na primeira fileira (o resto da cidade continua igual)
+    const todas = () => ESTILOS.flatMap(s => ["caixa", "cil"].flatMap(t => partes[s][t])).filter(p => p.pz < 312), L0 = OKA_X - 11, L1 = OKA_X + 11;
+    const sai = new Set(todas().filter(p => p.px + p.sw / 2 > L0 && p.px - p.sw / 2 < L1).map(p => p.vari[0])), P = todas().filter(p => sai.has(p.vari[0]));       // o prédio sai inteiro (vari[0] é o número dele)
+    const a = Math.min(L0, ...P.map(p => p.px - p.sw / 2)), b = Math.max(L1, ...P.map(p => p.px + p.sw / 2)), tira = (L, f) => { for (let i = L.length - 1; i >= 0; i--) if (f(L[i])) L.splice(i, 1); };
+    for (const s of ESTILOS) for (const t of ["caixa", "cil"]) tira(partes[s][t], p => p.pz < 312 && sai.has(p.vari[0]));
+    tira(topos, p => p[2] < 312 && p[0] > a && p[0] < b); tira(podios, p => p.z < 312 && p.x > a && p.x < b); tira(sacadas3d, p => p.z < 312 && p.x > a && p.x < b);
+    // os vizinhos das fotos: o baixo, bege e marrom, e o cinza com faixas azuis
+    const viz = todas().filter(p => p.px > OKA_X), ate = Math.min(L1 + 24, ...viz.map(p => p.px - p.sw / 2)) - 1.5, w = ate - L1 - 0.5;
+    if (w > 7) { partes.brise.caixa.push({ px: L1 + 0.5 + w / 2, py: 2, pz: 285, sw: w, sh: 34, sd: 18, cor: 0xb39a7c, rot: [0, 0, 0], vari: [0.11, 0.402, 0.3, 0.6] }); topos.push([L1 + 0.5 + w / 2, 36, 285, w, 18]); }
+    partes.faixas.caixa.push({ px: L0 - 9.5, py: 2, pz: 286, sw: 17, sh: 46, sd: 18, cor: 0xaebccb, rot: [0, 0, 0], vari: [0.21, 0.702, 0.7, 0.4] }); topos.push([L0 - 9.5, 48, 286, 17, 18]);
+  }
   { // UNIVERSO PALACE: a planta em Y (como no mapa), com o pé voltado pra avenida; altura e cores são aproximadas
     const Z = 322, H = 66, cor = 0xefe9dc, bra = (ang, L) => partes.faixas.caixa.push({ px: UNIVERSO_X + Math.sin(ang) * L / 2, py: 2, pz: Z + Math.cos(ang) * L / 2, sw: 15, sh: H, sd: L, cor, rot: [0, ang, 0], vari: [0.05, 1.31, 0.5, 0.25] });
     bra(Math.PI, 26); bra(1.0, 40); bra(-1.0, 40); partes.faixas.cil.push({ px: UNIVERSO_X, py: 2, pz: Z, sw: 17, sh: H + 5, sd: 17, cor, rot: [0, 0, 0], vari: [0.05, 1.31, 0.5, 0.25] });
@@ -1844,10 +1856,14 @@ const sortearR = pesos => { let r = rnd() * Object.values(pesos).reduce((a, b) =
     vidros.forEach(([x, y, z, w, qq], i) => { m.compose(V3(x, y, z), qq, V3(w, 1.05, 0.06)); mV.setMatrixAt(i, m); });
     decor.add(mL, mV);
   }
+  // KAKOLU: um prédio liso, de altura média, à direita do Universo (pra quem olha da água)
+  { const L = ESTILOS.flatMap(s => partes[s].caixa).filter(p => p.px < -165 && p.px > -205 && p.pz < 345 && p.py === 2 && !p.rot[2] && p.sh > 48 && p.sh < 75 && p.sw > 15).sort((a, b) => Math.abs(a.px + 185) - Math.abs(b.px + 185))[0];
+    if (L) KAKOLU = [L.px, 2 + L.sh, L.pz - L.sd / 2, L.sw]; }
   // topo dos prédios: caixa-d'água, casa de máquinas e antenas
   {
     const caixas = [], antenas = [];
     topos.forEach(([x, y, z, w, d]) => {
+      if (KAKOLU && Math.abs(x - KAKOLU[0]) < 1 && Math.abs(y - KAKOLU[1]) < 1) z += 5;                       // a caixa-d'água vai pra trás do letreiro
       caixas.push([x + rnd(-w * 0.2, w * 0.2), y, z + rnd(-d * 0.2, d * 0.2), w * rnd(0.25, 0.4), rnd(2.5, 4), d * rnd(0.25, 0.4)]);
       if (rnd() < 0.55) caixas.push([x + rnd(-w * 0.3, w * 0.3), y, z + rnd(-d * 0.3, d * 0.3), rnd(3, 5), rnd(1.5, 2.5), rnd(2, 4)]);
       if (rnd() < 0.3) antenas.push([x + rnd(-w * 0.3, w * 0.3), y, z + rnd(-d * 0.3, d * 0.3), rnd(5, 12)]);
@@ -2034,6 +2050,7 @@ const COPAS_ILHA = [];   // as copas são montadas junto com as árvores do jard
 // palmeiras (a maioria jerivá, como na orla): copa cheia, folha arqueada
 for (let i = palmeiras.length - 1; i >= 0; i--) if (palmeiras[i][2] > 226 && !livre(palmeiras[i][0], 8)) palmeiras.splice(i, 1);
 for (let x = -900; x < 100; x += rnd(35, 90)) if (livre(x, 12)) for (let k = 0; k < 3; k++) palmeiras.push([x + k * 3.5, 1.4, 220 + rnd(-1.5, 1.5), rnd(6, 9)]);   // tufos na areia, na frente da mureta
+for (let i = palmeiras.length - 1; i >= 0; i--) if (palmeiras[i][2] > 200 && okaVista(palmeiras[i][0])) palmeiras.splice(i, 1);      // clareira: do mar dá pra ver o Oka
 {
   const NF = 19;
   const gTronco = new THREE.CylinderGeometry(0.15, 0.28, 1, 10, 8); gTronco.translate(0, 0.5, 0);
@@ -2145,6 +2162,7 @@ for (let x = -900; x < 100; x += rnd(35, 90)) if (livre(x, 12)) for (let k = 0; 
   const folha = matCopa(false), flor = matCopa(true), casca = comFoto(new THREE.MeshStandardMaterial({ color: 0x8a7863, roughness: 1 }), "rocha", { esc: 0.5, forca: 0.8, relevo: 0.8, cinza: 0.9 });
   const TONS = [[0x3d6b2c, 0x4a7a33, 0x35602a, 0x557f3a], [0x4f7f35, 0x5d8a3a, 0x467433, 0x6d8c3c], [0x4c7d38, 0x5a8a40]];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), cor = new THREE.Color();
+  arv.forEach((L, t) => { for (let i = L.length - 1; i >= 0; i--) if (okaVista(L[i][0])) L.splice(i, 1); });
   arv.forEach((L, t) => {
     const cp = new THREE.InstancedMesh(geoCopa(t), folha, L.length), tr = new THREE.InstancedMesh(geoGalhos(t), casca, L.length), fl = t === 2 ? new THREE.InstancedMesh(geoCopa(2, true), flor, L.length) : null;
     L.forEach(([x, z, h], i) => {
@@ -2482,8 +2500,11 @@ for (let n = 0; n < 48;) { const k = Math.floor(rnd(1, 4)), x = xPraia(), z = rn
 for (let i = 0; i < 80; i++) pessoas.push({ tipo: "deitado", x: xPraia(), z: rnd(186, 221), rot: rnd(0, 6.28) });
 for (let i = 0; i < 45; i++) pessoas.push({ tipo: "anda", x: xPraia(), z: rnd(160, 168), rot: 0, vel: rnd(0.95, 1.4) * (rnd() < 0.5 ? -1 : 1) });
 for (let i = 0; i < 40; i++) pessoas.push({ tipo: "agua", x: xPraia(), z: rnd(136, 154), rot: rnd(0, 6.28) });
-for (const [x, z] of [[-35, 171], [38, 170], [-150, 172], [-290, 171], [-430, 173], [-590, 171]]) { const r = { x, z, p: [] }; for (let i = 0; i < 4; i++) { const g = i * Math.PI / 2 + 0.4, p = { tipo: "pe", pose: "altinha", fq: 1 - i / 4, x: x + Math.sin(g) * 2.1, z: z + Math.cos(g) * 2.1, rot: g + Math.PI }; r.p.push(p); pessoas.push(p); } RODAS.push(r); }   // altinha na beira
+for (const [x, z] of [[-22, 171], [38, 170], [-150, 172], [-290, 171], [-430, 173], [-590, 171]]) { const r = { x, z, p: [] }; for (let i = 0; i < 4; i++) { const g = i * Math.PI / 2 + 0.4, p = { tipo: "pe", pose: "altinha", fq: 1 - i / 4, x: x + Math.sin(g) * 2.1, z: z + Math.cos(g) * 2.1, rot: g + Math.PI }; r.p.push(p); pessoas.push(p); } RODAS.push(r); }   // altinha na beira
 pessoas.forEach(p => { p.esc = rnd(0.92, 1.05); });
+pessoas.forEach(p => { if (p.tipo !== "anda" && p.tipo !== "agua" && Math.abs(p.x - OKA_AREIA[0]) < 13 && Math.abs(p.z - OKA_AREIA[1]) < 12) p.x += p.x < OKA_AREIA[0] ? -26 : 26; });      // abre espaço pra base do Oka
+for (const [x, z, rot, pose] of [[-1.2, -4.6, 2.2, "conversa"], [-0.2, -5.3, -0.9, "ri"], [3.6, -3.4, 3.2, "olhaMar"], [-4.4, -5.8, 3.1, "cintura"]]) pessoas.push({ tipo: "pe", pose, x: OKA_AREIA[0] + x, z: OKA_AREIA[1] + z, rot, esc: 1 });
+pessoas.push({ tipo: "senta", x: OKA_AREIA[0] + 5.6, z: OKA_AREIA[1] - 4, rot: Math.PI, esc: 1 });
 const _mm = new THREE.Matrix4(), _qq = new THREE.Quaternion(), _ee = new THREE.Euler();
 // cangas coloridas embaixo de quem está deitado
 {
@@ -2542,6 +2563,126 @@ const _mm = new THREE.Matrix4(), _qq = new THREE.Quaternion(), _ee = new THREE.E
     for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2, 6), matPoste); p.position.set(x, y + 1, z + s * 2.5); decor.add(p); }
     const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 5, 6), matPoste); tr.rotation.x = Math.PI / 2; tr.position.set(x, y + 2, z); decor.add(tr);
   }
+}
+/* OKA SURF CLUB (a pedido do Vitão, com fotos do lugar): o prédio de pastilha com faixas amarelas, o pátio de vidro verde com o pranchão amarelo, e a base na areia.
+   Tudo vira poucas malhas: uma de cores, uma de vidro e uma por textura. */
+{
+  const COR = [], VID = [], M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E4 = new THREE.Euler(), cc = new THREE.Color();
+  const poe = (L, g, cor, x, y, z, rx = 0, ry = 0, rz = 0, s = null) => { g = g.index ? g.toNonIndexed() : g.clone(); if (s) g.scale(...s); g.applyMatrix4(M4.compose(V3(x, y, z), Q4.setFromEuler(E4.set(rx, ry, rz)), V3(1, 1, 1)));
+    const n = g.attributes.position.count, c = new Float32Array(n * 3); cc.set(cor); for (let i = 0; i < n; i++) c.set([cc.r, cc.g, cc.b], i * 3); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); L.push(g); };
+  const cx = (cor, w, h, d, x, y, z, rx, ry, rz) => poe(COR, new THREE.BoxGeometry(w, h, d), cor, x, y, z, rx, ry, rz);
+  const cil = (cor, a, b, h, x, y, z, n = 10, rx, ry, rz) => poe(COR, new THREE.CylinderGeometry(a, b, h, n), cor, x, y, z, rx, ry, rz);
+  const junta = (L, mat, pai) => { let n = 0; L.forEach(g => n += g.attributes.position.count); const o = new THREE.BufferGeometry(); for (const k of ["position", "normal", "color"]) { const a = new Float32Array(n * 3); let i = 0; for (const g of L) { a.set(g.attributes[k].array, i); i += g.attributes[k].array.length; } o.setAttribute(k, new THREE.BufferAttribute(a, 3)); } L.length = 0; const m = new THREE.Mesh(o, mat); pai.add(m); return m; };
+  const tex = (c, rx = 1, ry = 1) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t; };
+  const mCor = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide }), mVid = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
+  const BARRO = 0x9a4630, CREME = "#ecdcba", TERRA = "#ad5638", VERDE = 0x4f9a88, MAD = 0x8a5a34;
+  // prancha: contorno de verdade, fininha
+  const gPr = (L, W, bico) => { const P = []; for (let i = 0; i <= 18; i++) { const t = i / 18; P.push(new THREE.Vector2(W / 2 * Math.pow(Math.sin(Math.PI * Math.pow(t, bico ? 0.92 : 1.12)), bico ? 0.42 : 0.62), (t - 0.5) * L)); } const g = new THREE.LatheGeometry(P, 14); g.scale(1, 1, 0.13); return g; };
+  // o nome escrito com a letra do jogo
+  const letreiro = (g, x, y, t, cor) => { g.fillStyle = cor; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${t}px "Archivo Variable", "Arial Black", sans-serif`; g.fillText("OKA", x, y - t * 0.1); g.font = `800 ${t * 0.27}px "Archivo Variable", Arial, sans-serif`; g.fillText("SURF CLUB", x, y + t * 0.5); };
+  const desenhos = [], comTexto = (w, h, f) => { const [c, g] = canvas(w, h), t = tex(c); f(g, w, h); desenhos.push(() => { f(g, w, h); t.needsUpdate = true; }); return t; };
+  const tBand = comTexto(256, 1024, (g, w, h) => { g.fillStyle = TERRA; g.fillRect(0, 0, w, h); g.save(); g.translate(w * 0.5, h * 0.585); g.rotate(-Math.PI / 2); g.fillStyle = CREME; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '900 88px "Archivo Variable", "Arial Black", sans-serif'; g.fillText("OKA SURF CLUB", 0, 0, 590); g.restore(); });
+  const tPlaca = comTexto(1024, 256, (g, w, h) => { g.fillStyle = TERRA; g.fillRect(0, 0, w, h); g.fillStyle = CREME; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '900 132px "Archivo Variable", "Arial Black", sans-serif'; g.fillText("OKA SURF CLUB", w / 2, h * 0.53, 940); });
+  const tLogo = comTexto(512, 512, (g, w, h) => { g.fillStyle = TERRA; g.fillRect(0, 0, w, h); letreiro(g, w / 2, h / 2, 210, CREME); });
+  if (document.fonts) document.fonts.load('900 100px "Archivo Variable"').then(() => desenhos.forEach(d => d())).catch(() => {});
+  const mBand = new THREE.MeshStandardMaterial({ map: tBand, roughness: 0.8 }), mPlaca = new THREE.MeshStandardMaterial({ map: tPlaca, roughness: 0.6, emissive: 0xffffff, emissiveMap: tPlaca, emissiveIntensity: 0 }), mLogo = new THREE.MeshStandardMaterial({ map: tLogo, roughness: 0.7 });
+  for (const m of [mPlaca, mLogo]) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -8; }
+  // bandeira de pena (wind banner): mastro que verga na ponta, pano barrigudo, nome dos dois lados
+  const gPena = (() => { const P = [], U = [], I = [], NY = 22, NX2 = 5, H = 4.1; for (let i = 0; i <= NY; i++) { const t = i / NY, e = 1.05 * Math.pow(t, 3.2), d = t < 0.16 ? 0.95 * Math.sqrt(t / 0.16) : 0.95 + 0.25 * (t - 0.16), r = Math.max(e + 0.02, Math.min(d + 0.12 * Math.sin(t * 3), 1.12)); for (let j = 0; j <= NX2; j++) { const u = j / NX2; P.push(lerp(e, r, u), t * H, 0.12 * Math.sin(u * 3 + t * 5) * u); U.push(lerp(e, r, u) / 1.12, t); } }
+    for (let i = 0; i < NY; i++) for (let j = 0; j < NX2; j++) { const a = i * (NX2 + 1) + j, b = a + NX2 + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } const f = new THREE.BufferGeometry(); f.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); f.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); f.setIndex(I); f.computeVertexNormals();
+    const v = f.clone(); v.setIndex(I.map((_, i) => I[i - i % 3 + 2 - i % 3])); const uv = v.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); v.computeVertexNormals(); return [f, v]; })();
+  const pena = (pai, x, y, z, e = 1, ry = 0) => { const g = new THREE.Group(); for (const q of gPena) g.add(new THREE.Mesh(q, mBand)); g.scale.setScalar(e); g.position.set(x, y + 0.75 * e, z); g.rotation.y = ry; pai.add(g);
+    cil(0x2b2b2b, 0.02 * e, 0.035 * e, 3.6 * e, x, y + 1.8 * e, z, 6); cil(0x20262a, 0.34 * e, 0.4 * e, 0.24, x, y + 0.12, z, 14); };
+  const placa = (pai, mat, w, h, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; pai.add(m); return m; };
+
+  // ---------- O PRÉDIO (grupo virado pro mar: x pra direita de quem olha, z pra frente) ----------
+  const A = new THREE.Group(); A.position.set(OKA_X, 2.2, 286); A.rotation.y = Math.PI; decor.add(A);
+  const LP = 17, PP = 17, AND = 3.05, NA = 16, Y0 = 4.5, HP = NA * AND;
+  { // fachada: 8 andares desenhados e repetidos 2 vezes
+    const [c, g] = canvas(1024, 1536), [ce, ge] = canvas(1024, 1536), ha = 192; ge.fillStyle = "#000"; ge.fillRect(0, 0, 1024, 1536); let s = 77; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = "#d6cfc0"; g.fillRect(0, 0, 1024, 1536); g.fillStyle = "rgba(90,80,65,.2)"; for (let x = 0; x < 1024; x += 8) g.fillRect(x, 0, 1.4, 1536); for (let y = 0; y < 1536; y += 8) g.fillRect(0, y, 1024, 1.4);           // pastilha
+    for (let k = 0; k < 8; k++) { const y = k * ha; g.strokeStyle = "#cf9a34"; g.lineWidth = 7;
+      for (const [x, w] of [[26, 440], [500, 498]]) { g.strokeRect(x, y + 128, w, 46);                                      // o retângulo amarelo do peitoril
+        g.fillStyle = "#59636a"; g.fillRect(x + 6, y + 14, w - 12, 100); const gr = g.createLinearGradient(0, y + 14, 0, y + 114); gr.addColorStop(0, "#39444c"); gr.addColorStop(1, "#7d8b92");
+        const n = x < 100 ? 4 : 5, wj = (w - 12) / n; for (let i = 0; i < n; i++) { const xx = x + 6 + i * wj, t = r(); if (x > 100 && k % 3 !== 1) { g.fillStyle = "#8f9696"; g.fillRect(xx + 3, y + 16, wj - 6, 96); g.fillStyle = "rgba(40,48,52,.6)"; for (let q = 0; q < 12; q++) g.fillRect(xx + 5, y + 20 + q * 8, wj - 10, 3); }   // venezianas da direita
+          else { g.fillStyle = gr; g.fillRect(xx + 3, y + 16, wj - 6, 96); if (t < 0.55) { g.fillStyle = "rgba(226,222,212,.8)"; g.fillRect(xx + 4, y + 17, (wj - 8) * (0.35 + 0.6 * r()), 94); } if (r() < 0.4) { ge.fillStyle = r() < 0.5 ? "#ffcf8a" : "#ffe6be"; ge.fillRect(xx + 3, y + 16, wj - 6, 96); } }
+          g.strokeStyle = "#c3c0b6"; g.lineWidth = 4; g.strokeRect(xx + 1, y + 14, wj - 2, 100); } } }
+    const [cl, gl] = canvas(512, 384); gl.fillStyle = "#d2cbbb"; gl.fillRect(0, 0, 512, 384); gl.fillStyle = "rgba(90,80,65,.18)"; for (let x = 0; x < 512; x += 8) gl.fillRect(x, 0, 1.3, 384); for (let y = 0; y < 384; y += 8) gl.fillRect(0, y, 512, 1.3);
+    for (const y of [0, 192]) { gl.fillStyle = "#cf9a34"; gl.fillRect(0, y + 150, 512, 6); gl.fillRect(0, y + 172, 512, 6); gl.fillStyle = "#4a555c"; for (const x of [120, 340]) { gl.fillRect(x, y + 50, 54, 62); } }
+    const mF = new THREE.MeshStandardMaterial({ map: tex(c, 1, 2), emissive: 0xffffff, emissiveMap: tex(ce, 1, 2), emissiveIntensity: 0, roughness: 0.55, color: 0xc9c6c0 }), mL = new THREE.MeshStandardMaterial({ map: tex(cl, 1, 8), roughness: 0.6, color: 0xc9c6c0 });
+    placa(A, mF, LP, HP, 0, Y0 + HP / 2, 0); placa(A, mL, PP, HP, LP / 2, Y0 + HP / 2, -PP / 2, Math.PI / 2); placa(A, mL, PP, HP, -LP / 2, Y0 + HP / 2, -PP / 2, -Math.PI / 2); placa(A, mL, LP, HP, 0, Y0 + HP / 2, -PP, Math.PI);
+    aoMudarHorario.push(h => { const n = Math.min(1, h.noite * 1.3); mF.emissiveIntensity = 0.9 * n; mPlaca.emissiveIntensity = 0.7 * n; });
+  }
+  const PAST = 0xa39d90, AMAR = 0xb8842c;
+  cx(PAST, LP + 0.3, 0.5, PP + 0.3, 0, Y0 + HP + 0.25, -PP / 2); cx(PAST, 7, 4.2, 6, 1, Y0 + HP + 2.6, -PP / 2 - 3); cx(AMAR, 7.1, 0.16, 6.1, 1, Y0 + HP + 4, -PP / 2 - 3);                                   // topo e caixa-d'água
+  for (let k = 0; k <= NA; k++) cx(PAST, LP + 0.24, 0.16, 0.2, 0, Y0 + k * AND, 0.05);                                       // friso de cada andar (sombra)
+  // térreo: marquise larga com as duas linhas amarelas, forro de madeira e a loja recuada
+  cx(PAST, LP + 5, 0.8, 7.2, 0, Y0 - 0.4, 1.6); for (const y of [-0.16, -0.64]) cx(AMAR, LP + 5.04, 0.07, 7.24, 0, Y0 + y, 1.6); cx(MAD, LP + 4.6, 0.06, 6.8, 0, Y0 - 0.84, 1.6);
+  for (const x of [-10.2, -3.4, 3.4, 10.2]) cx(PAST, 0.5, Y0 - 0.8, 0.5, x, (Y0 - 0.8) / 2, 4.6);
+  cx(0x6b665c, LP + 4, Y0 - 0.8, 0.3, 0, (Y0 - 0.8) / 2, -5.5); cx(PAST, 5.4, Y0 - 0.8, 0.3, -7.6, (Y0 - 0.8) / 2, -1.2); cx(PAST, 3, Y0 - 0.8, 0.3, 8.9, (Y0 - 0.8) / 2, -1.2); for (const x of [-10.4, 10.4]) cx(PAST, 0.3, Y0 - 0.8, 6, x, (Y0 - 0.8) / 2, -3.6);
+  for (const x of [-4.8, -1.4, 2, 5.4, 7.3]) cx(0x3a3a38, 0.09, 3.6, 0.09, x, 1.8, -1.2); cx(0x3a3a38, 12.2, 0.09, 0.09, 1.3, 3.6, -1.2); poe(VID, new THREE.PlaneGeometry(12.2, 3.6), 0x9fc4c0, 1.3, 1.8, -1.2);
+  { const lu = new THREE.Mesh(new THREE.BoxGeometry(11, 0.05, 0.12), new THREE.MeshBasicMaterial({ color: 0xffffff })); lu.position.set(1.3, 3.45, -2.6); A.add(lu); aoMudarHorario.push(h => lu.material.color.setRGB(h.noite ? 3 : 1, h.noite ? 2.3 : 0.86, h.noite ? 1.4 : 0.6)); }
+  for (let k = 0; k < 7; k++) { poe(COR, gPr(2.3 + (k % 3) * 0.3, 0.56, k % 2), [0xd8d2c2, 0x2f7f8c, 0xc9563a, 0xd9b44a, 0x7fa89a, 0xe3ddcf, 0x34495e][k], -3.8 + k * 1.05, 1.35, -5, -0.1); }                  // pranchas na parede da loja
+  cx(MAD, 5, 1.05, 0.8, 4.2, 0.52, -3.6);                                                                                    // balcão
+  placa(A, mPlaca, 7.6, 1.9, 1.3, Y0 + 0.75, 5.32); cx(0x3a2a22, 7.8, 2.05, 0.14, 1.3, Y0 + 0.75, 4.95);                           // letreiro em cima da marquise
+  placa(A, mLogo, 1.7, 1.7, -7.6, 2.1, -1.03);
+  // LETREIROS NO TOPO: letras de néon num painel, em cima de uma estrutura de ferro (não existem nos prédios de verdade: são pra achar os clubes lá do pico)
+  const caixaR = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const letreiroTopo = (pai, W, H, yb, zf, larg, atras, fase, desenho) => {                  // desenho(g, w, h, aceso): apagado = painel pintado; aceso = só a luz, em fundo preto
+    const base = comTexto(1024, 468, (g, w, h) => { g.clearRect(0, 0, w, h); g.save(); caixaR(g, 4, 4, w - 8, h - 8, 46); g.clip(); desenho(g, w, h, false); g.restore(); });
+    const luz = comTexto(1024, 468, (g, w, h) => { g.fillStyle = "#000"; g.fillRect(0, 0, w, h); desenho(g, w, h, true); g.shadowBlur = 0; caixaR(g, 18, 18, w - 36, h - 36, 34); g.strokeStyle = "#ffffff"; g.lineWidth = 7; g.stroke(); });
+    const m = new THREE.MeshStandardMaterial({ map: base, alphaTest: 0.5, roughness: 0.7, emissive: 0xffffff, emissiveMap: luz, emissiveIntensity: 1 }); let forca = 1; aoMudarHorario.push(h => { forca = lerp(0.8, 1.7, Math.min(1, h.noite * 1.3)); });
+    const pl = placa(pai, m, W, H, 0, yb + H / 2, zf); placa(pai, new THREE.MeshStandardMaterial({ map: base, alphaTest: 0.5, color: atras, roughness: 0.9 }), W, H, 0, yb + H / 2, zf - 0.3, Math.PI);      // o verso só aparece por trás (de longe ele vazava por cima da frente)
+    m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -8;
+    for (const f of [-0.435, -0.147, 0.147, 0.435]) { const x = f * larg; cx(0x4a4d50, 0.2, H * 0.8 + 1.7, 0.2, x, yb - 1.7 + (H * 0.8 + 1.7) / 2, zf - 0.9); cx(0x4a4d50, 0.16, 7.6, 0.16, x, yb + 1.6, zf - 2.1, 0.5); } for (const y of [0.5, 3.4, 6.4]) cx(0x4a4d50, larg, 0.16, 0.16, 0, yb + y, zf - 0.9);
+    // pisca devagar: fica aceso, dá duas piscadas e volta (sem estroboscópio)
+    pl.onBeforeRender = () => { const t = (performance.now() / 1000 + fase) % 6, apaga = (t > 4.2 && t < 4.7) || (t > 5.2 && t < 5.7); m.emissiveIntensity += ((apaga ? 0.04 : forca) - m.emissiveIntensity) * 0.35; };
+  };
+  letreiroTopo(A, 21, 9.6, Y0 + HP + 1.7, -0.6, LP, 0x3a2a24, 0, (g, w, h, luz) => { if (!luz) { g.fillStyle = "#8f3f26"; g.fillRect(0, 0, w, h); }
+    g.fillStyle = luz ? "#ffffff" : "#b9b4ab"; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.shadowColor = "#ff8a5c"; g.shadowBlur = luz ? 26 : 0; g.font = '900 330px "Archivo Variable", "Arial Black", sans-serif'; g.fillText("OKA", 512, 288, 900); g.font = '900 122px "Archivo Variable", "Arial Black", sans-serif'; g.fillText("SURF CLUB", 512, 420, 900); g.shadowBlur = 0; });
+  // pátio de ladrilho verde e amarelo, com o corredor claro da entrada na esquerda
+  { const [c, g] = canvas(256, 256); let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; g.fillStyle = "#b9b48c"; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 16) for (let x = 0; x < 256; x += 16) { const t = r(); g.fillStyle = t < 0.4 ? "#c9bd7e" : t < 0.75 ? "#a9b684" : t < 0.92 ? "#d2b264" : "#8fa878"; g.fillRect(x + 1, y + 1, 14, 14); }
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), new THREE.MeshStandardMaterial({ map: tex(c, 9, 6), roughness: 0.45, color: 0xc4c4c4 })); p.rotation.x = -Math.PI / 2; p.position.set(2, 0.06, 4); A.add(p);
+    const [cq, gq] = canvas(256, 256); gq.fillStyle = "#c9c4b8"; gq.fillRect(0, 0, 256, 256); gq.fillStyle = "#35383a"; for (const y0 of [28, 156]) { gq.beginPath(); for (let x = 0; x <= 256; x += 4) gq.lineTo(x, y0 + 26 * Math.sin(x / 256 * 6.2832)); for (let x = 256; x >= 0; x -= 4) gq.lineTo(x, y0 + 56 + 26 * Math.sin(x / 256 * 6.2832 + 0.5)); gq.fill(); }           // calçada de ondas
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(30, 3), new THREE.MeshStandardMaterial({ map: tex(cq, 10, 1), roughness: 0.85, color: 0xb8b8b8 })); q.rotation.x = -Math.PI / 2; q.position.set(0, 0.07, 11.4); A.add(q); }
+  cx(0xa8a294, 3, 0.08, 11, -8.8, 0.06, 4.4);
+  // cerca: montantes e vidro esverdeados, moitas na frente e atrás
+  for (let k = 0; k <= 9; k++) { const x = -7 + k * 2; cx(VERDE, 0.12, 2.1, 0.12, x, 1.05, 9.6); cil(0xd8dcda, 0.09, 0.09, 0.08, x, 1.7, 9.7, 8, Math.PI / 2); if (k < 9) poe(VID, new THREE.PlaneGeometry(1.8, 1.75), 0x7fd0bd, x + 1, 1.12, 9.6); }
+  for (let k = 0; k < 5; k++) { const z = 8.6 - k * 2; cx(VERDE, 0.1, 2, 0.1, -7, 1, z); poe(VID, new THREE.PlaneGeometry(1.8, 1.75), 0x7fd0bd, -7, 1.1, z + 0.9, 0, Math.PI / 2); }
+  { let s = 31; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let k = 0; k < 46; k++) { const x = -6.4 + r() * 17, h = 0.7 + r() * 0.8; for (let f = 0; f < 5; f++) poe(COR, new THREE.ConeGeometry(0.17, h, 4), [0x2f5a2c, 0x46702f, 0x7a3226, 0x8a7a2c][Math.floor(r() * 4)], x + r() * 0.3, h * 0.45, 8.7 + r() * 0.6, (r() - 0.5) * 1.1, r() * 6, (r() - 0.5) * 1.1); } }   // crótons
+  // o pranchão amarelo, o banco, o vaso com a palmeirinha e o brasão oval
+  poe(COR, gPr(3.7, 0.86, true), 0xe09a1c, 0.6, 1.9, 5.7, -0.05); cx(MAD, 0.9, 0.25, 0.5, 0.6, 0.12, 5.7);
+  for (const x of [-4.6, 4.6]) { cx(MAD, 2.4, 0.1, 0.6, x, 0.5, 5.4); cx(MAD, 2.4, 0.5, 0.08, x, 0.85, 5.1, -0.15); for (const l of [-1, 1]) cx(MAD, 0.1, 0.5, 0.55, x + l * 1.1, 0.25, 5.4); }
+  for (const [x, z] of [[2.8, 7], [8.6, 6.6]]) { cil(0x9ccfc4, 0.5, 0.36, 0.95, x, 0.5, z, 12); for (let f = 0; f < 11; f++) { const a = f * 0.571; for (let q = 0; q < 4; q++) { const d = 0.16 + q * 0.3, y = 1.1 + 1.1 * Math.sin((q + 1) * 0.55) - q * 0.06; cx(q > 2 ? 0x8f9a34 : 0x5a8f34, 0.34, 0.02, 0.2 - q * 0.03, x + Math.cos(a) * d * 1.2, y, z + Math.sin(a) * d * 1.2, 0, -a, 1.05 - q * 0.5); } } }
+  pena(A, -10.6, 0.08, 10.9, 1.25, 0.25); pena(A, 9.8, 0.08, 10.9, 1.25, 0.25);
+  junta(COR, mCor, A); junta(VID, mVid, A);
+
+  // ---------- A BASE NA AREIA ----------
+  const B = new THREE.Group(), [bx, bz] = OKA_AREIA; B.position.set(bx, areiaY(bz), bz); B.rotation.y = Math.PI; decor.add(B);
+  for (const x of [-2.9, 2.9]) for (const z of [-2.3, 2.3]) cil(0xb9b9b4, 0.05, 0.05, 3.1, x, 1.5, z, 8);
+  { const w = 3.1, d = 2.5, P = [], y0 = 3.05, y1 = 4.9, q = [[-w, d], [w, d], [w, -d], [-w, -d]]; for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) % 4]; P.push(a[0], y0, a[1], b[0], y0, b[1], 0, y1, 0); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); poe(COR, g, BARRO, 0, 0, 0); }
+  { const f = tPlaca.clone(); desenhos.push(() => f.needsUpdate = true); const m = new THREE.MeshStandardMaterial({ map: tPlaca, roughness: 0.85, side: THREE.DoubleSide }); placa(B, m, 6.2, 1, 0, 2.56, 2.51); placa(B, m, 6.2, 1, 0, 2.56, -2.51, Math.PI); f.dispose(); desenhos.pop(); }
+  for (const x of [-3.11, 3.11]) cx(BARRO, 0.03, 1, 5, x, 2.56, 0);
+  cx(MAD, 2, 0.08, 0.8, -1.1, 0.85, 0.3); for (const x of [-1.95, -0.25]) cx(MAD, 0.08, 0.85, 0.7, x, 0.42, 0.3);                      // mesa
+  // cavalete com as pranchas em pé
+  cx(MAD, 5.4, 0.1, 0.1, 6.2, 1.25, 0.1); cx(MAD, 5.4, 0.1, 0.1, 6.2, 0.35, 0.35); for (const x of [3.6, 6.2, 8.8]) { cx(MAD, 0.1, 1.5, 0.1, x, 0.7, 0.1); cx(MAD, 0.1, 0.1, 0.9, x, 0.3, 0.3); }
+  [[2.9, 1, 0xe09a1c], [2.4, 0, 0xd8d2c2], [2.7, 1, 0x3b8f96], [2.2, 0, 0xc9563a], [2.75, 1, 0xe6dcc0], [2.3, 0, 0x6fa08f]].forEach(([L, b, cor], k) => poe(COR, gPr(L, b ? 0.62 : 0.52, b), cor, 3.95 + k * 0.88, L / 2 - 0.02, 0.32, -0.12));
+  [[-4.6, 0x3b8f96], [-6.2, 0xe09a1c], [-7.8, 0xd8d2c2]].forEach(([x, cor]) => poe(COR, gPr(2.7, 0.62, true), cor, x, 0.1, 2.4, Math.PI / 2));                      // pranchas deitadas, esperando a aula
+  for (const x of [-5.2, 10]) pena(B, x, 0, 1, 1.45, 0.15);
+  junta(COR, mCor, B);
+
+  // ---------- KAKOLU CLUBE: letreiro azul com letra cursiva, sol rosado, espuma e pássaros (cores do muro deles; o desenho do tiki é do artista e não foi copiado) ----------
+  if (KAKOLU) { const K = new THREE.Group(); K.position.set(KAKOLU[0], KAKOLU[1], KAKOLU[2]); K.rotation.y = Math.PI; decor.add(K);
+    if (window.FontFace && document.fonts) new FontFace("Kaushan Script", "url(https://cdn.jsdelivr.net/npm/@fontsource/kaushan-script@5.3.1/files/kaushan-script-latin-400-normal.woff2) format('woff2')").load().then(f => { document.fonts.add(f); desenhos.forEach(d => d()); }).catch(() => {});
+    letreiroTopo(K, 24, 11, 1.7, -0.6, KAKOLU[3], 0x1c2438, 3, (g, w, h, luz) => {
+      if (!luz) { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#14264e"); gr.addColorStop(1, "#1f4a86"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+      g.fillStyle = luz ? "#a8484a" : "#c98079"; g.beginPath(); g.arc(236, 392, 84, 0, 7); g.fill();                              // o sol nascendo atrás da onda
+      g.fillStyle = luz ? "#000000" : "#2f6ea6"; g.beginPath(); g.moveTo(0, h); g.lineTo(0, 372); g.bezierCurveTo(130, 340, 260, 420, 420, 424); g.bezierCurveTo(620, 430, 820, 392, w, 410); g.lineTo(w, h); g.fill();
+      if (!luz) { g.strokeStyle = "#8fa6c4"; g.lineWidth = 6; g.lineCap = "round"; for (const [x, y, q] of [[372, 352, 20], [412, 374, 14]]) { g.beginPath(); g.moveTo(x - q, y - q * 0.4); g.quadraticCurveTo(x - q * 0.4, y - q * 0.8, x, y); g.quadraticCurveTo(x + q * 0.4, y - q * 0.8, x + q, y - q * 0.4); g.stroke(); } }
+      g.save(); g.translate(506, 262); g.rotate(-0.07); g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = luz ? "#ffffff" : "#bcbfc2"; g.shadowColor = "#5cc4ff"; g.shadowBlur = luz ? 26 : 0; g.lineJoin = "round"; g.strokeStyle = g.fillStyle; g.lineWidth = 6;
+      const F = '"Kaushan Script", "Segoe Script", "Brush Script MT", cursive'; g.font = "400 268px " + F; g.strokeText("Kakolu", 0, 0, 820); g.fillText("Kakolu", 0, 0, 820); g.font = "400 150px " + F; g.lineWidth = 4; g.strokeText("Clube", 215, 146, 420); g.fillText("Clube", 215, 146, 420); g.restore(); g.shadowBlur = 0;
+    });
+    junta(COR, mCor, K); }
 }
 // carros na avenida da orla (duas mãos)
 const carros = [];

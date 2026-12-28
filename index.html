@@ -42,6 +42,8 @@
   #desafios { width: 250px; box-sizing: border-box; margin-top: 14px; background: var(--placa); border-radius: 6px; padding: 4px 12px; font-size: .82rem; font-weight: 500; backdrop-filter: blur(10px); }
   #desafios div { display: flex; gap: 12px; justify-content: space-between; padding: 7px 0; line-height: 1.25; } #desafios div + div { border-top: 1px solid var(--linha); } #desafios em { font-style: normal; font-weight: 750; font-variant-numeric: tabular-nums; }
   #relogioBat { position: absolute; left: 50%; transform: translateX(-50%); font-size: 2rem; font-weight: 800; font-stretch: 112%; letter-spacing: -.02em; line-height: 1; padding: 9px 18px 10px; border-radius: 6px; background: var(--placa); font-variant-numeric: tabular-nums; backdrop-filter: blur(10px); } #relogioBat.fim { background: var(--verm); }
+  #vez { position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 0; font: 650 .9rem/1.3 var(--texto); color: var(--espuma); padding: 8px 14px; border-radius: 6px; background: var(--placa); backdrop-filter: blur(10px); pointer-events: auto; cursor: pointer; width: max-content; max-width: min(420px, calc(32vw - 36px)); text-align: center; } #vez.comRelogio { top: 60px; cursor: default; pointer-events: none; } #vez.minha { background: var(--espuma); color: var(--tinta); font-weight: 750; } #vez.perigo { background: var(--verm); color: #fff; font-weight: 750; }
+  #bat .r small { font-weight: 500; opacity: .7; margin-left: 6px; } #bat .r.foi { opacity: .5; }
   #placar { width: 236px; pointer-events: auto; border-radius: 6px; background: var(--placa); backdrop-filter: blur(10px); overflow: hidden; }
   #placar .topo { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 6px 14px; border-bottom: 1px solid var(--linha); font-size: .84rem; font-weight: 600; } #placar .topo b { font-weight: 800; font-size: 1rem; }
   .cHud { pointer-events: auto; display: inline-grid; place-items: center; border: 0; background: none; color: var(--espuma); border-radius: 4px; font-size: 1rem; width: 36px; height: 34px; cursor: pointer; padding: 0; vertical-align: middle; } .cHud:hover { background: #f3f6f224; }
@@ -152,7 +154,7 @@
   @media (max-height: 520px) and (min-width: 621px) { #placar { overflow: visible; } #julg { position: absolute; right: calc(100% + 8px); top: 0; width: 200px; border: 0; border-radius: 6px; background: var(--placa); } .mLado { padding: 14px 0 8px 22px; } .mLado .marca { font-size: 1.35rem; margin-bottom: 8px; } .mAbas button { padding: 6px 0; font-size: .95rem; } .mAbas button.ativo::before { left: -22px; } .mPe small { display: none; } .mCorpo { padding: 16px 70px 24px 14px; } #config { grid-template-columns: 160px minmax(0, 1fr); } }
   @media (max-width: 620px) {
     #config { display: flex; flex-direction: column; background: #08161bf0; } .mLado { padding: calc(14px + var(--mT)) 0 0; flex: none; } .mLado .marca { font-size: 1.4rem; margin: 0 0 8px 18px; } .mAbas { flex-direction: row; overflow-x: auto; padding: 0 10px; gap: 4px; scrollbar-width: none; border-bottom: 1px solid var(--linha); } .mAbas button { padding: 10px 9px 12px; font-size: .96rem; white-space: nowrap; } .mAbas .ic { display: none; } .mAbas button.ativo::before { left: 9px; right: 9px; width: auto; top: auto; bottom: 0; height: 3px; } .mPe small { display: none; } .mPe { position: absolute; right: 74px; top: calc(13px + var(--mT)); margin: 0; } .mCorpo { flex: 1; padding: 20px 18px 40px; } .horarios.grade4 { grid-template-columns: repeat(2, 1fr); } .horarios.ceus { grid-template-columns: repeat(3, 1fr); } .teclas div { grid-template-columns: 92px 1fr; }
-    .passos { grid-template-columns: 1fr; gap: 9px; } #bv .btn { flex: 1; padding: 13px 10px; } .toque .hEsq { margin-left: 0; margin-top: 62px; width: calc(100vw - 196px); } #tipoOnda { font-size: 1.02rem; line-height: 1.15; } .toque #qrPix { top: calc(146px + var(--mT)); } #placar { width: 156px; } #relogioBat { left: 0; transform: none; top: 56px; }
+    .passos { grid-template-columns: 1fr; gap: 9px; } #bv .btn { flex: 1; padding: 13px 10px; } .toque .hEsq { margin-left: 0; margin-top: 62px; width: calc(100vw - 196px); } #tipoOnda { font-size: 1.02rem; line-height: 1.15; } .toque #qrPix { top: calc(146px + var(--mT)); } #placar { width: 156px; } #relogioBat { left: 0; transform: none; top: 56px; } #vez, #vez.comRelogio { left: 0; transform: none; top: 56px; max-width: calc(100vw - 210px); font-size: .8rem; padding: 6px 10px; text-align: left; } #vez.comRelogio { top: 98px; } body:has(#vez:not([hidden])).toque #qrPix { display: none; }
     #touch button { width: 54px; height: 54px; } #touch #acao { width: 84px; height: 84px; font-size: .84rem; } #touch, #touch .lado, #touch .col { gap: 7px; } .toque #remada { bottom: 156px; width: 84vw; } .toque #proxMan { bottom: 156px; } .toque #dica { bottom: 212px; max-width: 88vw; } .toque #chat { bottom: 214px; width: 70vw; }
   }
   @media (prefers-reduced-motion: reduce) { .toast, .mCorpo section, .chip.nova, #config { animation: none; } }
@@ -179,7 +181,7 @@
 <div id="tuboFx"></div><div id="lavada"></div>
 <div class="hud">
   <div class="hEsq"><div id="local"><span id="tipoOnda"></span><span id="lugar"><span class="soGrande">Quebra-Mar, Santos · </span><span id="clima"></span></span><span id="serie"></span></div><div id="desafios"></div></div>
-  <div id="relogioBat" hidden>5:00</div>
+  <div id="relogioBat" hidden>5:00</div><button id="vez" hidden></button>
   <div id="placar">
     <div class="topo"><span>Ondas <b id="hOndas">0</b></span><span style="white-space:nowrap"><button class="cHud" id="btnCheia" title="Tela cheia" aria-label="Tela cheia" hidden><svg class="ic" aria-hidden="true"><use href="#i-cheia"/></svg></button><button id="btnConfig" class="cHud" title="Menu (Esc)" aria-label="Menu"><svg class="ic" aria-hidden="true"><use href="#i-ajustes"/></svg></button></span></div>
     <div id="bat" hidden></div>
@@ -228,7 +230,8 @@
       <h2>Jogar</h2>
       <div class="jogar">
         <button class="forte" id="btnFechar"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span>Voltar pro mar</span><small>Continua de onde parou</small></button>
-        <button id="btnBateria"><svg class="ic" aria-hidden="true"><use href="#i-bandeira"/></svg><span>Bateria contra a galera</span><small>5 minutos, você e mais 3. Valem as 2 melhores notas</small></button>
+        <button id="btnBateria"><svg class="ic" aria-hidden="true"><use href="#i-bandeira"/></svg><span>Bateria contra a galera</span><small id="batSub">5 minutos, você e mais 3. Valem as 2 melhores notas</small></button>
+        <button id="btnLargada" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span>Dar a largada</span><small id="largSub"></small></button>
         <button id="btnTreino"><svg class="ic" aria-hidden="true"><use href="#i-livro"/></svg><span>Treino</span><small>O jogo pausa e explica cada momento</small></button>
         <button id="btnSala"><svg class="ic" aria-hidden="true"><use href="#i-gente"/></svg><span>Criar sala pra galera</span><small id="onStatus">jogando sozinho</small></button>
         <button id="btnSairSala" class="simples" hidden><svg class="ic" aria-hidden="true"><use href="#i-sair"/></svg><span>Sair da sala e jogar sozinho</span></button>
@@ -289,6 +292,7 @@
         <div><span><kbd>J</kbd></span>Joelhinho: passa por baixo da espuma</div>
         <div><span><kbd>E</kbd></span>Sai da onda</div>
         <div class="soTeclado"><span><kbd>C</kbd> <kbd>P</kbd> <kbd>F</kbd></span>Câmera, pausa e foto</div>
+        <div class="soTeclado"><span><kbd>B</kbd></span>Na sala: pronto pra bateria ao vivo</div>
       </div>
       <p class="mDica soTeclado">Controle de videogame também funciona: <b>analógico</b> vira, <b>gatilhos</b> bombeiam e freiam, <b>A</b> rema, levanta e faz aéreo, <b>X</b> manobra, <b>Y</b> joelhinho, <b>B</b> sai da onda.</p>
       <div class="sec">Ajuda na água</div>
@@ -5226,6 +5230,7 @@ function aula(id, titulo, html, dicaFixa) {
 function fecharAula() { emAula = false; $("aula").hidden = true; }
 
 function comecar(treino = false) {
+  if (NET && vivoValendo()) { fecharConfig(); toast("Bateria rolando! Espere acabar", "#ffcc4d"); return; }
   modoTreino = treino; pararBateria(); if (treino) feitos.clear();
   if (escolhaClima === "aleatorio") aplicarHorario(sortearClima());   // cada sessão, um tempo diferente
   fecharConfig(); tuboVisual(false); fecharAula();
@@ -5330,7 +5335,7 @@ function acao() {
   else if (estado === "pegando") {
     if (onda.aFrame) { const l = ladoAFrame(); if (l !== onda.dir) { onda.dir = l; if (onda.quebrou) { const t = onda.bx; onda.bx = onda.bxB; onda.bxB = t; } } }
     splash(0.35, 0.4, 0.3); estado = "surfando"; sf.spin = null; sf.rolo = null; sf.giroV = 0; sf.spinSolto = true; if (BB) impactoBB(3); sf.guia = null; sf.perfeita = null; sf.batida = null; sf.rasg = null; sf.bico = null; sf.bicoS = 0; sf.layS = 0; sf.cutTrava = false; sf.quer = ""; sf.lift = 0; sf.th = -0.8; sf.sp = Math.max(4.5, vTrimOnda() * 0.95); sf.v = 0.7; sf.tDrop = 0; sf.costas = false; sf.giroCarve = 0; sf.w = -0.6; sf.tSuave = 0; sf.bordaIn = 0; sf.enterra = 0; sf.avisoBorda = false; sf.rebate = null; sf._fhAnt = null; sf.yawR = 0; pose.mola = 0.5; pose.molaV = 2;
-    if (!modoTreino) ondasPegas++;
+    if (!modoTreino) { ondasPegas++; vivoDropou(); }
     $("acao").textContent = "AÉREO ✈️"; msg(""); toast(modoTreino ? "Dropou! 🤙" : `Dropou! Onda #${ondasPegas} 🤙`, "#7dffb2"); atualizarPlacar();
   }
   else if (estado === "surfando") {                        // na onda, Espaço = só aéreo (pedido fora de hora não faz nada; sair é a tecla E)
@@ -5482,6 +5487,7 @@ function fimDaOnda(completa, titulo, caiu = false) {
   const ordem = notas.map((n, i) => [n, i]).sort((a, b) => a[0] - b[0]);
   const final = Math.round(ordem.slice(1, 4).reduce((s, o) => s + o[0], 0) / 3 * 100) / 100;
   if (!modoTreino) notasSessao.push(final);
+  vivoNota(final);
   if (!modoTreino && NET && NET.conectado) netEnviar("n", { nome: NET.eu.nome, nota: final, tit: titulo.replace(/<[^>]*>/g, "") });
   const top2 = [...notasSessao].sort((a, b) => b - a).slice(0, 2);
   bateriaAtual = top2.reduce((a, b) => a + b, 0);
@@ -5514,6 +5520,7 @@ addEventListener("keydown", e => {
   if (telaAberta) { if (e.code === "Escape") { const v = $(telaAberta).querySelectorAll(".btn")[1]; v.click(); } return; }
   if (emAula) return;
   if (e.code === "KeyF" && !e.repeat) tirarFoto();
+  if (e.code === "KeyB" && !e.repeat && NET && NET.on && !configAberta) vivoPronto();
   if (MAPA[e.code]) { tec[MAPA[e.code]] = true; e.preventDefault(); }
   if (e.code === "KeyP") pausar(!pausado);
   if (e.code === "KeyC" && !e.repeat) trocarCamera();
@@ -5735,7 +5742,7 @@ function criarSerie(z1) {                                 // série nova: pico, 
   atualizarProxima();
 }
 function proximaOnda() {
-  if (netSeguidor()) return;                              // online: a próxima onda vem do dono do mar
+  if (netSeguidor()) { netAndarFila(); return; }           // online: as ondas vêm do dono do mar, mas cada um passa pra próxima quando a dele passou
   sf.perdeu = false; sf.empurrado = false; sf.acimaT = 0; sf.furou = false; feitos.delete("rema");
   if (modoTreino) { const p = proxima || { z: Z_QUEBRA, x: clamp(sf.x - 8, -200, -40), dir: 1 }; proxima = null; novaOnda(p.z, p.x, TIPO_TREINO, p.dir); }   // no treino o pico fica pertinho, com o Will no lado aberto
   else {
@@ -6136,6 +6143,7 @@ function atualizarSurfista(dt) {
     // pegar a onda: perto do pico, no lado aberto, e com a onda já em pé
     // dá pra pegar no pico (melhor) ou mais pro ombro, em qualquer ponto onde a espuma ainda não chegou
     const noPico = relP > -4 && relP < 110 && (onda.quebrou || madura() * onda.altMax / onda.esc > 0.62);
+    if (d < 8 && d > 0.8 && !sf.perdeu && vivoAssiste()) { sf.perdeu = true; msg(""); $("remadaTxt").textContent = "Bateria rolando: você entra na próxima"; }
     if (d < 7 && d > 0.8 && !sf.perdeu && noPico && !naFaixa && sf.pv > rMax) sf.acimaT = (sf.acimaT || 0) + dt;
     if (d < 7 && d > 0.8 && !sf.perdeu && sf.acimaT > 0.35) {   // remou demais: passou do pico
       sf.perdeu = true; $("remadaTxt").textContent = "Remou demais! Passou do pico 😬 Vem outra..."; msg(""); toast("Remou demais! 😬", "#ff8080");
@@ -7762,6 +7770,7 @@ function surfarNPC(n, dt, jogadorNaOnda) {                  // devolve true quan
   return false;
 }
 function pegarOnda(naBoa, longe) {                          // quem está no lugar certo rema nessa onda (a que vale ou uma das que vêm atrás)
+  if (NET && VIVO.S) return;                               // bateria ao vivo: a onda é de quem está competindo
   if (onda.npc || onda.quebrou && onda.tQ > 2 || onda.altMax / onda.esc * madura() < 0.55) return;
   const ref = onda.quebrou ? onda.bx : onda.xQuebra, C = npcs.filter(n => !n.remoto && (n.est === "sentado" || n.est === "voltando") && n.z - onda.z > 2 && n.z - onda.z < 17 && (n.x - ref) * onda.dir > 5 && (n.x - ref) * onda.dir < 60);
   if (!C.length) return;
@@ -8711,11 +8720,12 @@ const SUPA_URL = "https://fpjjtlocysywswqwtinv.supabase.co", SUPA_CHAVE = "sb_pu
 NET = { on: false, conectado: false, canal: null, host: true, desde: Date.now(), remotos: new Map(),
   sala: (() => { const s = (new URLSearchParams(location.search).get("sala") || "").toLowerCase(); return /^[a-z0-9-]{3,30}$/.test(s) ? s : null; })(),
   eu: { k: Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4), id: JOG.id, nome: JOG.nome },
-  ondaN: 0, chaveOnda: "", chaveProx: "", tOnda: 0, ondaLocal: null, ondaPend: null, tPos: 0, ult: null, ativoEnv: null, duplicado: false };
+  todos: [], entrou: false, vistas: new Set(), ondaN: 0, chaveOnda: "", chaveProx: "", tOnda: 0, ondaLocal: null, ondaPend: null, tPos: 0, ult: null, ativoEnv: null, duplicado: false };
 const netEsc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function netEnviar(ev, payload) { if (NET.conectado && NET.canal) NET.canal.send({ type: "broadcast", event: ev, payload }); }
-const netAtivo = () => !pausado && estado !== "menu";
-function netPresenca() { return { k: NET.eu.k, id: NET.eu.id, nome: NET.eu.nome, desde: NET.desde, ativo: netAtivo(), bb: BB }; }
+const netAtivo = () => !pausado && !configAberta && !telaAberta && !document.hidden && estado !== "menu";
+document.addEventListener("visibilitychange", () => netAvisar());   // aba escondida para de desenhar: outra pessoa assume as ondas
+function netPresenca() { return { k: NET.eu.k, id: NET.eu.id, nome: NET.eu.nome, desde: NET.desde, ativo: netAtivo(), bb: BB, pronto: !!NET.eu.pronto }; }
 
 async function conectarOnline() {
   if (!NET.sala) { atualizarPainelOnline(); return; }
@@ -8732,9 +8742,13 @@ async function conectarOnline() {
     .on("broadcast", { event: "p" }, ({ payload }) => { const r = NET.remotos.get(payload.k); if (r) r.a = Object.assign(payload, { t: performance.now() }); })
     .on("broadcast", { event: "o" }, ({ payload }) => { if (!NET.host) { NET.ultimaOnda = payload; aplicarOndaRede(payload, 0); } })
     .on("broadcast", { event: "c" }, ({ payload }) => receberChat(payload))
+    .on("broadcast", { event: "b" }, ({ payload }) => vivoReceber(payload))
+    .on("broadcast", { event: "be" }, ({ payload }) => vivoOuvir(payload))
+    .on("broadcast", { event: "bx" }, ({ payload }) => vivoAviso(payload))
+    .on("broadcast", { event: "bi" }, () => { if (NET.host) vivoIniciar(); })
     .on("broadcast", { event: "n" }, ({ payload }) => chatSistema(`🏄 <b>${netEsc(payload.nome)}</b> tirou <b>${Number(payload.nota).toFixed(2)}</b> · ${netEsc(payload.tit || "")}`))
     .subscribe(async st => {
-      if (st === "SUBSCRIBED") { NET.conectado = true; NET.ativoEnv = netAtivo(); await ch.track(netPresenca()); chatSistema(`Conectado na sala <b>${netEsc(NET.sala)}</b> · Enter abre o chat`); }
+      if (st === "SUBSCRIBED") { NET.conectado = true; VIVO.visto = performance.now(); NET.ativoEnv = netAtivo(); await ch.track(netPresenca()); chatSistema(`Conectado na sala <b>${netEsc(NET.sala)}</b> · Enter abre o chat`); }
       else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT" || st === "CLOSED") { NET.conectado = false; chatSistema("⚠️ Sem conexão com a sala, tentando de novo..."); }
       atualizarPainelOnline();
     });
@@ -8743,10 +8757,13 @@ async function conectarOnline() {
 
 // quem está na sala, quem é o dono do mar e qual boneco é de quem
 function netRecalcular() {
-  const st = NET.canal.presenceState(), todos = [];
-  for (const k in st) for (const p of st[k]) if (p && p.k) todos.push(p);
+  const st = NET.canal.presenceState(), porK = new Map();
+  for (const k in st) for (const p of st[k]) if (p && p.k) porK.set(p.k, p);
+  const todos = NET.todos = [...porK.values()];
+  if (!NET.entrou && todos.length) { NET.entrou = true;                       // relógio do computador atrasado não pode tomar o mar de quem já estava aqui
+    const m = Math.max(0, ...todos.filter(p => p.k !== NET.eu.k).map(p => p.desde || 0)); if (NET.desde <= m) { NET.desde = m + 1; const eu = todos.find(p => p.k === NET.eu.k); if (eu) eu.desde = NET.desde; netAvisar(); } }
   const vivos = todos.filter(p => p.ativo !== false).sort((a, b) => a.desde - b.desde || (a.k < b.k ? -1 : 1));
-  const eraHost = NET.host; NET.host = !vivos.length || vivos[0].k === NET.eu.k;
+  const eraHost = NET.host; const dono = vivos[0] || [...todos].sort((a, b) => a.desde - b.desde || (a.k < b.k ? -1 : 1))[0]; NET.host = !dono || dono.k === NET.eu.k;
   if (NET.host && !eraHost) { NET.chaveOnda = ""; NET.ondaPend = null; }
   const outros = todos.filter(p => p.k !== NET.eu.k), vistos = new Set(outros.map(p => p.k));
   for (const p of outros) { let r = NET.remotos.get(p.k); if (!r) { r = { p, a: null, novo: true, n: null, tag: null }; NET.remotos.set(p.k, r); } r.p = p; }
@@ -8773,14 +8790,28 @@ const netOnda = o => ({ tipo: TIPOS.indexOf(o.tipo), tam: o.tam ? TAMANHOS.index
 const netLerOnda = (m, atraso) => ({ tipo: TIPOS[m.tipo] || TIPOS[0], tam: m.tam >= 0 ? TAMANHOS[m.tam] : null, dir: m.dir, zQuebra: m.zQuebra, xQuebra: m.xQuebra, zSpawn: m.zSpawn,
   z: m.z + m.vel * atraso, vel: m.vel, quebrou: m.quebrou, bx: m.bx, bxB: m.bxB, bx2: m.bx2, tQ: m.tQ, altMax: m.altMax, alt0: m.alt0 ?? 0.32 * m.altMax, esc: m.esc, peel: m.peel,
   xJuncao: m.xJuncao, curva: m.curva, aFrame: m.aFrame, secoes: m.sec.map(([x0, x1, velho, novo]) => { const nome = SECOES[novo] ? novo : SECOES[velho] ? velho : "tubo"; return { x0, x1, nome, ...SECOES[nome] }; }), n: m.serie ? m.serie[0] : 0, total: m.serie ? m.serie[1] : 0, nova: false });
+const netChave = o => o.xQuebra + "|" + o.zQuebra;          // cada onda tem o seu pico: serve de nome dela pra sala toda
+function netAndarFila() {                                 // a minha onda passou: vou pra próxima da fila sem esperar o dono do mar
+  const w = fila.shift(); if (!w) return;
+  NET.vistas.add(netChave(onda)); if (NET.vistas.size > 60) NET.vistas.delete(NET.vistas.values().next().value);
+  aposentarOnda(); largarOnda(w); Object.assign(onda, w.o, { tVida: w.t }); NET.ondaLocal = netChave(onda);
+  sf.perdeu = false; sf.empurrado = false; sf.acimaT = 0; sf.furou = false;
+  textoOnda(); proxima = fila[0] ? resumoOnda(fila[0].o) : null;
+}
+function netAlinhar(m) {                                  // a mensagem começa na onda do dono do mar; eu posso já estar uma ou duas na frente
+  const L = [m, ...(m.fila || [])], i = L.findIndex(o => netChave(o) === netChave(onda)), R = i >= 0 ? L.slice(i) : L.filter(o => !NET.vistas.has(netChave(o)));
+  if (!R.length) return null;
+  return { ...R[0], id: netChave(R[0]), hor: m.hor, prox: R[1] ? { x: R[1].xQuebra, z: R[1].zQuebra, dir: R[1].dir, aFrame: !!R[1].aFrame } : R[0] === m ? m.prox : null, fila: R.slice(1) };
+}
 function netSerializarOnda() {
-  return { id: NET.eu.k + "#" + NET.ondaN, ...netOnda(onda), hor: horario, prox: proxima ? { x: proxima.x, z: proxima.z, dir: proxima.dir, aFrame: !!proxima.aFrame } : null, fila: fila.slice(0, 2).map(w => netOnda(w.o)) };
+  return { id: netChave(onda), ...netOnda(onda), hor: horario, prox: proxima ? { x: proxima.x, z: proxima.z, dir: proxima.dir, aFrame: !!proxima.aFrame } : null, fila: fila.slice(0, 6).map(w => netOnda(w.o)) };
 }
 function aplicarOndaRede(m, atraso) {
   if (modoTreino) return;
   if (estado === "pegando" || estado === "surfando" || estado === "saindo" || estado === "aereo" || estado === "caixote" || estado === "tomando") {   // não troca a onda debaixo de quem está surfando
     NET.ondaPend = { m, t: performance.now() }; return;
   }
+  m = netAlinhar(m); if (!m) return;
   const nova = m.id !== NET.ondaLocal; NET.ondaLocal = m.id;
   if (nova) aposentarOnda();
   const tipo = TIPOS[m.tipo] || TIPOS[0];
@@ -8812,6 +8843,7 @@ function netMeuEst() {
 const _qNet = new THREE.Quaternion(), _vNet = V3(), _fNet = V3();
 function atualizarNET(dt) {
   if (!NET.on) return;
+  vivoQuadro();
   for (const r of NET.remotos.values()) atualizarTag(r);
   if (!NET.conectado) return;
   const ativo = netAtivo(); if (ativo !== NET.ativoEnv) { NET.ativoEnv = ativo; NET.canal.track(netPresenca()); }
@@ -8830,7 +8862,7 @@ function atualizarNET(dt) {
   if (u && agora - u.t < 2000) { const s = (agora - u.t) / 1000; vx = (p.x - u.x) / s; vy = (p.y - u.y) / s; vz = (p.z - u.z) / s; }
   NET.ult = { x: p.x, y: p.y, z: p.z, t: agora };
   const r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
-  netEnviar("p", { k: NET.eu.k, x: r2(p.x), y: r2(p.y), z: r2(p.z), qx: r3(q.x), qy: r3(q.y), qz: r3(q.z), qw: r3(q.w), vx: r2(vx), vy: r2(vy), vz: r2(vz), e });
+  netEnviar("p", { k: NET.eu.k, x: r2(p.x), y: r2(p.y), z: r2(p.z), qx: r3(q.x), qy: r3(q.y), qz: r3(q.z), qw: r3(q.w), vx: r2(vx), vy: r2(vy), vz: r2(vz), e, ...(vivoRemando() ? { r: netChave(onda) } : {}) });
 }
 // boneco de quem está jogando de verdade (chamado no lugar da IA do NPC)
 function atualizarRemoto(n, dt) {
@@ -8896,6 +8928,197 @@ $("chatForm").addEventListener("submit", e => {
 chatIn.addEventListener("keydown", e => { if (e.code === "Escape") { e.preventDefault(); fecharChat(); } e.stopPropagation(); });
 $("chatBtn").addEventListener("click", () => $("chat").classList.contains("aberto") ? fecharChat() : abrirChat());
 
+/* =================== BATERIA AO VIVO: a galera da sala disputando de verdade, com prioridade ===================
+   Um dos computadores é o JUIZ: guarda o relógio, as notas e a ordem da prioridade, e repete o estado inteiro 1x por segundo.
+   Se o juiz sair, outro continua do último estado. Drop, saída e nota vão numerados e são reenviados até o juiz confirmar.
+   PRIORIDADE: quem dropa vai pro fim da fila. Dois na mesma onda e pro mesmo lado: quem tem menos prioridade tem ESP_SAIR ms pra sair (E),
+   senão é interferência: a onda vale zero, a 2ª nota dele cai pela metade (na segunda vez, some) e a vítima ganha a vez. */
+const BAT_SEG = 300, BAT_CONTA = 10, ESP_SAIR = 4000, JANELA_DROP = 4000, BAT_MAX = 6;
+const VIVO = { S: null, W: new Map(), fila: [], n: 0, hid: "", dentro: false, fase: "", fimEm: 0, visto: 0, tEnv: 0, tRe: 0, sujo: false, tp: 0, feitas: new Set(), ouvidos: new Set(), naOnda: false, onda: "", podio: null, seg: -1, chP: "", chV: "", chB: "", limpa: 0 };
+const vivoValendo = () => !!(VIVO.dentro && VIVO.S && VIVO.S.fase !== "fim" && VIVO.comecou);
+const vivoAssiste = () => !!(NET && NET.on && VIVO.S && !VIVO.dentro && (VIVO.S.fase === "valendo" || VIVO.S.fase === "ultimas"));
+const vivoEu = () => VIVO.S && VIVO.S.J.find(j => j.k === NET.eu.k);
+const vivoNome = k => { const j = VIVO.S && VIVO.S.J.find(j => j.k === k); return j ? netEsc(j.nome) : "Alguém"; };
+const vivoAqui = k => NET.todos.find(p => p.k === k);
+const vivoProntos = () => NET.todos.filter(p => p.pronto);
+const totVivo = j => { const v = j.notas.map(o => o.z ? 0 : o.n).sort((a, b) => b - a); return (v[0] || 0) + (v[1] || 0) * [1, 0.5, 0][Math.min(j.pen, 2)]; };
+function vivoSouJuiz() {
+  const S = VIVO.S; if (!NET.conectado) return false; if (!S) return NET.host;
+  const atual = vivoAqui(S.juiz), c = S.J.map(j => vivoAqui(j.k)).filter(Boolean);
+  const q = atual && atual.ativo !== false ? atual : c.find(p => p.ativo !== false) || atual || c[0];
+  return q ? q.k === NET.eu.k : NET.host;
+}
+// ---- pronto e largada ----
+function vivoPronto() {
+  if (!NET.conectado) { toast("Conectando na sala...", "#ffcc4d"); return; }
+  if (VIVO.S && VIVO.S.fase !== "fim") { toast(VIVO.dentro ? "Você já está na bateria" : "Bateria rolando: você entra na próxima", "#ffcc4d"); return; }
+  NET.eu.pronto = !NET.eu.pronto; const eu = vivoAqui(NET.eu.k); if (eu) eu.pronto = NET.eu.pronto; netAvisar();
+  if (NET.eu.pronto) toast(NET.todos.length < 2 ? "Pronto! Mande o link da sala: precisa de 2 pra valer" : "Pronto pra bateria!", "#7dffb2");
+  atualizarPainelOnline();
+}
+function vivoLargada() { if (vivoProntos().length < 2) return; fecharConfig(); if (NET.host) vivoIniciar(); else netEnviar("bi", {}); }
+function vivoIniciar() {                                   // quem sorteia as ondas abre a bateria com quem está pronto
+  if (VIVO.S && VIVO.S.fase !== "fim") return;
+  const P = vivoProntos().sort((a, b) => a.desde - b.desde).slice(0, BAT_MAX); if (P.length < 2) return;
+  const J = P.map(p => ({ k: p.k, id: p.id, nome: p.nome, s: 0, notas: [], pen: 0, em: null, culpa: null })), ordem = J.map(j => j.k);
+  for (let i = ordem.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ordem[i], ordem[j]] = [ordem[j], ordem[i]]; }
+  VIVO.S = vivoLer({ hid: Math.random().toString(36).slice(2, 10), rev: 1, juiz: NET.eu.k, fase: "conta", t: BAT_CONTA, J, ordem });
+  VIVO.fimEm = performance.now() + BAT_CONTA * 1000; VIVO.W.clear(); vivoMudou(); vivoEnviarEstado();
+}
+// ---- estado: o que vem da rede é conferido antes de usar ----
+function vivoLer(m) {
+  if (!m || typeof m.hid !== "string" || !Array.isArray(m.J) || !Array.isArray(m.ordem) || !["conta", "valendo", "ultimas", "fim"].includes(m.fase)) return null;
+  const num = (v, a, b) => clamp(Number(v) || 0, a, b), txt = (v, n) => v == null ? null : String(v).slice(0, n);
+  const J = m.J.slice(0, BAT_MAX).map(j => ({ k: txt(j.k, 40), id: String(j.id).replace(/[^a-z0-9_-]/gi, "").slice(0, 20), nome: txt(j.nome, 24) || "", s: num(j.s, 0, 1e6), pen: num(j.pen, 0, 99), em: txt(j.em, 60), culpa: txt(j.culpa, 60),
+    notas: (Array.isArray(j.notas) ? j.notas : []).slice(0, 40).map(o => ({ n: num(o.n, 0, 10), z: !!o.z })) }));
+  return { hid: m.hid.slice(0, 20), rev: num(m.rev, 0, 1e9), juiz: txt(m.juiz, 40), fase: m.fase, vazia: !!m.vazia, t: num(m.t, 0, 3600), J, ordem: m.ordem.map(k => txt(k, 40)).filter(k => J.some(j => j.k === k)) };
+}
+function vivoEnviarEstado() { const S = VIVO.S; S.rev++; S.juiz = NET.eu.k; S.t = Math.max(0, (VIVO.fimEm - performance.now()) / 1000); VIVO.tEnv = performance.now(); VIVO.visto = VIVO.tEnv; VIVO.sujo = false; netEnviar("b", S); }
+function vivoReceber(m) {
+  const S = vivoLer(m), a = VIVO.S, agora = performance.now(); if (!S || VIVO.feitas.has(S.hid)) return;
+  if (a && a.hid === S.hid && S.rev <= a.rev) return;
+  if (a && a.hid !== S.hid && a.fase !== "fim" && agora - VIVO.visto < 4000) return;
+  VIVO.S = S; VIVO.visto = agora; VIVO.fimEm = agora + S.t * 1000; vivoMudou();
+}
+function vivoMudou() {                                     // chegou estado novo (da rede ou de mim mesmo): o que mudou pra mim?
+  const S = VIVO.S, eu = vivoEu();
+  if (S.hid !== VIVO.hid) { VIVO.hid = S.hid; VIVO.fila = []; VIVO.dentro = VIVO.comecou = VIVO.naOnda = false; VIVO.fase = ""; VIVO.podio = null; VIVO.W.clear(); VIVO.seg = -1; VIVO.limpa = 0; NET.eu.pronto = false; const p = vivoAqui(NET.eu.k); if (p) p.pronto = false; netAvisar();
+    for (const n of npcs) if (!n.remoto) { if (n.est === "remandoOnda") n.est = "voltando"; else if (n.est === "surfando") n.sair = true; } }
+  if (eu && !VIVO.dentro) { VIVO.n = eu.s; VIVO.fila = [];
+    if (S.fase !== "fim") { fecharTela(); if (pausado) pausar(false); comecar(false); sf.x += S.J.indexOf(eu) * 3.2; }
+    VIVO.dentro = VIVO.comecou = true;
+    if (S.fase === "conta") toast("Bateria começando! Vá pro pico", "#7dffb2"); else if (S.fase !== "fim") toast("De volta na bateria!", "#7dffb2"); }
+  if (eu) { VIVO.fila = VIVO.fila.filter(e => e.s > eu.s);
+    if (!VIVO.fila.length && !modoTreino) { notasSessao.splice(0, Infinity, ...eu.notas.map(o => o.z ? 0 : o.n)); bateriaAtual = totVivo(eu); atualizarPlacar(); } }
+  if (S.fase !== VIVO.fase) { const antes = VIVO.fase; VIVO.fase = S.fase;
+    if (S.fase === "valendo" && antes) { buzina(); toast("Valendo! 5 minutos", "#7dffb2"); }
+    if (S.fase === "ultimas") { buzina(); toast(VIVO.naOnda ? "Acabou o tempo: essa onda ainda vale!" : "Acabou o tempo!", "#ffcc4d"); }
+    if (S.fase === "fim") { VIVO.feitas.add(S.hid); VIVO.limpa = performance.now() + 9000; if (antes === "valendo") buzina();
+      if (S.vazia) toast("Bateria cancelada: faltou gente", "#ffcc4d");
+      else { const R = vivoRank(); chatSistema(`Fim da bateria: <b>${netEsc(R[0].nome)}</b> em primeiro com <b>${totVivo(R[0]).toFixed(2)}</b>`); if (VIVO.dentro) VIVO.podio = R; } } }
+  vivoPlacar(); vivoBotoes();
+}
+const vivoRank = () => [...VIVO.S.J].sort((a, b) => totVivo(b) - totVivo(a) || Math.max(0, ...b.notas.map(o => o.z ? 0 : o.n)) - Math.max(0, ...a.notas.map(o => o.z ? 0 : o.n)));
+// ---- meus acontecimentos ----
+function vivoMandar(t, x) { const e = { hid: VIVO.hid, k: NET.eu.k, s: ++VIVO.n, t, ...x }; VIVO.fila.push(e); netEnviar("be", e); if (vivoSouJuiz()) vivoEvento(e); }
+function vivoDropou() {
+  if (!NET || !vivoValendo()) return;
+  VIVO.naOnda = true; VIVO.saiu = false; VIVO.onda = netChave(onda);
+  vivoMandar("d", { o: VIVO.onda, dir: onda.dir, w: { bx: onda.bx, bxB: onda.bxB, bx2: onda.bx2, dir: onda.dir } });
+}
+function vivoNota(final) { if (!NET || !VIVO.naOnda) return; VIVO.naOnda = false; if (vivoValendo()) vivoMandar("n", { o: VIVO.onda, n: final }); }
+const vivoRemando = () => !!(vivoValendo() && !sf.perdeu && (estado === "pegando" || estado === "remando" && sf.pv > 0.8 && sf.z - onda.z < 26 && sf.z - onda.z > 0));
+function vivoOuvir(e) {
+  if (!e || !VIVO.S || e.hid !== VIVO.S.hid) return;
+  const id = e.k + ":" + e.s;
+  if (e.t === "d" && e.w && !VIVO.ouvidos.has(id) && VIVO.S.J.some(j => j.k === e.k)) { VIVO.ouvidos.add(id);        // a onda abriu onde a pessoa dropou: abre igual pra todo mundo
+    const w = e.w, poe = () => { if (!onda.quebrou) onda.tQ = 0; for (const c of ["bx", "bxB", "bx2"]) if (Number.isFinite(w[c])) onda[c] = w[c]; onda.dir = w.dir < 0 ? -1 : 1; onda.quebrou = true; };
+    if (netChave(onda) === e.o) { if (estado === "remando" || estado === "tomando") poe(); } else { const q = fila.concat(passadas).find(q => netChave(q.o) === e.o); if (q) comOnda(q, poe); } }
+  if (vivoSouJuiz()) vivoEvento(e);
+}
+// ---- juiz ----
+function vivoEvento(e) {
+  const S = VIVO.S, j = S.J.find(j => j.k === e.k), agora = performance.now(); if (!j || e.hid !== S.hid || e.s !== j.s + 1) return;
+  j.s = e.s; const w0 = VIVO.W.get(e.o), r0 = w0 && w0.r.find(r => r.k === e.k && r.on);
+  if (e.t === "d") {
+    j.em = null;
+    if (S.fase === "valendo" && typeof e.o === "string") {
+      j.em = e.o; const w = w0 || { r: [], conf: [] }; VIVO.W.set(e.o, w); if (VIVO.W.size > 30) VIVO.W.delete(VIVO.W.keys().next().value);
+      const eu = { k: e.k, dir: e.dir < 0 ? -1 : 1, t: agora, on: true, ordem: [...S.ordem] };   // a fila como estava na hora do drop
+      for (const r of w.r) if (r.on && r.k !== e.k && r.dir === eu.dir) {                                                 // mesma onda, mesmo lado
+        const c = agora - r.t < JANELA_DROP && r.ordem.indexOf(e.k) < r.ordem.indexOf(r.k) ? r : eu, v = c === r ? eu : r;    // dropou bem depois: a onda já tem dono, com ou sem a vez
+        w.conf.push({ c, v, ate: agora + ESP_SAIR }); vivoAvisar({ t: "sai", c: c.k, v: v.k }); }
+      w.r.push(eu); S.ordem = S.ordem.filter(k => k !== e.k).concat(e.k);
+    }
+  } else { if (r0) r0.on = false;
+    if (e.t === "n" && j.em && j.em === e.o) { j.notas.push({ n: clamp(Number(e.n) || 0, 0, 10), z: j.culpa === e.o }); j.em = null; } }
+  VIVO.sujo = true; vivoMudou(); vivoEnviarEstado();
+}
+function vivoAvisar(a) { a.hid = VIVO.S.hid; netEnviar("bx", a); vivoAviso(a); }
+function vivoAviso(a) {
+  if (!a || !VIVO.S || a.hid !== VIVO.S.hid) return; const c = vivoNome(a.c), v = vivoNome(a.v), eu = NET.eu.k;
+  if (a.t === "sai") { if (a.c === eu) { setTimeout(() => { if (VIVO.naOnda && !VIVO.saiu) msg(`A onda é de ${v}!<small>${TOQUE ? "Toque em Sair" : "Aperte E"} agora ou é interferência</small>`, 3.5); }, 60); tocar([440, 330], 0.16, 0.16); tremer(200, 0.6); } else if (a.v === eu) toast(`${c} entrou na sua onda. A preferência é sua!`, "#ffcc4d"); }
+  else if (a.t === "int") { chatSistema(`Interferência de <b>${c}</b> em cima de <b>${v}</b>`);
+    if (a.c === eu) { toast("Interferência! Essa onda vale zero", "#ff8080"); msg(""); } else if (a.v === eu) toast(`${c} te rabeou: a próxima vez é sua`, "#7dffb2"); }
+}
+function vivoTick() {
+  if (!NET.on) return; const agora = performance.now(); let S = VIVO.S;
+  if (S && S.fase === "fim" && agora > VIVO.limpa && VIVO.limpa) { VIVO.S = S = null; VIVO.dentro = VIVO.comecou = false; vivoPlacar(); vivoBotoes(); }
+  if (!S || S.fase === "fim") {                            // sem bateria: todo mundo da sala pronto = larga sozinho
+    const todos = NET.conectado && NET.host && NET.todos.length >= 2 && NET.todos.every(p => p.pronto);
+    if (!todos) VIVO.tp = 0; else if (!VIVO.tp) VIVO.tp = agora; else if (agora - VIVO.tp > 1500) { VIVO.tp = 0; vivoIniciar(); }
+    if (!S) return; }
+  const juiz = vivoSouJuiz();
+  if (VIVO.fila.length && NET.conectado && agora - VIVO.tRe > 1000) { VIVO.tRe = agora; for (const e of [...VIVO.fila]) juiz ? vivoEvento(e) : netEnviar("be", e); }
+  if (!juiz) { if (S.fase !== "fim" && NET.conectado && agora - VIVO.visto > 9000) { VIVO.feitas.add(S.hid); VIVO.S = null; VIVO.dentro = VIVO.comecou = VIVO.naOnda = false; toast("A bateria caiu: sem sinal da sala", "#ff8080"); vivoPlacar(); vivoBotoes(); } return; }
+  for (const j of S.J) if (!vivoAqui(j.k)) {               // caiu: a onda dela morre, as notas ficam; se voltar com o mesmo surfista, continua de onde parou
+    if (j.em) { const w = VIVO.W.get(j.em); if (w) w.r.forEach(r => { if (r.k === j.k) r.on = false; }); j.em = null; VIVO.sujo = true; }
+    const p = NET.todos.find(p => p.id === j.id && !S.J.some(o => o.k === p.k));
+    if (p) { S.ordem = S.ordem.map(k => k === j.k ? p.k : k); j.k = p.k; VIVO.sujo = true; } }
+  for (const w of VIVO.W.values()) if (w.conf.length) w.conf = w.conf.filter(f => {
+    if (!f.c.on || !f.v.on) return false; if (agora < f.ate) return true;
+    const j = S.J.find(j => j.k === f.c.k); if (j && j.culpa !== j.em) { j.culpa = j.em; j.pen++; S.ordem = [f.v.k, ...S.ordem.filter(k => k !== f.v.k)]; vivoAvisar({ t: "int", c: f.c.k, v: f.v.k }); VIVO.sujo = true; } return false; });
+  const falta = VIVO.fimEm - agora;
+  if (S.fase === "conta") { if (S.J.filter(j => vivoAqui(j.k)).length < 2) { S.fase = "fim"; S.vazia = true; VIVO.sujo = true; } else if (falta <= 0) { S.fase = "valendo"; VIVO.fimEm = agora + BAT_SEG * 1000; VIVO.sujo = true; } }
+  else if (S.fase === "valendo" && falta <= 0) { S.fase = "ultimas"; VIVO.fimEm = agora + 75000; VIVO.sujo = true; }
+  else if (S.fase === "ultimas" && (falta <= 0 || !S.J.some(j => j.em) && falta < 74000)) { S.fase = "fim"; VIVO.sujo = true; }   // espera quem ainda está na onda
+  if (VIVO.sujo) { vivoMudou(); vivoEnviarEstado(); } else if (agora - VIVO.tEnv > 1000) vivoEnviarEstado();
+}
+// ---- na tela ----
+function vivoQuadro() {
+  const S = VIVO.S, agora = performance.now(), el = $("relogioBat"), corre = S && S.fase !== "fim";
+  if (VIVO.naOnda && !VIVO.saiu && (estado === "saindo" || estado === "caixote" || estado === "remando")) { VIVO.saiu = true; if (vivoValendo()) vivoMandar("x", { o: VIVO.onda }); }
+  if (NET.host && NET.conectado && NET.todos.length > 1 && estado !== "menu" && !modoTreino) {            // o mar é de todos: a próxima série vem mesmo se eu estiver na onda ou lá no raso
+    const ult = Math.min(onda.z, ...fila.map(w => w.o.z)); if (ult > 10) { fila = fila.filter(w => w.o.z < 160 || (largarOnda(w), false)); criarSerie(Math.min(ult - 104, -110)); } }
+  if (corre) { const s = S.fase === "ultimas" ? 0 : Math.max(0, Math.ceil((VIVO.fimEm - agora) / 1000));
+    if (s !== VIVO.seg) { const a = VIVO.seg; VIVO.seg = s; el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      if (VIVO.dentro && S.fase === "conta" && s <= 3 && s > 0) { msg(`${s}`, 0.9); tocar([660], 0.1, 0.14); }
+      if (S.fase === "valendo" && a > s) { if (s === 60) toast("Último minuto!", "#ffcc4d"); if (s === 30) toast("30 segundos!", "#ffcc4d"); if (s === 60 || s === 30) tocar([880, 880], 0.14, 0.12); } }
+    el.classList.toggle("fim", S.fase !== "conta" && s <= 30); el.hidden = false; }
+  else if (NET.on && !BAT.on && !el.hidden) { el.hidden = true; VIVO.seg = -1; }
+  if (VIVO.podio && estado === "remando" && !configAberta) { const R = VIVO.podio; VIVO.podio = null; vivoPodio(R); }
+  // de quem é a vez
+  let t = "", c = "";
+  if (corre) { c = "comRelogio"; const O = S.ordem.filter(vivoAqui), i = O.indexOf(NET.eu.k);
+    if (!VIVO.dentro) t = "Bateria rolando. Você entra na próxima";
+    else if (S.fase === "ultimas") t = "Esperando quem ainda está na onda";
+    else { const na = estado === "remando" || estado === "pegando" ? netChave(onda) : null, dono = na && S.J.find(j => j.em === na && j.k !== NET.eu.k);
+      const r = na && O.slice(0, Math.max(i, 0)).map(k => NET.remotos.get(k)).find(r => r && r.a && r.a.r === na && agora - r.a.t < 1500), perto = na && sf.z - onda.z < 45 && !sf.perdeu;
+      if (perto && dono && !onda.aFrame) { t = `${netEsc(dono.nome)} já está nessa onda. Espere a próxima`; c += " perigo"; }
+      else if (perto && r) { t = `${netEsc(r.p.nome)} tem a vez e está remando. Deixe passar`; c += " perigo"; }
+      else if (i === 0) { t = O[1] ? `A vez é sua. Depois, ${vivoNome(O[1])}` : "A vez é sua"; c += " minha"; }
+      else t = `Vez de ${vivoNome(O[0])}. Você é o ${i + 1}º da fila`; } }
+  else if (NET.conectado && !modoTreino && NET.todos.length >= 2) { const p = vivoProntos().length, n = NET.todos.length;
+    t = NET.eu.pronto ? `Você está pronto. Esperando a galera: ${p} de ${n}` : `Bateria ao vivo: ${TOQUE ? "toque aqui" : "aperte B"} quando estiver pronto${p ? ` (${p} de ${n})` : ""}`; if (NET.eu.pronto) c = "minha"; }
+  if (t + c !== VIVO.chV) { VIVO.chV = t + c; const v = $("vez"); v.innerHTML = t; v.className = c; v.hidden = !t; }
+}
+function vivoPlacar() {
+  const S = VIVO.S; if (BAT.on) return;
+  if (!S || S.fase === "fim") { $("bat").hidden = true; $("hNotas").hidden = false; VIVO.chP = ""; return; }
+  const R = vivoRank(), ch = JSON.stringify(R.map(j => [j.k, j.notas.length, j.pen, j.em, !vivoAqui(j.k)])); $("bat").hidden = false; $("hNotas").hidden = true; if (ch === VIVO.chP) return; VIVO.chP = ch;
+  const i = R.findIndex(j => j.k === NET.eu.k); let falta = "";
+  if (i === 0 && totVivo(R[0]) > 0) falta = "Você está na frente!";
+  else if (i > 0) { const alvo = totVivo(R[i - 1]), b = Math.max(0, ...R[i].notas.map(o => o.z ? 0 : o.n)), f = [1, 0.5, 0][Math.min(R[i].pen, 2)], x = f && (alvo - b) / f <= b ? (alvo - b) / f : alvo - b * f;
+    falta = alvo <= 0 ? "Pegue 2 ondas boas" : x + 0.01 <= 10 ? `Precisa de <b>${(x + 0.01).toFixed(2)}</b> pra subir` : "Precisa de 2 ondas boas"; }
+  $("bat").innerHTML = R.map((j, n) => `<div class="r${j.k === NET.eu.k ? " eu" : ""}${vivoAqui(j.k) ? "" : " foi"}"><span>${n + 1}º ${netEsc(j.nome)}<small>${!vivoAqui(j.k) ? "caiu" : j.em ? "na onda" : j.pen ? "interferência" : ""}</small></span><b>${totVivo(j).toFixed(2)}</b></div>`).join("") + (falta ? `<div class="falta">${falta}</div>` : "");
+}
+function vivoPodio(R) {
+  const pos = R.findIndex(j => j.k === NET.eu.k); if (pos < 0) return; const tot = totVivo(R[pos]); CAR.baterias++;
+  if (pos === 0 && tot > 0) { CAR.vitorias++; if (CAR.ativos.includes("venc")) cumpriu(DESAFIOS.find(d => d.id === "venc")); ganharXP(100); tocar([523, 659, 784, 1047, 784, 1047], 0.13, 0.18); } else ganharXP([0, 60, 40, 20][pos] || 20);
+  salvarCarreira();
+  $("resTit").textContent = pos === 0 && tot > 0 ? "Você venceu!" : `${pos + 1}º lugar`;
+  $("podio").innerHTML = R.map((j, i) => `<div class="${i === pos ? "eu" : ""}"><span>${i + 1}</span><span class="ft" style="background-image:url('fotos/${j.id}.png')"></span><span>${netEsc(j.nome)}<small>${[...j.notas].map(o => o.z ? 0 : o.n).sort((a, b) => b - a).slice(0, 2).map(n => n.toFixed(2)).join(" + ") || "sem onda"}${j.pen ? ` · ${j.pen} interferência${j.pen > 1 ? "s" : ""}` : ""}</small></span><span class="tot">${totVivo(j).toFixed(2)}</span></div>`).join("");
+  BAT.ult = { pos: pos + 1, tot }; if (configAberta) fecharConfig(); abrirTela("resBat");
+}
+function vivoBotoes() {
+  if (!NET.on) return; const p = vivoProntos(), corre = VIVO.S && VIVO.S.fase !== "fim", b = $("btnBateria");
+  b.querySelector("span").textContent = NET.eu.pronto ? "Cancelar: não estou pronto" : "Tô pronto pra bateria ao vivo";
+  $("batSub").textContent = corre ? "Tem uma bateria rolando agora" : p.length ? `Prontos: ${p.map(o => o.nome).join(", ")}` : "5 minutos com a galera da sala, com prioridade. Quando todos estiverem prontos, larga";
+  $("btnLargada").hidden = corre || p.length < 2; $("largSub").textContent = `Começa já com ${p.length} prontos, sem esperar o resto`;
+}
+$("btnLargada").addEventListener("click", vivoLargada);
+$("vez").addEventListener("click", () => { $("vez").blur(); if (!VIVO.S || VIVO.S.fase === "fim") vivoPronto(); });
+
 // ---- painel "Online" no ⚙️ ----
 function atualizarPainelOnline() {
   const st = $("onStatus"), bt = $("btnSala"), sai = $("btnSairSala"), lista = $("onLista");
@@ -8903,6 +9126,7 @@ function atualizarPainelOnline() {
   if (!NET.sala) { st.textContent = "jogando sozinho"; bt.querySelector("span").textContent = "Criar sala pra galera"; sai.hidden = true; st.textContent = "Manda o link no grupo: quem abrir cai no mesmo mar, com chat"; lista.innerHTML = ""; return; }
   st.textContent = NET.conectado ? `sala ${NET.sala}` : `sala ${NET.sala} · conectando...`;
   bt.querySelector("span").textContent = "Copiar link da sala"; sai.hidden = false;
+  vivoBotoes();
   const nomes = [`${netEsc(NET.eu.nome)} (você)${NET.host && NET.conectado ? ", sorteia as ondas" : ""}`].concat([...NET.remotos.values()].map(r => netEsc(r.p.nome) + (r.p.k === undefined ? "" : "")));
   lista.innerHTML = `Na água: <b>${nomes.join(", ")}</b><br>Enter abre o chat.` + (NET.duplicado ? `<br><b style="color:#ffcc4d">⚠️ Já tem alguém como ${netEsc(NET.eu.nome)}: troque de surfista aqui em cima.</b>` : "");
   const ocupados = new Set([...NET.remotos.values()].map(r => r.p.id));
@@ -8914,6 +9138,7 @@ $("btnSala").addEventListener("click", () => {
   (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast("Link copiado! Manda no grupo 🤙", "#7dffb2"), () => prompt("Copie o link da sala:", link));
 });
 $("btnSairSala").addEventListener("click", () => { location.search = ""; });
+setInterval(vivoTick, 250);
 window.visurfNET = NET;                                   // pra testes no console
 conectarOnline().catch(e => { console.warn("online:", e); NET.conectado = false; chatSistema("⚠️ Não deu pra entrar na sala"); atualizarPainelOnline(); });
 
@@ -9057,7 +9282,7 @@ const BAT = { on: false, t: 0, L: [], novo: null };
 const somaBat = L => [...L].sort((a, b) => b - a).slice(0, 2).reduce((a, b) => a + b, 0);
 function pararBateria() { BAT.on = false; $("bat").hidden = $("relogioBat").hidden = true; $("hNotas").hidden = false; }
 function iniciarBateria() {
-  if (NET && NET.on) { fecharConfig(); toast("🏁 A bateria é no modo sozinho (saia da sala)", "#ffcc4d"); return; }
+  if (NET && NET.on) { fecharConfig(); vivoPronto(); return; }
   fecharTela(); comecar(false);
   const cand = npcs.filter(n => !n.remoto).sort(() => Math.random() - 0.5).slice(0, 3);
   // o nível deles acompanha o seu: um abaixo, um igual e um acima da sua média
@@ -9094,11 +9319,11 @@ function fimDaBateria() {
   if (pos === 0 && R[0].tot > 0) { CAR.vitorias++; if (CAR.ativos.includes("venc")) cumpriu(DESAFIOS.find(d => d.id === "venc")); ganharXP(100); tocar([523, 659, 784, 1047, 784, 1047], 0.13, 0.18); }
   else ganharXP([0, 60, 40, 20][pos] || 20);
   salvarCarreira(); pararBateria();
-  $("resTit").textContent = pos === 0 && R[0].tot > 0 ? "Você venceu! 🏆" : pos === 1 ? "Segundo lugar! 🥈" : pos === 2 ? "Terceiro lugar 🥉" : "Quarto lugar. Bora de novo!";
+  $("resTit").textContent = pos === 0 && R[0].tot > 0 ? "Você venceu! 🏆" : pos === 1 ? "Segundo lugar! 🥈" : pos === 2 ? "Terceiro lugar 🥉" : `${pos + 1}º lugar. Bora de novo!`;
   $("podio").innerHTML = R.map((o, i) => `<div class="${o.r.eu ? "eu" : ""}"><span>${i + 1}</span><span class="ft" style="background-image:url('fotos/${o.r.id}.png')"></span><span>${o.r.nome}<small>${[...o.r.notas].sort((a, b) => b - a).slice(0, 2).map(n => n.toFixed(2)).join(" + ") || "sem onda"}</small></span><span class="tot">${o.tot.toFixed(2)}</span></div>`).join("");
   BAT.ult = { pos: pos + 1, tot: R[pos].tot }; abrirTela("resBat");
 }
-$("resDeNovo").addEventListener("click", () => iniciarBateria());
+$("resDeNovo").addEventListener("click", () => { if (NET && NET.on) { fecharTela(); NET.eu.pronto = false; vivoPronto(); } else iniciarBateria(); });
 $("resLivre").addEventListener("click", () => { fecharTela(); comecar(false); });
 $("resMandar").addEventListener("click", () => compartilhar(`🏁 ${JOG.nome} ficou em ${BAT.ult.pos}º na bateria do ViSurf com ${BAT.ult.tot.toFixed(2)} pontos. Quem encara?`));
 $("bvTreino").addEventListener("click", () => { fecharTela(); comecar(true); });
@@ -9213,7 +9438,7 @@ if (TOQUE && innerHeight > innerWidth) setTimeout(() => toast("📱 Deitado fica
 loop();
 
 window.visurf3d = { BAT, CAR, DESAFIOS, iniciarBateria, atualizarBateria, carreiraOnda, novaCarreira, lerControle, tirarFoto, fimDaOnda, get telaAberta() { return telaAberta; }, fecharTela, abrirTela, adTxt, FLUI, medirFluidez, aplicarEscala, BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, PRAIA, pessoas, RODAS, renderer, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
-  get fila() { return fila; }, get passadas() { return passadas; }, proximaOnda, rede: { ler: aplicarOndaRede, ser: netSerializarOnda },
+  get fila() { return fila; }, get passadas() { return passadas; }, proximaOnda, rede: { ler: aplicarOndaRede, ser: netSerializarOnda, quadro: atualizarNET, VIVO, tick: vivoTick, pronto: vivoPronto, largar: vivoLargada, juiz: vivoSouJuiz },
   render: () => composer.render(), abrirConfig, fecharConfig, escolherCamera, get modoCam() { return modoCam; }, linhasSerie: () => [U_SERIE_Z.value.toArray(), U_SERIE_A.value.toArray()], get ondasPegas() { return ondasPegas; }, get notas() { return notasSessao; }, get estado() { return estado; }, npcs, gaivotas, bote, falar, npcReage, PAPOS, FALAS, JOG, PEIXES, fundoMar, BRANCO, bores, GALERA, escolherSurfista, solta, caixote, tomarNaCabeca, aplicarQualidade, get qualidade() { return qualidade; }, U_MOLHADO, grade, luzSol, get emAula() { return emAula; }, set teste(v) { pausado = v; },
   pedirManobra, manobraDaVez, get rastro() { return rastro; },
   dropar(rel = 10) { const p = pausado; pausado = false; if (emAula) fecharAula(); sf.x = onda.bx + onda.dir * rel; estado = "pegando"; $("remada").hidden = true; acao(); pausado = p; } };   // só pra testes automáticos

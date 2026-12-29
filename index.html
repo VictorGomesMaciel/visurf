@@ -100,6 +100,10 @@
   #aula { z-index: 7; background: #08161b4d; align-items: flex-end; padding-bottom: 6vh; box-sizing: border-box; } #aula .cartao { width: min(620px, 94vw); }
   #pausa { background: #08161b80; } #pausa .cartao { background: none; box-shadow: none; text-align: center; width: auto; overflow: visible; } #pausa h1 { font-size: clamp(3rem, 9vw, 6rem); } #pausa .btn { margin-top: 6px; }
   .valores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0 16px; } .valores button, .horarios button { border: 0; border-radius: 6px; background: #f3f6f217; color: var(--espuma); font-weight: 650; font-size: .95rem; padding: 12px 8px; cursor: pointer; transition: background .15s, box-shadow .15s; } .valores button:hover, .horarios button:hover { background: #f3f6f22e; }
+  #painelTec { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); z-index: 60; width: 236px; max-height: 84vh; overflow: auto; padding: 12px; border-radius: 8px; background: #0c1e23ee; color: var(--espuma); font-size: .9rem; }
+  #painelTec b { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; } #painelTec b small { font-weight: 500; opacity: .7; }
+  #painelTec button { display: flex; justify-content: space-between; width: 100%; border: 0; border-radius: 6px; margin-top: 5px; padding: 9px 10px; background: #f3f6f217; color: var(--espuma); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+  #painelTec button.ativo { background: var(--espuma); color: var(--tinta); } #painelTec .dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } #painelTec .dupla button { justify-content: center; }
   .valores button.ativo, .horarios button.ativo { background: var(--espuma); color: var(--tinta); }
   #apoio .cartao { width: min(400px, 92vw); } #qrApoio { background: #fff; border-radius: 6px; padding: 12px; width: 210px; box-sizing: border-box; max-width: 100%; margin: 0 auto 16px; min-height: 60px; color: #333; font-size: .8rem; } #qrApoio svg { width: 100%; height: auto; display: block; } #apoio .nota { font-size: .9rem; margin: 16px 0; } #apoio .btn { width: 100%; box-sizing: border-box; }
   .podio { margin: 6px 0 22px; } .podio > div { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 6px; font-weight: 700; } .podio > div > span:first-child { width: 1.3em; font-size: 1.3rem; font-weight: 850; font-stretch: 118%; } .podio > div.eu { background: var(--espuma); color: var(--tinta); } .podio .ft { width: 44px; height: 44px; border-radius: 50%; background: #28444c center/cover no-repeat; } .podio .tot { margin-left: auto; font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; } .podio small { display: block; font-weight: 500; font-size: .82rem; opacity: .75; }
@@ -213,6 +217,7 @@
   <div class="acoes"><button class="btn ouro" id="ofPronto">Pronto</button><button class="btn alt" id="ofPadrao">Prancha original</button></div>
 </div></div>
 
+<div id="painelTec" hidden></div>
 <div class="tela" id="config" hidden>
   <div class="mLado">
     <div class="marca"><svg viewBox="0 0 42 33" aria-hidden="true"><path d="M0 33C9 32 9 0 27 0c9 0 15 6 15 14-5-6-15-5-15 3 0 8 7 14 15 16z"/></svg>ViSurf</div>
@@ -281,6 +286,7 @@
       <div style="height:14px"></div>
       <button id="btnFluidez" class="chave"><span>Fluidez automática<small id="fpsAgora"></small></span></button>
       <button id="btnSom" class="chave"><span>Som</span></button>
+      <button id="btnTec" class="chave"><span>Comparar técnicas<small>liga e desliga o visual novo, tecla V</small></span></button>
     </section>
     <section data-pag="ajuda" hidden>
       <h2>Controles</h2>
@@ -426,15 +432,18 @@ composer.addPass(bloom);
 /* UM PASSO SÓ NO FINAL: antes eram quatro telas cheias (somar o brilho, converter tons, corrigir cor...) e todas pagavam suavização de bordas à toa.
    Agora só a cena 3D é suavizada; o brilho fica na textura dele e o último passo soma, converte e corrige tudo de uma vez (mesmo resultado, bem mais leve). */
 { const q = bloom.fsQuad, desenha = q.render.bind(q); q.render = r => { if (q.material !== bloom.blendMaterial) desenha(r); }; }   // não soma na cena: quem soma é o passo final
+const TEC_COR = { value: 0 };                         // 12) correção de cor (a chave fica em TEC)
 const grade = new ShaderPass({                       // brilho + tons de filme + correção de cor + vinheta (cara de jogo)
-  uniforms: { tDiffuse: { value: null }, tBrilho: { value: null }, uTemBrilho: { value: 1.0 }, toneMappingExposure: { value: 0.62 }, uVinheta: { value: 0.2 }, uSat: { value: 1.12 }, uQuente: { value: 0.0 }, uCurva: { value: 0.38 }, uSub: { value: 0.0 }, uTempo: { value: 0.0 }, uBlur: { value: 0.0 }, uRaios: { value: 1.0 }, uNit: { value: 0.0 }, uGotas: { value: 0.0 }, uPx: { value: new THREE.Vector2(1, 1) } },
+  uniforms: { tDiffuse: { value: null }, tBrilho: { value: null }, uTemBrilho: { value: 1.0 }, toneMappingExposure: { value: 0.62 }, uVinheta: { value: 0.2 }, uSat: { value: 1.12 }, uQuente: { value: 0.0 }, uCurva: { value: 0.38 }, uSub: { value: 0.0 }, uTempo: { value: 0.0 }, uBlur: { value: 0.0 }, uRaios: { value: 1.0 }, uNit: { value: 0.0 }, uGotas: { value: 0.0 }, uT12: TEC_COR, uTom12: { value: new THREE.Vector3(1, 1, 1) }, uPx: { value: new THREE.Vector2(1, 1) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `#include <tonemapping_pars_fragment>
-    uniform sampler2D tDiffuse; uniform sampler2D tBrilho; uniform float uTemBrilho; uniform float uVinheta; uniform float uSat; uniform float uQuente; uniform float uCurva; uniform float uSub; uniform float uTempo; uniform float uBlur; uniform float uRaios; uniform float uNit; uniform float uGotas; uniform vec2 uPx; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform sampler2D tBrilho; uniform float uTemBrilho; uniform float uVinheta; uniform float uSat; uniform float uQuente; uniform float uCurva; uniform float uSub; uniform float uTempo; uniform float uBlur; uniform float uRaios; uniform float uNit; uniform float uGotas; uniform float uT12; uniform vec3 uTom12; uniform vec2 uPx; varying vec2 vUv;
     vec2 gota(vec2 p, float n, float sem) {                  // desvio da imagem dentro de cada gota grudada na lente
       p.y += uTempo * 0.012 * sem; vec2 g = p * n, id = floor(g), f = fract(g) - 0.5; vec3 h = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9))) + sem) * 43758.5453);
       float r = (0.07 + 0.2 * h.z * h.z) * step(1.0 - min(uGotas, 1.0) * 0.15, fract(h.x * 7.3 + h.y)) * min(uGotas * 1.6, 1.0); vec2 q = f - (h.xy - 0.5) * 0.45; q.y *= 0.82 - 0.25 * h.x; float l = length(q); return r < 0.02 ? vec2(0.0) : q / r * smoothstep(r, r * 0.72, l); }
-    vec4 cena(vec2 p) { vec4 t = texture2D(tDiffuse, p); if (uTemBrilho > 0.5) { vec4 b = texture2D(tBrilho, p); t.rgb += b.rgb * b.a; } return sRGBTransferOETF(vec4(ACESFilmicToneMapping(t.rgb), t.a)); }
+    vec4 cena(vec2 p) { vec4 t = texture2D(tDiffuse, p); if (uTemBrilho > 0.5) { vec4 b = texture2D(tBrilho, p); t.rgb += b.rgb * b.a; }
+      if (uT12 > 0.5) { float m = max(max(t.r, t.g), t.b); if (m > 0.75) { float a = m - 0.75, c2 = 0.75 + a / (1.0 + a * 0.55); t.rgb *= mix(c2 / m, 1.0, smoothstep(5.0, 14.0, m)); } }   // ombro: a espuma clara guarda desenho; só o sol estoura
+      return sRGBTransferOETF(vec4(ACESFilmicToneMapping(t.rgb), t.a)); }
     void main(){ vec2 uvS = vUv + uSub * 0.006 * vec2(sin(vUv.y * 40.0 + uTempo * 3.0), cos(vUv.x * 33.0 + uTempo * 2.6));   // debaixo d´água tudo ondula
       vec2 gt = vec2(0.0); if (uGotas > 0.02) { vec2 pa = vUv * vec2(uPx.y / uPx.x, 1.0); gt = gota(pa, 9.0, 1.7) + gota(pa, 19.0, 4.1); uvS = clamp(uvS - gt * vec2(0.03, 0.05), 0.002, 0.998); }
       vec4 c = cena(uvS); vec3 col = c.rgb;
@@ -449,6 +458,14 @@ const grade = new ShaderPass({                       // brilho + tons de filme +
       float l = dot(col, vec3(0.299, 0.587, 0.114)); col = mix(vec3(l), col, uSat);
       col = clamp(col, 0.0, 1.0); col = mix(col, col * col * (3.0 - 2.0 * col), uCurva);              // curva de filme: preto firme e branco com detalhe (tira o véu cinza)
       col *= vec3(1.0 + uQuente * 0.06, 1.0, 1.0 - uQuente * 0.05);
+      if (uT12 > 0.5) {                                     // 12) realce quente, sombra azulada, contraste moderado (uTom12: quente, azul, contraste de cada clima)
+        float l2 = dot(col, vec3(0.299, 0.587, 0.114)), alvo = l2 + uTom12.z * (l2 - 0.5) * l2 * (1.0 - l2) * 1.3; col *= alvo / max(l2, 0.004); l2 = alvo;
+        float som = 1.0 - smoothstep(0.04, 0.5, l2), luz = smoothstep(0.42, 0.88, l2);
+        col += vec3(-0.012, 0.002, 0.03) * som * uTom12.y * smoothstep(0.0, 0.1, l2);
+        col *= mix(vec3(1.0), vec3(1.03, 1.0, 0.96), luz * uTom12.x * (1.0 - smoothstep(0.02, 0.16, col.b - col.r)) * (1.0 - 0.6 * smoothstep(0.05, 0.25, col.r - col.b)));   // só esquenta o que é branco ou neutro: céu azul e água ficam na cor deles
+        col = clamp(col, 0.0, 1.0);
+        col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;      // tira as faixas do céu liso
+      }
       vec2 d = vUv - 0.5; float v = smoothstep(0.85, 0.3, length(d * vec2(1.1, 1.0)));
       col *= mix(1.0 - uVinheta, 1.0, v);
       float lum = dot(col, vec3(0.3, 0.55, 0.15));
@@ -466,13 +483,22 @@ const grade = new ShaderPass({                       // brilho + tons de filme +
       }
       gl_FragColor = vec4(col, c.a); }`
 });
-grade.material.toneMapped = false; grade.needsSwap = false; composer.addPass(grade);
+grade.uniforms.uT12 = TEC_COR; grade.material.toneMapped = false; grade.needsSwap = false; composer.addPass(grade);
 composer.renderTarget1.samples = 0;                     // este não é mais usado; a cena é desenhada sempre no renderTarget2
 { const antes = grade.render; grade.render = function (...a) { const u = grade.uniforms; u.tBrilho.value = bloom.renderTargetsHorizontal[0].texture; u.uTemBrilho.value = bloom.enabled ? 1 : 0; u.uPx.value.set(1 / composer.renderTarget2.width, 1 / composer.renderTarget2.height); u.toneMappingExposure.value = renderer.toneMappingExposure; antes.apply(this, a); }; }
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
 });
+
+/* VISUAL EM 12 TÉCNICAS: cada uma liga e desliga (tecla V ou menu Gráficos) pra comparar. Desligada = o jogo como era antes dela. Só muda o desenho e a altura da marola: controle, pontuação e regras não mudam */
+const TEC = { nomes: { 1: "Mar aberto", 2: "Onda quebrando", 3: "Ondinhas de vento", 4: "Céu HDRI", 5: "Reflexo Fresnel", 6: "Cor pela profundidade", 7: "Luz atravessando a crista", 8: "Mapa de espuma", 9: "Spray com vento", 10: "Risco da prancha", 11: "Pele e prancha molhadas", 12: "Correção de cor" }, on: {}, u: {} };
+{ let salvo = {}; try { salvo = JSON.parse(localStorage.getItem("visurf3d-tecnicas") || "{}") || {}; } catch { /* sem escolha salva */ }
+  for (const k in TEC.nomes) { TEC.on[k] = salvo[k] !== 0; TEC.u[k] = { value: TEC.on[k] ? 1 : 0 }; } TEC.u[12] = TEC_COR; TEC_COR.value = TEC.on[12] ? 1 : 0; }
+function ligarTecnica(k, v) {
+  TEC.on[k] = v; TEC.u[k].value = v ? 1 : 0; if (+k === 4 || +k === 5) aplicarHorario(horario);
+  localStorage.setItem("visurf3d-tecnicas", JSON.stringify(Object.fromEntries(Object.keys(TEC.nomes).map(n => [n, TEC.on[n] ? 1 : 0]))));
+}
 
 /* =================== céu, sol, luz e horário =================== */
 const SOL = V3();
@@ -506,9 +532,12 @@ const HORARIOS = {
 let marBase = 1; let horario = "tarde", climaAtual = HORARIOS.tarde, escolhaClima = "aleatorio";
 const sortearClima = () => { const r = Math.random(); if (r < 0.22) return "dourado"; if (r < 0.42) return "roxo"; const k = Object.keys(HORARIOS); return k[Math.floor(Math.random() * k.length)]; };   // o fim de tarde dourado sai mais vezes
 const ceuCena = new Sky(); ceuCena.scale.setScalar(30000); scene.add(ceuCena);
-ceuCena.material.uniforms.uFoto = { value: 1 }; ceuCena.material.uniforms.uTeto = { value: 1e5 };
-ceuCena.material.fragmentShader = "uniform float uFoto; uniform float uTeto;\n" + ceuCena.material.fragmentShader.replace(/gl_FragColor\s*=\s*vec4\(\s*([a-zA-Z]+)\s*,\s*1\.0\s*\)\s*;/, (m, v) => `{ vec3 cS = ${v}; float lS = dot(cS, vec3(0.3, 0.55, 0.15)), hS = clamp(normalize(vWorldPosition - cameraPosition).y * 2.2, 0.0, 1.0);
-      cS = max(mix(vec3(lS), cS, 1.35), 0.0); cS *= mix(vec3(0.8, 0.86, 0.92), vec3(0.52, 0.66, 0.86), hS); gl_FragColor = vec4(min(mix(${v}, cS, uFoto), vec3(uTeto)), 1.0); }`);   // foto de verdade: o céu tem azul, não estoura em branco
+ceuCena.material.uniforms.uFoto = { value: 1 }; ceuCena.material.uniforms.uPoente = { value: 0 }; ceuCena.material.uniforms.uPoeC = { value: new THREE.Color() }; ceuCena.material.uniforms.uTeto = { value: 1e5 };
+ceuCena.material.fragmentShader = "uniform float uFoto; uniform float uTeto; uniform float uPoente; uniform vec3 uPoeC;\n" + ceuCena.material.fragmentShader.replace(/gl_FragColor\s*=\s*vec4\(\s*([a-zA-Z]+)\s*,\s*1\.0\s*\)\s*;/, (m, v) => `{ vec3 cS = ${v}; float lS = dot(cS, vec3(0.3, 0.55, 0.15)), hS = clamp(normalize(vWorldPosition - cameraPosition).y * 2.2, 0.0, 1.0);
+      cS = max(mix(vec3(lS), cS, 1.35), 0.0); cS *= mix(vec3(0.8, 0.86, 0.92), vec3(0.52, 0.66, 0.86), hS); cS = mix(${v}, cS, uFoto); if (uPoente > 0.0) { vec3 dS = normalize(vWorldPosition - cameraPosition); float mS = max(dot(dS, normalize(vSunDirection)), 0.0), lP = dot(cS, vec3(0.3, 0.55, 0.15));   // 4) poente: perto do sol o céu é dourado, não branco (segura o clarão e deixa a cor)
+        vec3 alvo = mix(uPoeC, vec3(1.0, 0.5, 0.2), pow(mS, 6.0) * 0.75) * min(lP, 0.55 + 0.35 * pow(mS, 24.0) + 1.6 * pow(mS, 900.0)) * 1.15;
+        cS = mix(cS, alvo, uPoente * exp(-max(dS.y, 0.0) * 4.2) * (0.45 + 0.55 * mS) * (1.0 - smoothstep(0.9997, 0.99985, mS))); }
+      gl_FragColor = vec4(min(cS, vec3(uTeto)), 1.0); }`);   // foto de verdade: o céu tem azul, não estoura em branco
 const cenaRef = new THREE.Scene(), camRef = new THREE.CubeCamera(1, 60000, new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }));   // o céu que aparece refletido na água
 const ceuEnv = new Sky(); ceuEnv.scale.setScalar(30000);
 ceuEnv.material.fragmentShader = ceuEnv.material.fragmentShader.replace(/gl_FragColor\s*=\s*vec4\(\s*([a-zA-Z]+)\s*,\s*1\.0\s*\)\s*;/, (m, v) => `gl_FragColor = vec4(min(${v}, vec3(3.0)), 1.0);`);   // sem o disco do sol estourado: a luz do sol já vem da luz do sol
@@ -541,33 +570,46 @@ ceuRoxo.renderOrder = -5; ceuRoxo.frustumCulled = false; ceuRoxo.visible = ceuRo
 scene.add(ceuRoxo); cenaCeu.add(ceuRoxoEnv);
 // CÉU DE FOTO no dia de sol (Poly Haven, CC0): nuvens de verdade; o sol da foto fica em cima do sol do jogo
 const matFoto = new THREE.ShaderMaterial({
-  uniforms: { uT: { value: null }, uSol: { value: new THREE.Vector3() }, uH: { value: new THREE.Color() } }, side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: matRoxo.vertexShader,
-  fragmentShader: `varying vec3 vD; uniform sampler2D uT; uniform vec3 uSol; uniform vec3 uH;
+  uniforms: { uT: { value: null }, uSol: { value: new THREE.Vector3() }, uH: { value: new THREE.Color() }, uTeto: { value: 1e5 } }, side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: matRoxo.vertexShader,
+  fragmentShader: `varying vec3 vD; uniform sampler2D uT; uniform vec3 uSol; uniform vec3 uH; uniform float uTeto;
     void main(){ vec3 d = normalize(vD); float e = asin(clamp(d.y, 0.0, 1.0)) / 1.5707963, eS = asin(uSol.y) / 1.5707963, k = log(0.5332) / log(eS);
       float v = pow(max(e, 1e-4), k), az = atan(d.z, d.x) - atan(uSol.z, uSol.x);
       vec3 q = texture2D(uT, vec2(fract(az / 6.2831853 + 0.5947), clamp(v, 0.002, 0.998))).rgb; q *= q; vec3 c = min(q / max(1.0 - q, 0.02), 14.0);
       float lu = dot(c, vec3(0.3, 0.55, 0.15)), az2 = smoothstep(0.25, 0.7, (c.b - c.r) / max(c.b, 0.02));                    // azul de Santos: mais claro e menos roxo que o da foto
       c = mix(mix(vec3(lu), c, 0.25) * 1.25, mix(vec3(lu), c, 0.86) * vec3(1.35, 2.1, 1.7) + vec3(0.03, 0.09, 0.12), az2);
       c = mix(c, uH * 0.95, exp(-e * 15.0) * 0.8);
-      gl_FragColor = vec4(c, 1.0); }`,
+      gl_FragColor = vec4(min(c, vec3(uTeto)), 1.0); }`,
 });
 const ceuFoto = new THREE.Mesh(new THREE.SphereGeometry(5000, 48, 32), matFoto); ceuFoto.renderOrder = -5; ceuFoto.frustumCulled = false; ceuFoto.visible = false; ceuFoto.onBeforeRender = (r, sc, cam) => { ceuFoto.matrixWorld.setPosition(cam.position); ceuFoto.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, ceuFoto.matrixWorld); };
 scene.add(ceuFoto);
 const matNuvem = new THREE.ShaderMaterial({
-  uniforms: { uT: { value: null }, uSol: { value: V3(0, 1, 0) }, uLuz: { value: new THREE.Color() }, uSom: { value: new THREE.Color() }, uH: { value: new THREE.Color() }, uSC: { value: new THREE.Color() }, uQt: { value: 0.8 } }, side: THREE.BackSide, depthWrite: false, fog: false, transparent: true, vertexShader: matRoxo.vertexShader,
-  fragmentShader: `varying vec3 vD; uniform sampler2D uT; uniform vec3 uSol, uLuz, uSom, uH, uSC; uniform float uQt;
+  uniforms: { uT: { value: null }, uSol: { value: V3(0, 1, 0) }, uLuz: { value: new THREE.Color() }, uSom: { value: new THREE.Color() }, uH: { value: new THREE.Color() }, uSC: { value: new THREE.Color() }, uQt: { value: 0.8 }, uT4: TEC.u[4] }, side: THREE.BackSide, depthWrite: false, fog: false, transparent: true, vertexShader: matRoxo.vertexShader,
+  fragmentShader: `varying vec3 vD; uniform sampler2D uT; uniform vec3 uSol, uLuz, uSom, uH, uSC; uniform float uQt; uniform float uT4;
+    float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float ru(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+    float fb(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * ru(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; } return s; }
+    vec4 le(vec2 p){ vec3 q = texture2D(uT, vec2(fract(p.x), clamp(p.y, 0.002, 0.998))).rgb; q *= q; vec3 c = q / max(1.0 - q, 0.02); return vec4(c, smoothstep(0.22, 0.62, (c.b - c.r) / max(c.b, 0.02))); }
     void main(){ vec3 d = normalize(vD); float e = asin(clamp(d.y, 0.0, 1.0)) / 1.5707963, v = pow(max(e, 1e-4), 0.507), az = atan(d.z, d.x) - atan(uSol.z, uSol.x);
       vec2 p = vec2(fract(az / 6.2831853 + 0.02), clamp(v, 0.002, 0.998)); vec3 q = texture2D(uT, p).rgb; q *= q; vec3 c = q / max(1.0 - q, 0.02);
       float az2 = smoothstep(0.22, 0.62, (c.b - c.r) / max(c.b, 0.02)), lu = dot(c, vec3(0.3, 0.55, 0.15));
+      float rim = 0.0;
+      if (uT4 > 0.5) {                                       // 4) NUVEM SEM QUADRADINHO: junta as leituras vizinhas e esgarça a beirada com ruído fino; a borda virada pro sol acende
+        vec2 px = vec2(1.0 / 2048.0, 1.0 / 512.0), w = (vec2(fb(p * vec2(420.0, 130.0)), fb(p * vec2(420.0, 130.0) + 7.3)) - 0.47) * px * 6.0; vec4 s4 = le(p + w) * 2.0;
+        s4 += le(p + w + px * vec2(1.6, 0.6)) + le(p + w - px * vec2(1.6, 0.6)) + le(p + w + px * vec2(-0.6, 1.6)) + le(p + w - px * vec2(-0.6, 1.6)); s4 /= 6.0;
+        vec2 ps = vec2(0.5947, 0.5332) - p; ps.x -= floor(ps.x + 0.5); float som = le(p + w + normalize(ps + 1e-5) * vec2(0.011, 0.022)).a;
+        c = s4.rgb; az2 = smoothstep(0.05, 0.92, s4.a + (fb(p * vec2(700.0, 220.0)) - 0.47) * 0.3); lu = dot(c, vec3(0.3, 0.55, 0.15)); rim = clamp(som - s4.a, 0.0, 1.0);
+      }
       float ds = length(vec2((p.x - 0.5947) * 2.0, p.y - 0.5332)), m = (1.0 - az2) * smoothstep(0.1, 0.3, ds) * smoothstep(0.0, 0.05, e);   // tira o sol da foto
       float s = max(dot(d, normalize(uSol)), 0.0), cheia = smoothstep(0.25, 1.5, lu);
-      vec3 col = mix(uSom, uLuz, cheia * (0.55 + 0.45 * pow(s, 1.5))); col += uSC * (pow(s, 5.0) * 0.55 * (0.35 + 0.65 * (1.0 - m * 0.7)) + pow(s, 40.0) * 0.8);
+      vec3 col = mix(uSom, uLuz, cheia * (0.55 + 0.45 * pow(s, 1.5))); col += uSC * (pow(s, 5.0) * 0.55 * (0.35 + 0.65 * (1.0 - m * 0.7)) + pow(s, 40.0) * 0.8 + rim * (0.18 + 0.7 * s * s));
       col = mix(col, uH, exp(-e * 9.0) * 0.75);
       gl_FragColor = vec4(col, m * uQt); }`,
 });
 const ceuNuvem = new THREE.Mesh(new THREE.SphereGeometry(4900, 48, 32), matNuvem); ceuNuvem.renderOrder = -4.5; ceuNuvem.frustumCulled = false; ceuNuvem.visible = false; ceuNuvem.onBeforeRender = (r, sc, cam) => { ceuNuvem.matrixWorld.setPosition(cam.position); ceuNuvem.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, ceuNuvem.matrixWorld); };
 scene.add(ceuNuvem);
 const refCeu = new THREE.Mesh(ceuCena.geometry, ceuCena.material); refCeu.scale.setScalar(30000); const refRoxo = new THREE.Mesh(ceuRoxoEnv.geometry, matRoxo), refNuvem = new THREE.Mesh(ceuRoxoEnv.geometry, matNuvem); refNuvem.renderOrder = 2; cenaRef.add(refCeu, refRoxo, refNuvem);
+// 4) UM CÉU SÓ: a foto (ou as nuvens) que aparece na tela também ilumina a cena e entra no reflexo
+const refFoto = new THREE.Mesh(ceuRoxoEnv.geometry, matFoto), envFoto = new THREE.Mesh(ceuRoxoEnv.geometry, matFoto), envNuvem = new THREE.Mesh(ceuRoxoEnv.geometry, matNuvem); envNuvem.renderOrder = 2; refFoto.visible = envFoto.visible = envNuvem.visible = false; cenaRef.add(refFoto); cenaCeu.add(envFoto, envNuvem);
 new THREE.TextureLoader().load("modelos/cenario/ceu_sol.jpg", t => { t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; matFoto.uniforms.uT.value = matNuvem.uniforms.uT.value = t; aplicarHorario(horario); });
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
@@ -589,6 +631,20 @@ function coresAgua(h) {
   return { fundo: _cF, raso: _cR, sss: _cS };
 }
 const fundoY = z => -clamp((160 - z) * 0.035, 0.3, 5.5);   // profundidade: 5,5 m lá fora, ~5 m no pico, rasinho chegando na praia
+/* 5) O MAR REFLETE A CIDADE: uma foto em 360° dos prédios, morros e navios, tirada do meio da baía. Só é refeita quando o clima muda (uma face por quadro), então quase não pesa.
+   No shader o raio é corrigido pra linha da orla: o reflexo fica embaixo do prédio certo de qualquer lugar do mar */
+const REFLETE = { rt: new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cam: null, sujo: 0, centro: new THREE.Vector3(-80, 2.5, 40), camada: 5, itens: [] };
+REFLETE.cam = new THREE.CubeCamera(20, 7000, REFLETE.rt); REFLETE.cam.position.copy(REFLETE.centro); REFLETE.cam.layers.set(REFLETE.camada);
+function refletir(...objs) { REFLETE.itens.push(...objs); REFLETE.sujo = 6; }
+function atualizarReflexo() {
+  const R = REFLETE; if (!R.sujo || !TEC.on[5]) return;
+  if (R.sujo === 6) { for (const o of R.itens) o.traverse(m => m.layers.enable(R.camada)); luzSol.layers.enable(R.camada); luzHemi.layers.enable(R.camada);
+    if (R.cam.coordinateSystem !== renderer.coordinateSystem) { R.cam.coordinateSystem = renderer.coordinateSystem; R.cam.updateCoordinateSystem(); } R.cam.updateMatrixWorld(); }
+  const face = 6 - R.sujo, alvo = renderer.getRenderTarget(), sombra = renderer.shadowMap.autoUpdate, cor = renderer.getClearColor(new THREE.Color()), al = renderer.getClearAlpha(), fundo = scene.background, mips = R.rt.texture.generateMipmaps, tom = renderer.toneMapping;
+  renderer.shadowMap.autoUpdate = false; renderer.setClearColor(0x000000, 0); scene.background = null; R.rt.texture.generateMipmaps = face === 5; renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setRenderTarget(R.rt, face); renderer.clear(); renderer.render(scene, R.cam.children[face]);
+  R.rt.texture.generateMipmaps = mips; renderer.setRenderTarget(alvo); renderer.setClearColor(cor, al); scene.background = fundo; renderer.shadowMap.autoUpdate = sombra; renderer.toneMapping = tom; R.sujo--;
+}
 function aplicarHorario(nome) {
   horario = nome; const h = HORARIOS[nome]; climaAtual = h; scene.fog.density = h.fogD;
   if ($("clima")) $("clima").textContent = h.nome;
@@ -602,20 +658,22 @@ function aplicarHorario(nome) {
   const comNuvemFoto = !comCeuFoto && !h.roxo && h.teto < 0.5 && !!matNuvem.uniforms.uT.value; ceuNuvem.visible = comNuvemFoto;
   if (comNuvemFoto) { const u = matNuvem.uniforms, k = 0.9; u.uSol.value.copy(SOL); u.uLuz.value.set(h.nuvem).multiplyScalar(k * 1.15); u.uSom.value.set(h.nuvem).lerp(_cS.set(h.ceuZ), 0.62).multiplyScalar(k * 0.5); u.uH.value.set(h.ceuH).multiplyScalar(k * 0.85); u.uSC.value.set(h.solCor); u.uQt.value = 0.62 + 0.35 * h.nuvens; }
   if (envRT) envRT.dispose();
+  const umCeu = TEC.on[4]; ceuCena.material.uniforms.uPoente.value = umCeu && h.quente > 0.5 ? 0.85 : 0; ceuCena.material.uniforms.uPoeC.value.set(h.ceuH); envFoto.visible = umCeu && comCeuFoto; envNuvem.visible = umCeu && comNuvemFoto; if (envFoto.visible) ceuEnv.visible = false; matFoto.uniforms.uTeto.value = 3;
   envRT = pmrem.fromScene(cenaCeu); scene.environment = envRT.texture; scene.environmentIntensity = h.env;
-  refCeu.visible = !h.roxo; refRoxo.visible = !!h.roxo; refNuvem.visible = comNuvemFoto; ceuCena.material.uniforms.uTeto.value = 1.6; camRef.update(renderer, cenaRef); ceuCena.material.uniforms.uTeto.value = 1e5;
+  refFoto.visible = umCeu && comCeuFoto; refCeu.visible = !h.roxo && !refFoto.visible; matFoto.uniforms.uTeto.value = 1.6; refRoxo.visible = !!h.roxo; refNuvem.visible = comNuvemFoto; ceuCena.material.uniforms.uTeto.value = 1.6; camRef.update(renderer, cenaRef); ceuCena.material.uniforms.uTeto.value = matFoto.uniforms.uTeto.value = 1e5; REFLETE.sujo = 6;
   renderer.toneMappingExposure = h.exp; scene.fog.color.set(h.fog);
   luzSol.color.set(h.sol); luzSol.intensity = h.solI; luzSol.position.copy(SOL).multiplyScalar(500);
   luzHemi.color.set(h.hemiC); luzHemi.groundColor.set(h.hemiS); luzHemi.intensity = h.hemiI;
   for (const m of materiaisAgua) {
     const u = m.uniforms; u.uSol.value.copy(SOL); u.uCeuH.value.set(h.ceuH); u.uCeuZ.value.set(h.ceuZ); u.uSolCor.value.set(h.solCor);
     const cA = coresAgua(h); u.uFundo.value.copy(cA.fundo); u.uRaso.value.copy(cA.raso); u.uSSS.value.copy(cA.sss); u.uClaro.value = cristal ? 1 : 0;
-    u.uChuva.value = h.chuva; u.uVento.value = h.vento; u.uBrilho.value = h.brilho; u.uCeuK.value = h.teto > 0.8 ? 0 : 1 - 0.6 * h.teto;
+    u.uChuva.value = h.chuva; u.uVento.value = h.vento; u.uBrilho.value = h.brilho; u.uCeuK.value = (h.teto > 0.8 ? 0 : 1 - 0.6 * h.teto) * (TEC.on[4] ? 1.5 : 1);
   }
   marBase = 0.75 + 0.75 * h.vento; U_MAR_AMP.value = marBase;
   for (const n of nuvens) { n.material.color.set(h.nuvem); n.visible = !comCeuFoto && !comNuvemFoto && n.userData.ordem < h.nuvens; n.material.opacity = n.userData.op * (0.55 + 0.45 * h.nuvens); }
   U_NOITE.value = h.noite; grade.uniforms.uQuente.value = h.quente; grade.uniforms.uSat.value = h.sat;
   { const k = clamp((h.exp - 0.45) / 0.17, 0, 1) * (1 - 0.6 * h.noite); grade.uniforms.uCurva.value = 0.38 * k; ceuCena.material.uniforms.uFoto.value = k; }   // tempo escuro já é escuro: a curva só entra com sol
+  { const poente = h.quente > 0.5 || h.roxo, fechado = h.teto > 0.8; grade.uniforms.uTom12.value.set(fechado ? 0.35 : poente ? 0.7 : 1, fechado ? 0.35 : 1, fechado ? 0.7 : h.noite > 0.5 ? 0.6 : 1); }
   bloom.strength = h.noite ? 0.55 : 0.32; bloom.threshold = h.noite ? 0.75 : 0.9;
   aoMudarHorario.forEach(f => f(h));
   document.querySelectorAll(".horarios button[data-h]").forEach(b => b.classList.toggle("ativo", b.dataset.h === escolhaClima));
@@ -759,6 +817,11 @@ function texturaEspuma(N = 512) {
 const normalAgua = texturaNormal(), manchas = texturaManchas(), texEspuma = texturaEspuma();
 texEspuma.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 for (const t of [normalAgua, manchas]) { t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; }   // o mar lá longe não vira borrão
+// 1) ESPECTRO DE GERSTNER: ondulação comprida de longe + mar de vento, cada uma com seu tamanho, rumo e velocidade (comprimentos sem divisor comum: a soma não se repete)
+// Na onda de Gerstner a água anda em círculo: a crista fica fina e o vale, largo. [comprimento, altura, rumo, fase]
+const GERSTNER = [[83,.066,.1,.4],[57,.09,-.16,2.9],[41,.1,.22,5.1],[29,.09,-.34,1.3],[21.7,.075,.47,3.7],[16.3,.06,-.62,.8],[11.9,.045,.18,4.6],[8.9,.032,-.95,2.2],[6.7,.022,.78,5.8],[5.1,.014,-1.25,1.9],[3.9,.009,.35,3.2]]
+  .map(([L, A, ang, ph]) => { const k = 6.2832 / L; return { L, A, k, dx: Math.sin(ang), dz: Math.cos(ang), w: Math.sqrt(9.81 * k), ph }; });
+const APERTO = 1.6;                                       // quanto a crista afina
 // ondulação do mar: soma de ondas (comprimento, altura, direção, fase) andando pra praia na velocidade de águas profundas
 const ONDAS_MAR = [[31,0.12,0.15,0],[19,0.08,-0.42,1.7],[12.5,0.05,0.55,4.1],[8.3,0.034,-0.8,2.6],[5.4,0.021,1,5.3],[3.6,0.012,-1.2,0.9]];
 const U_MAR_AMP = { value: 1 };
@@ -771,29 +834,77 @@ function linhaSerieJS(x, z) {
 }
 function marOndas(x, z, t) {                              // altura da ondulação no ponto (igual ao shader)
   let y = 0;
+  if (TEC.on[1]) {                                         // acha de onde saiu a água que está agora neste ponto e lê a altura dela (mesma conta do shader)
+    const amp = U_MAR_AMP.value * (1 - smoothstepJS(110, 158, z)); let ox = 0, oz = 0;
+    for (const o of GERSTNER) { const c = o.A * Math.cos(o.k * (o.dx * x + o.dz * z) - o.w * t + o.ph); ox += o.dx * c; oz += o.dz * c; }
+    const qx = x - ox * APERTO * amp, qz = z - oz * APERTO * amp;
+    for (const o of GERSTNER) y += o.A * Math.sin(o.k * (o.dx * qx + o.dz * qz) - o.w * t + o.ph);
+    return y * amp + linhaSerieJS(x, z) + alturaTrem(x, z);
+  }
   for (const [L, A, ang, ph] of ONDAS_MAR) { const k = 6.2832 / L; y += A * Math.sin(k * (Math.sin(ang) * x + Math.cos(ang) * z) - Math.sqrt(9.81 * k) * t + ph); }
   return y * U_MAR_AMP.value * (1 - smoothstepJS(110, 158, z)) + linhaSerieJS(x, z) + alturaTrem(x, z);
 }
 function smoothstepJS(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+const _g = v => v.toFixed(6);
 const GLSL_ONDAS = `
-  uniform float uMarAmp; uniform vec4 uSerieZ; uniform vec4 uSerieA;
+  uniform float uT1; uniform float uMarAmp; uniform vec4 uSerieZ; uniform vec4 uSerieA;
   #define OND(L, A, ang, ph) { float k = 6.2832 / L; vec2 dd = vec2(sin(ang), cos(ang)); float f = k * dot(dd, p) - sqrt(9.81 * k) * t + ph; r.x += A * sin(f); r.yz += A * k * cos(f) * dd; }
-  vec3 marOndas(vec2 p, float t) {                          // (altura, d/dx, d/dz)
-    vec3 r = vec3(0.0);
+  // longe = distância até a câmera: a onda miúda demais pro pixel para de inclinar a água (senão o mar cintila). A altura não muda
+  vec3 marOndasL(vec2 p, float t, float longe) {            // (altura, d/dx, d/dz)
+    vec3 r = vec3(0.0); float amp = uMarAmp * (1.0 - smoothstep(110.0, 158.0, p.y));
+    if (uT1 > 0.5) {
+      vec2 o = vec2(0.0); float s = 0.0; ${GERSTNER.map(o => `o += vec2(${_g(o.dx * o.A)}, ${_g(o.dz * o.A)}) * cos(${_g(o.k)} * dot(vec2(${_g(o.dx)}, ${_g(o.dz)}), p) - ${_g(o.w)} * t + ${_g(o.ph)});`).join("\n      ")}
+      vec2 q = p - o * ${_g(APERTO)} * amp; float f, g;
+      ${GERSTNER.map(o => `f = ${_g(o.k)} * dot(vec2(${_g(o.dx)}, ${_g(o.dz)}), q) - ${_g(o.w)} * t + ${_g(o.ph)}; g = ${_g(o.A * o.k)} * (1.0 - smoothstep(${_g(o.L * 22)}, ${_g(o.L * 70)}, longe)); r.x += ${_g(o.A)} * sin(f); r.yz += vec2(${_g(o.dx)}, ${_g(o.dz)}) * g * cos(f); s += g * sin(f);`).join("\n      ")}
+      r.yz /= max(1.0 - s * ${_g(APERTO)} * amp, 0.4); r *= amp;
+    } else {
     OND(31.00, 0.120, 0.15, 0.00) OND(19.00, 0.080, -0.42, 1.70) OND(12.50, 0.050, 0.55, 4.10) OND(8.30, 0.034, -0.80, 2.60) OND(5.40, 0.021, 1.00, 5.30) OND(3.60, 0.012, -1.20, 0.90)
-    r *= uMarAmp * (1.0 - smoothstep(110.0, 158.0, p.y));
+    r *= amp; }
     float fx = smoothstep(-260.0, -200.0, p.x) * (1.0 - smoothstep(85.0, 130.0, p.x));
     for (int i = 0; i < 4; i++) {                           // linhas da série chegando
       float dz = p.y - uSerieZ[i], f = dz > 0.0 ? 24.0 : 90.0, g = uSerieA[i] * exp(-dz * dz / f) * fx;
       r.x += g; r.z += g * (-2.0 * dz / f);
     }
     return r;
-  }`;
+  }
+  vec3 marOndas(vec2 p, float t) { return marOndasL(p, t, 0.0); }`;
 /* MEMÓRIA DA ESPUMA: um mapa da baía (1 ponto a cada 2 m) que guarda quanta espuma tem em cada lugar. Onde a onda quebra ele enche;
    depois vai esvaziando, e o shader abre a espuma em renda até sumir. Ela fica PARADA na água, não anda com a onda. */
 const CE_X = 196, CE_Z = 106, CE_X0 = -260, CE_L = 390, CE_Z0 = -40, CE_C = 210;
 const campoV = new Float32Array(CE_X * CE_Z), campoB = new Uint8Array(CE_X * CE_Z);
 const texCampo = new THREE.DataTexture(campoB, CE_X, CE_Z, THREE.RedFormat); texCampo.magFilter = texCampo.minFilter = THREE.LinearFilter; texCampo.needsUpdate = true;
+/* 8) MAPA DE ESPUMA DA PAREDE: a parede também lembra onde tem espuma. São duas camadas: uma SOBE com a água (o resto de espuma do mar é sugado pelo pé da onda) e outra ESCORRE do lip.
+   O mapa não é empurrado de casa em casa: ele inteiro desliza (é um rolo sem fim), por isso a espuma não borra. Linha = distância pela superfície: 1,68 é a ponta do lip e 3,6 o pé da onda */
+const PE_X = 260, PE_R = 64, PE_F = 2.4, PE_SOBE = 0.35, PE_DESCE = 0.17, peS = new Float32Array(PE_X * PE_R), peD = new Float32Array(PE_X * PE_R), peB = new Uint8Array(PE_X * PE_R * 2);
+const texParede = new THREE.DataTexture(peB, PE_X, PE_R, THREE.RGFormat); texParede.wrapT = THREE.RepeatWrapping; texParede.magFilter = texParede.minFilter = THREE.LinearFilter; texParede.needsUpdate = true;
+let peUid = -1, peT = 0, peQ = 0, peN = 0;
+const peLinha = q => ((q % PE_R) + PE_R) % PE_R;
+function porParede(M, i, fl, desl, f) { const q = peLinha(Math.floor((fl + desl) / PE_F * PE_R)) * PE_X + i; if (M[q] < f) M[q] = f; }
+// a prancha rasgou a água: fica uma mancha de espuma ali, que depois sobe e escorre
+function sujarParede(x, v, f) {
+  if (!TEC.on[8] || v < 0) return; const c = (x - X0) / (X1 - X0) * PE_X - 0.5, fl = 3.6 - 1.85 * clamp(v, 0, 1);
+  for (let i = Math.max(0, Math.floor(c - 1)); i <= Math.min(PE_X - 1, Math.ceil(c + 1)); i++) for (let a = -2; a <= 2; a++) { const g = f * (1 - Math.min(1, Math.hypot(i - c, a * 0.5) / 1.9)); if (g > 0.03) { porParede(peS, i, fl + a * 0.05, tempo * PE_SOBE, g); porParede(peD, i, fl + a * 0.05, -tempo * PE_DESCE, g * 0.7); } }
+}
+function atualizarParede(dt) {
+  if (!TEC.on[8]) return;
+  if (peUid !== onda.uid) { peUid = onda.uid; peS.fill(0); peD.fill(0); }
+  peT += dt; if (++peN % 2) return; const h = peT; peT = 0;
+  const mS = Math.exp(-h / 3.6), mD = Math.exp(-h / 2.6), larg = larguraOnda(onda.esc), forca = clamp(0.4 + 0.8 * onda.esc, 0, 1) * (onda.quebrou ? smoothstepJS(0, 0.8, onda.tQ || 0) : 0), dS = tempo * PE_SOBE, dD = -tempo * PE_DESCE;
+  for (let q = 0; q < peS.length; q++) { if (peS[q] > 0) peS[q] = peS[q] < 0.012 ? 0 : peS[q] * mS; if (peD[q] > 0) peD[q] = peD[q] < 0.012 ? 0 : peD[q] * mD; }
+  // o pé da onda entra limpo; quem dá espuma pra ele é o mar da frente
+  const novo = Math.floor((3.82 + dS) / PE_F * PE_R), kz = Math.round((onda.z + 9 * larg - CE_Z0) / 2);
+  for (let l = Math.max(peQ + 1, novo - 6); l <= novo; l++) { const q = peLinha(l) * PE_X; for (let i = 0; i < PE_X; i++) { const cx = Math.round((X0 + (i + 0.5) * 1.5 - CE_X0) / 2); peS[q + i] = kz >= 0 && kz < CE_Z && cx < CE_X ? Math.min(0.5, campoV[kz * CE_X + cx] * 0.62) : 0; } } peQ = novo;
+  if (forca > 0.02) for (let i = 0; i < PE_X; i++) {
+    const x = X0 + (i + 0.5) * 1.5, r = relFrente(x); if (r > 24 || x < X0 + 20 || x > X1 - 15) continue;
+    const n = 0.5 + 0.5 * Math.sin(x * 1.9 + tempo * 1.3 + 2 * Math.sin(x * 0.7 - tempo * 0.6)), n2 = 0.5 + 0.5 * Math.sin(x * 2.7 - tempo * 0.9 + 1.7);
+    if (r < 1.5) for (let fl = 1.75; fl < 3.7; fl += 0.0375) porParede(peS, i, fl, dS, 0.85 * forca * smoothstepJS(1.5, -2, r));              // já quebrou: tudo branco (a beirada se desfaz em renda)
+    if (r > -2 && r < 14) { const f = forca * Math.max((0.35 + 0.6 * n) * (1 - smoothstepJS(0, 5, r)), 0.62 * smoothstepJS(0.5, 0.85, n2) * (1 - smoothstepJS(4, 14, r))); for (let fl = 3.2; fl < 3.62; fl += 0.0375) porParede(peS, i, fl, dS, f); }   // o lip bate no pé e a espuma é sugada de volta pra cima
+    const fD = forca * smoothstepJS(0.3, 0.75, n * 0.6 + n2 * 0.4) * (1 - smoothstepJS(6, 24, r)) * 0.72;                                      // do lip escorrem fios, uns sim e outros não
+    if (fD > 0.03) for (let fl = 1.68; fl < 1.95; fl += 0.0375) porParede(peD, i, fl, dD, fD);
+  }
+  for (let q = 0; q < peS.length; q++) { peB[q * 2] = peS[q] * 255; peB[q * 2 + 1] = peD[q] * 255; }
+  texParede.needsUpdate = true;
+}
 const GLSL_RENDA = `
   uniform sampler2D uCampo;
   // devolve (cobertura da espuma, quanto de bolha tem na água, volume)
@@ -848,7 +959,7 @@ const VERT_AGUA = `
     #include <fog_vertex>
   }`;
 const FRAG_AGUA = `
-  uniform float uTempo; uniform float uAbre; uniform samplerCube uCeuT; uniform float uCeuK; uniform vec4 uOndaR; uniform vec4 uSurfR[2]; uniform vec3 uSol; uniform sampler2D uNormal; uniform sampler2D uManchas; uniform sampler2D uEspuma;
+  uniform float uT3; uniform float uT5; uniform float uT6; uniform float uT7; uniform float uT8; uniform sampler2D uParede; uniform samplerCube uCenT; uniform vec3 uCenC; uniform float uTempo; uniform float uAbre; uniform samplerCube uCeuT; uniform float uCeuK; uniform vec4 uOndaR; uniform vec4 uSurfR[2]; uniform vec3 uSol; uniform sampler2D uNormal; uniform sampler2D uManchas; uniform sampler2D uEspuma;
   ${GLSL_ONDAS}
   ${GLSL_RENDA}
   uniform float uChuva; uniform float uVento; uniform float uBrilho; uniform float uClaro;
@@ -870,22 +981,31 @@ const FRAG_AGUA = `
     vec3 NG = N;
     // ondulação de verdade (mesma do vértice): dá a normal das ondas compridas
     float dist = distance(vWPos.xz, cameraPosition.xz);
-    vec3 mo = marOndas(vWPos.xz, uTempo);
+    vec3 mo = marOndasL(vWPos.xz, uTempo, dist);
     // marola em 3 escalas (giradas pra não repetir), sumindo aos poucos com a distância
     float perto = 1.0 - 0.7 * smoothstep(25.0, 260.0, dist);
     vec2 pr = mat2(0.8, -0.6, 0.6, 0.8) * vWPos.xz;
     vec2 w1 = vWPos.xz * 0.06 + vec2(uTempo * 0.012, uTempo * 0.03);
     vec2 w2 = pr * 0.017 + vec2(-uTempo * 0.006, uTempo * 0.011);
     vec3 nm1 = texture2D(uNormal, w1).xyz * 2.0 - 1.0, nm2 = texture2D(uNormal, w2).xyz * 2.0 - 1.0;
+    // 3) SEM REPETIÇÃO: a mesma textura lida em dois lugares e misturada por manchas grandes e tortas; o olho não acha mais o azulejo
+    float some = 0.0, pisa = 0.0;
+    if (uT3 > 0.5) {
+      float mz = smoothstep(0.32, 0.68, 0.5 + 0.25 * (sin(vWPos.x * 0.031 + 1.7 * sin(vWPos.z * 0.019)) + sin(vWPos.z * 0.043 - 1.3 * sin(vWPos.x * 0.023))));
+      vec2 b1 = texture2D(uNormal, mat2(0.62, 0.785, -0.785, 0.62) * vWPos.xz * 0.053 + vec2(-uTempo * 0.021, uTempo * 0.023)).xy * 2.0 - 1.0, b2 = texture2D(uNormal, vWPos.xz * vec2(0.0143, 0.0157) + vec2(uTempo * 0.009, uTempo * 0.0075) + 0.37).xy * 2.0 - 1.0;
+      float nz = inversesqrt(mz * mz + (1.0 - mz) * (1.0 - mz));                   // misturar achata: devolve a força
+      nm1.xy = mix(nm1.xy, b1, mz) * nz; nm2.xy = mix(nm2.xy, b2, 1.0 - mz) * nz;
+      pisa = max(length(dFdx(vWPos.xz)), length(dFdy(vWPos.xz))); some = smoothstep(0.25, 2.2, pisa);   // metros de mar dentro de um pixel
+    }
     // rajadas de vento: manchas mais crespas (escuras) e outras lisas e espelhadas, andando devagar
     float rajada = smoothstep(0.25, 0.8, texture2D(uManchas, vWPos.xz * 0.0032 + vec2(uTempo * 0.005, uTempo * 0.009)).r);
     float crespo = mix(0.45, 1.45, rajada);
     vec2 d = (nm1.xy * 0.75 * perto + nm2.xy * 0.4) * 0.15 * mix(0.75, 1.2, rajada);
     vec3 nm3 = texture2D(uNormal, pr.yx * 0.23 + vec2(uTempo * 0.05, -uTempo * 0.045)).xyz * 2.0 - 1.0;
-    d += nm3.xy * (0.03 + 0.12 * uVento) * perto * crespo;                // marola do vento
+    d += nm3.xy * (0.03 + 0.12 * uVento) * perto * crespo * (1.0 - some);                // marola do vento
     float longeC = smoothstep(10.0, 70.0, dist);
     vec3 nm4 = texture2D(uNormal, vWPos.xz * 0.62 + vec2(uTempo * 0.11, uTempo * 0.07)).xyz * 2.0 - 1.0;
-    d += (nm4.xy * 0.15 * (1.0 - longeC) + (nm3.xy * 0.2 + nm1.xy * 0.16) * longeC) * mix(0.6, 1.3, rajada) * (0.7 + 0.6 * uVento);   // ondinhas capilares perto; longe, a mesma marola em escala maior (sem leitura extra)
+    d += (nm4.xy * 0.15 * (1.0 - longeC) + (nm3.xy * 0.2 * (1.0 - some) + nm1.xy * 0.16 * (1.0 - 0.6 * some)) * longeC) * mix(0.6, 1.3, rajada) * (0.7 + 0.6 * uVento);   // ondinhas capilares perto; longe, a mesma marola em escala maior (sem leitura extra)
     // marola nítida (calculada, não textura): cristas definidas que quebram o reflexo do sol em mil pontinhos
     vec2 chop = vec2(0.0);
     #define CH(L, A, ang, ph) { float k = 6.2832 / L; vec2 dd = vec2(sin(ang), cos(ang)); float f = k * dot(dd, vWPos.xz) - sqrt(9.81 * k) * uTempo + ph; chop += A * k * cos(f) * dd * (1.0 - smoothstep(L * 10.0, L * 35.0, dist)); }
@@ -915,7 +1035,7 @@ const FRAG_AGUA = `
     N = normalize(N + Bx * d.x + Tz * d.y);
     vec3 V = normalize(cameraPosition - vWPos), L = normalize(uSol);
     // MAR CRESPO (Cox & Munk, 1954): a variância da inclinação das ondinhas cresce com o vento. De perto elas aparecem uma a uma; de longe viram aspereza
-    float s2 = 0.003 + 0.00512 * (1.5 + uVento * 11.0), s2v = s2 * mix(0.07, 0.8, smoothstep(4.0, 160.0, dist)), sg = sqrt(s2v);
+    float s2 = 0.003 + 0.00512 * (1.5 + uVento * 11.0), s2v = s2 * mix(0.07, 0.8, smoothstep(4.0, 160.0, dist)) + s2 * 0.3 * some, sg = sqrt(s2v);   // a ondinha que ficou menor que o pixel vira aspereza (brilho espalhado), não pisca
     float nv = max(dot(N, V), 0.0), fres = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sg)) / (1.0 + 22.7 * pow(sg, 1.5));
     vec3 R = reflect(-V, N); float paraCeu = 1.0;
     #ifdef ONDA
@@ -924,11 +1044,16 @@ const FRAG_AGUA = `
     vec3 Rs = reflect(-V, normalize(mix(N, vec3(0.0, 1.0, 0.0), 0.65))); float ry = max(Rs.y, 0.0);   // pro reflexo da onda vale a água "alisada": sem retalhos
     R.y = (R.y < 0.0 ? -R.y * 0.25 : R.y) + 1.1 * sg * (1.0 - R.y * R.y); R = normalize(R);           // raio que desce bate em outra ondinha: vale o céu baixo
     vec3 refl = ceu(R, 0.6 + 9.0 * sg) + uSolCor * pow(max(dot(R, L), 0.0), 6.0) * 0.08 * uBrilho;   // halo do sol espalhado na água
+    if (uT5 > 0.5) {                                         // 5) prédios, morros e navios espelhados (premultiplicado: onde não tem nada continua o céu)
+      vec3 rc = R; if (R.z > 0.02 && vWPos.z < 150.0) rc = vWPos + R * ((262.0 - vWPos.z) / R.z) - uCenC;
+      vec4 ct = textureLod(uCenT, vec3(-rc.x, rc.y, rc.z), 0.8 + 11.0 * sg); refl = refl * (1.0 - ct.a) + ct.rgb * 0.92;
+    }
     refl = mix(uFundo * 0.8 + uRaso * 0.22, refl, paraCeu);
     // O MAR REFLETE A PAREDE DA ONDA: o raio que sai pra trás bate nela se passar mais baixo que a crista
     { float tz = vWPos.z - uOndaR.x - 1.0; if (Rs.z < -0.02 && tz > 0.0 && uOndaR.y > 0.3) { float tt = tz / -Rs.z, yh = vWPos.y + ry * tt, xh = vWPos.x + Rs.x * tt, H1 = uOndaR.y;
         float eo = H1 / (tz + 2.0), bate = 0.85 * (1.0 - smoothstep(0.0, eo + 0.4, ry / -Rs.z)) * smoothstep(0.0, 9.0, tz) * smoothstep(0.02, 0.3, -Rs.z) * smoothstep(-260.0, -200.0, xh) * (1.0 - smoothstep(85.0, 130.0, xh)) * (1.0 - smoothstep(40.0, 90.0, tt)), quebrada = 1.0 - smoothstep(-26.0, 12.0, (xh - uOndaR.z) * uOndaR.w + N.x * 30.0);
-        vec3 cp = mix(uFundo * 0.9 + uRaso * 0.15, uRaso * 0.55 + uSSS * 0.3, smoothstep(0.2, 1.0, yh / H1)); { float bx = smoothstep(0.35, 0.03, L.y) * min(uBrilho, 1.0) * smoothstep(0.02, 0.4, -L.z), hh = clamp(yh / H1, 0.0, 1.0); cp *= mix(vec3(1.0), mix(vec3(0.42, 0.46, 0.46), vec3(1.15, 0.95, 0.6), hh * hh), bx); cp += uSolCor * vec3(1.0, 0.72, 0.28) * 0.4 * bx * pow(hh, 4.0); }
+        float yr = yh / H1; if (uT3 > 0.5) { float esb = tt * sg * 1.3 / H1; yr = smoothstep(-esb, 1.0 + esb, (vWPos.y + Rs.y * tt) / H1); }   // longe, a água crespa espalha o reflexo da onda: sem retalhos de borda dura
+        vec3 cp = mix(uFundo * 0.9 + uRaso * 0.15, uRaso * 0.55 + uSSS * 0.3, smoothstep(0.2, 1.0, yr)); { float bx = smoothstep(0.35, 0.03, L.y) * min(uBrilho, 1.0) * smoothstep(0.02, 0.4, -L.z), hh = clamp(yr, 0.0, 1.0); cp *= mix(vec3(1.0), mix(vec3(0.42, 0.46, 0.46), vec3(1.15, 0.95, 0.6), hh * hh), bx); cp += uSolCor * vec3(1.0, 0.72, 0.28) * 0.4 * bx * pow(hh, 4.0); }
         cp = mix(cp, mix(uCeuH, vec3(0.7, 0.76, 0.78), 0.4) * 0.72, quebrada * 0.6); refl = mix(refl, cp, bate * paraCeu); } }
     // REFLEXO DE QUEM SURFA: o raio espelhado passa pelo corpo? A água lisa mostra a silhueta comprida e tremida
     float vulto = 0.0;
@@ -947,6 +1072,8 @@ const FRAG_AGUA = `
     #endif
     float alt = vDados.z + mo.x * 0.35 * (1.0 - smoothstep(60.0, 160.0, dist));
     vec3 agua = mix(uFundo, uRaso, alt) * (0.6 + 0.4 * max(dot(N, L), 0.0));
+    // 6) FUNDURA: lá fora o mar tem muita água embaixo e só devolve azul-escuro; no raso a areia clareia
+    if (uT6 > 0.5) { agua = mix(agua, uRaso * vec3(0.8, 1.12, 1.16), 0.5 * smoothstep(45.0, 135.0, vWPos.z)); agua = mix(agua, uFundo * vec3(0.35, 0.72, 1.45), 0.8 * smoothstep(40.0, -110.0, vWPos.z)); }
     float contra = pow(max(dot(V, -L), 0.0), 2.0);
     vec3 sss = uSSS * (vDados.y * 0.95 + alt * 0.22) * (0.45 + 1.1 * contra);   // o lip fino deixa a luz passar (verde translúcido)
     #ifndef ONDA
@@ -962,7 +1089,13 @@ const FRAG_AGUA = `
         vec3 parede = uFundo * (0.75 + 0.35 * max(dot(N, L), 0.0)) + (uRaso * 0.75 + uSSS * 0.55) * passaL * luzP * 1.25;
         agua = mix(parede, agua, plano * (1.0 - vDados.y)); sss *= plano * (1.0 - vDados.y); }
     #endif
-    vec3 cor = mix((agua + sss) * (1.0 - 0.34 * vulto), refl, min(1.0, fres * 0.8)) + uSolCor * spec * (1.0 - vulto);
+    // 7) LUZ ATRAVESSANDO: a água espalha a luz quase sempre pra frente (Henyey-Greenstein). Com o sol atrás, o que é fino acende em verde-água
+    float hg = 0.0; if (uT7 > 0.5) { float cg = dot(V, -L); hg = (0.064 / pow(1.36 - 1.2 * clamp(cg, -1.0, 1.0), 1.5) + 0.32 * smoothstep(-0.1, 0.95, cg)) * min(uBrilho, 1.0);
+    #ifndef ONDA
+      sss += uSSS * vec3(0.55, 1.0, 0.86) * smoothstep(0.12, 0.6, mo.x) * hg * 0.6 * (1.0 - smoothstep(70.0, 240.0, dist));
+    #endif
+    }
+    vec3 cor = mix((agua + sss) * (1.0 - 0.34 * vulto), refl, min(1.0, fres * mix(0.8, 0.94, uT5))) + uSolCor * spec * (1.0 - vulto);
     cor *= 1.0 - 0.14 * uChuva;
     #ifndef ONDA
       // linhas da série: a frente de cada lombada (virada pra praia) aparece como uma faixa escura e a crista fica translúcida
@@ -1002,16 +1135,41 @@ const FRAG_AGUA = `
         vec3 filtro = mix(vec3(0.3, 0.36, 0.42), mix(mix(vec3(0.72, 0.86, 0.7), vec3(0.8, 0.74, 0.95), azul), mix(vec3(1.4, 1.02, 0.66), vec3(1.5, 0.85, 1.0), azul), h2), smoothstep(0.12, 0.62, h));
         cor *= mix(vec3(1.0), mix(mix(vec3(0.72, 0.76, 0.8), vec3(1.08), smoothstep(0.1, 0.75, h)), filtro, baixo), atrasO * pele);
         cor += uSolCor * mix(vec3(1.0, 0.7, 0.22), vec3(1.0, 0.5, 0.75), azul) * pow(h2, 1.6) * (0.55 + 0.32 * smoothstep(0.25, 0.9, ruga * 0.6 + ruga2 * 0.4) * (1.0 - 0.75 * vDados.y)) * (0.6 + 0.8 * contra) * baixo * atrasO * pele * 0.95 * (1.0 - 0.6 * vDados.y); }
+      if (uT7 > 0.5) {                                         // quanto mais perto da crista, menos água no caminho: o verde-água acende logo abaixo dela e o fio de cima fica com a cor do sol
+        float grossura = mix(4.5, 0.25, smoothstep(0.4, 0.95, alt)) * (0.75 + 0.5 * listra); vec3 passa7 = exp(-vec3(1.5, 0.3, 0.42) * grossura);
+        float por = smoothstep(-0.05, 0.65, dot(normalize(vWN), -L)) * (0.25 + 0.75 * smoothstep(0.35, 0.9, alt));
+        cor *= 1.0 - 0.55 * min(hg * 2.0, 1.0) * smoothstep(0.06, 0.3, alt) * (1.0 - smoothstep(0.35, 0.8, alt)) * (1.0 - vDados.x);   // embaixo a água é grossa: fica mais fechada e a crista se destaca
+        cor += (uSSS * 0.75 + vec3(0.0, 0.1, 0.07)) * passa7 * por * (hg * 3.8 + 0.12 * min(uBrilho, 1.0)) * (1.0 - vDados.x) * (1.0 - plano * (1.0 - vDados.y));
+      }
       // ESPUMA MARMORIZADA: restos de espuma esticados pela parede, subindo com a água (linhas finas, tipo mármore)
       vec2 mu = vec2(ux * 4.2 + sin(fl * 2.1 + ux * 0.7) * 0.25, fl * 0.16 + uTempo * 0.055);   // esticada parede acima (a água sobe e estica a espuma)
       float m1 = texture2D(uManchas, mu).r, m2 = texture2D(uManchas, mu * vec2(1.9, 1.5) + vec2(0.37, -uTempo * 0.02)).r;
       vec2 mr = vec2(ux * 0.62 + sin(fl * 2.3 + ux * 0.9) * 0.05, fl * 0.2 + uTempo * 0.07);
       float marm = smoothstep(0.34, 0.8, texture2D(uEspuma, mr * vec2(1.7, 1.5)).a) * smoothstep(0.42, 0.72, m1 * 0.65 + m2 * 0.35) * 1.2;   // rede de espuma esticada, em manchas (não em toda a parede)
       float naFace = (1.0 - vDados.x) * smoothstep(0.28, 0.5, alt) * (1.0 - 0.65 * vDados.y) * (1.0 - plano);
-      cor = mix(cor, vec3(0.86, 0.92, 0.94) * (0.55 + 0.45 * max(dot(N, L), 0.0)), clamp(marm, 0.0, 1.0) * 0.24 * naFace);
+      cor = mix(cor, vec3(0.86, 0.92, 0.94) * (0.55 + 0.45 * max(dot(N, L), 0.0)), clamp(marm, 0.0, 1.0) * 0.24 * naFace * (1.0 - 0.75 * uT8));
       // fios de espuma sugados do pé da parede, girando junto com a água até o lip
       float fio = smoothstep(0.6, 0.82, texture2D(uManchas, vec2(ux * 5.5, fl * 0.42 + uTempo * 0.16)).r) * smoothstep(0.4, 0.65, m2);
-      cor = mix(cor, vec3(0.84, 0.92, 0.93) * (0.5 + 0.4 * max(dot(N, L), 0.0)), fio * 0.34 * (1.0 - vDados.x) * (1.0 - plano * (1.0 - vDados.y)) * smoothstep(0.26, 0.5, alt));
+      cor = mix(cor, vec3(0.84, 0.92, 0.93) * (0.5 + 0.4 * max(dot(N, L), 0.0)), fio * 0.34 * (1.0 - 0.75 * uT8) * (1.0 - vDados.x) * (1.0 - plano * (1.0 - vDados.y)) * smoothstep(0.26, 0.5, alt));
+      // 8) RENDA DA PAREDE: lê a memória e abre a espuma em fios. Bastante espuma = manto branco; pouca = renda; quase nada = fiapos
+      float espP = 0.0;
+      if (uT8 > 0.5 && vUv.y > 1.58 && abs(vWPos.z - uOndaR.x) < 26.0) {
+        float so = (m1 - 0.5) * 3.0, sm = (m2 - 0.5) * 0.16, xp = (vWPos.x + so + 260.0) / 390.0, beira = smoothstep(1.6, 1.74, vUv.y) * (1.0 - smoothstep(3.62, 3.8, vUv.y)) * (1.0 - 0.7 * plano * (1.0 - vDados.y));
+        float kS = texture2D(uParede, vec2(xp, (vUv.y + sm + uTempo * 0.35) / 2.4)).r * beira, kD = texture2D(uParede, vec2(xp, (vUv.y + sm - uTempo * 0.17) / 2.4)).g * beira;
+        if (kS + kD > 0.01) {
+          vec2 ps = vec2(vWPos.x + 0.5 * sin(vUv.y * 5.0 + vWPos.x * 0.6), vUv.y * 7.0 + uTempo * 2.45), pd = vec2(vWPos.x + 0.35 * sin(vUv.y * 4.0 + vWPos.x), vUv.y * 7.0 - uTempo * 1.19);
+          vec4 a8 = texture2D(uEspuma, ps * vec2(0.13, 0.062)), b8 = texture2D(uEspuma, ps.yx * vec2(0.17, 0.33) + 0.3), c8 = texture2D(uEspuma, ps * vec2(0.95, 0.6)), d8 = texture2D(uEspuma, pd * vec2(0.3, 0.05) + 0.6);
+          float pertoP = 1.0 - smoothstep(8.0, 45.0, dist), fS = a8.a * 0.5 + b8.a * 0.36 + (c8.a - 0.35) * 0.3 * pertoP + 0.07, fD = d8.a * 0.62 + b8.a * 0.22 + (c8.a - 0.35) * 0.25 * pertoP + 0.06;
+          float lS = mix(0.84, 0.2, pow(kS, 0.8)), lD = mix(0.8, 0.22, pow(kD, 0.75));
+          float cS = smoothstep(lS, lS + 0.16, fS) * smoothstep(0.0, 0.14, kS), cD = smoothstep(lD, lD + 0.16, fD) * smoothstep(0.0, 0.14, kD);
+          espP = clamp(max(cS * (0.55 + 0.45 * kS), cD * (0.5 + 0.5 * kD)), 0.0, 1.0);
+          cor = mix(cor, uRaso * 0.9 + vec3(0.12, 0.17, 0.16) * (0.4 + 0.6 * L.y), 0.3 * max(kS, kD) * (1.0 - espP));      // em volta da renda a água fica leitosa
+          float vol = clamp(0.35 + (1.0 - b8.g) * 0.4 + (c8.a - 0.3) * 0.4 * pertoP + 0.35 * alt, 0.0, 1.0);
+          vec3 cP = mix(vec3(0.5, 0.64, 0.69), vec3(0.98), vol) * (0.6 + 0.4 * max(dot(N, L), 0.0)) * mix(vec3(1.0), uSolCor, 0.2);
+          cP *= mix(vec3(1.0), vec3(0.62, 0.67, 0.74), baixo * atrasO * (1.0 - smoothstep(0.4, 0.95, alt))); cP += uSSS * 0.22 * contra * (1.0 - vol); cP *= mix(vec3(1.0), uCeuH / max(max(uCeuH.r, uCeuH.g), max(uCeuH.b, 0.05)), 0.4);   // espuma é branca: quem dá a cor é o céu
+          cor = mix(cor, cP, espP * mix(0.92, 0.7, vDados.y));
+        }
+      }
       float f = 1.0 - pow(1.0 - clamp(vDados.x, 0.0, 1.0), 1.3);
       // ESPUMA DA PARTE QUEBRADA: bolos de três tamanhos rolando (em metros), com luz de um lado e sombra do outro
       vec2 pm = vec2(vWPos.x, vUv.y * 7.0 - uTempo * 1.1);
@@ -1049,13 +1207,22 @@ const FRAG_AGUA = `
       float prof = max(vWPos.y - fundoY(vWPos.z), 0.0);
       float caminho = prof / max(abs(V.y), 0.12);
       alfa = 1.0 - exp(-caminho * mix(0.6, 0.24, uClaro));
+      if (uT6 > 0.5) {                                         // 6) BEER-LAMBERT: cada cor morre num ritmo. O vermelho some em poucos metros, o verde e o azul passam: areia rasa vira turquesa
+        vec3 T = exp(-vec3(0.62, 0.2, 0.16) * (caminho + prof * 0.6)); alfa = 1.0 - T.g;
+        vec3 areia = vec3(0.78, 0.7, 0.5) * (0.35 + 0.65 * max(L.y, 0.0)) * mix(vec3(1.0), uSolCor, 0.4);
+        float ve = (1.0 - min(1.0, fres * 0.85)) * (1.0 - smoothstep(70.0, 220.0, dist)) * (1.0 - max(rm.x, rm.y * 0.6));
+        #ifdef ONDA
+          ve *= plano * (1.0 - smoothstep(0.24, 0.42, vDados.z)) * (1.0 - vDados.y);
+        #endif
+        cor = max(cor + areia * (T - T.g) * vec3(1.0, 0.0, 2.2) * ve / max(alfa, 0.12), cor * vec3(0.05, 1.0, 1.0));
+      }
       alfa = mix(alfa, 1.0, min(1.0, fres * 0.85));                            // reflexo do céu continua
       alfa = max(alfa, smoothstep(70.0, 220.0, dist));                         // longe: mar normal
       #ifdef ONDA
         float pePlano = plano * (1.0 - smoothstep(0.24, 0.42, vDados.z)) * (1.0 - vDados.y);  // só o pé baixo e plano mostra o fundo (o lip curvado também tem normal "plana")
         alfa = mix(1.0, alfa, pePlano);                                        // a parede e o lip são água grossa: opacos
         alfa *= mix(1.0, smoothstep(0.23, 0.5, vDados.z), smoothstep(0.55, 0.9, abs(normalize(vWN).y)) * (1.0 - vDados.y));            // onde a onda já é mar plano ela some: a beirada da malha não tampa o fundo
-        alfa = max(alfa, esp);                                                 // espuma é branca e opaca
+        alfa = max(alfa, max(esp, espP));                                                 // espuma é branca e opaca
       #endif
       alfa = max(alfa, max(rm.x, rm.y * 0.6));
     }
@@ -1082,7 +1249,7 @@ function materialAgua(ehOnda) {
     side: ehOnda ? THREE.DoubleSide : THREE.FrontSide, defines: ehOnda ? { ONDA: "" } : {},
   });
   m.uniforms.uNormal.value = normalAgua; m.uniforms.uManchas.value = manchas; m.uniforms.uEspuma.value = texEspuma; m.uniforms.uCampo.value = texCampo;
-  m.uniforms.uMarAmp = U_MAR_AMP; m.uniforms.uSerieZ = U_SERIE_Z; m.uniforms.uSerieA = U_SERIE_A; m.uniforms.uAbre = uAbre; m.uniforms.uOndaR = U_ONDA_R; m.uniforms.uSurfR = U_SURF_R; m.uniforms.uCeuT.value = camRef.renderTarget.texture;   // compartilhados (o merge copia)
+  m.uniforms.uMarAmp = U_MAR_AMP; m.uniforms.uT1 = TEC.u[1]; m.uniforms.uT3 = TEC.u[3]; m.uniforms.uT5 = TEC.u[5]; m.uniforms.uT6 = TEC.u[6]; m.uniforms.uT7 = TEC.u[7]; m.uniforms.uT8 = TEC.u[8]; m.uniforms.uParede = { value: texParede }; m.uniforms.uCenT = { value: REFLETE.rt.texture }; m.uniforms.uCenC = { value: REFLETE.centro }; m.uniforms.uSerieZ = U_SERIE_Z; m.uniforms.uSerieA = U_SERIE_A; m.uniforms.uAbre = uAbre; m.uniforms.uOndaR = U_ONDA_R; m.uniforms.uSurfR = U_SURF_R; m.uniforms.uCeuT.value = camRef.renderTarget.texture;   // compartilhados (o merge copia)
   materiaisAgua.push(m); return m;
 }
 const matMar = materialAgua(false);
@@ -1255,7 +1422,7 @@ function controle(x) {
   pF = fecha;
   { const g = onda.gar ?? GAR_LONGE, q = r > g + GAR_COMP || !onda.quebrou ? 0 : 1 - smoothstepJS(g, g + GAR_COMP, r); pA = q > 0 ? clamp(q * (1 + 0.05 * Math.sin(tempo * 6.5 + x * 0.7)), 0, 1) * suave(secC) * c * (1 - b) : 0; }
   const pes = pesoOnda() * c;                                              // ONDONA: lip grosso jogado bem pra frente (barril redondo e pesado)
-  const fase = clamp(1 - (rL - 4) / 19 + (0.035 * Math.sin(x * 0.9) + 0.03 * Math.sin(x * 2.1 + 1)) * clamp((r - 3) / 4, 0, 1), 0.3, 1) * lerp(0.5, 1, smoothstepJS(0.2, ESC_TUBO, onda.esc)), rolo = onda.quebrou && r < 0 ? nasc * secC * smoothstepJS(2, 7, -r) * (1 - smoothstepJS(10, 24, -r)) : 0;
+  const fase = clamp(1 - (rL - 4) / 19 + (0.035 * Math.sin(x * 0.9) + 0.03 * Math.sin(x * 2.1 + 1) + (TEC.on[2] ? 0.01 * Math.sin(x * 1.4 + fz * 0.4) : 0)) * clamp((r - 3) / 4, 0, 1), 0.3, 1) * lerp(0.5, 1, smoothstepJS(0.2, ESC_TUBO, onda.esc)), rolo = onda.quebrou && r < 0 ? nasc * secC * smoothstepJS(2, 7, -r) * (1 - smoothstepJS(10, 24, -r)) : 0;
   medirJato();
   for (let i = 0; i < NC; i++) {
     let tz = TUBO[i][0], ty = TUBO[i][1];
@@ -1308,11 +1475,26 @@ for (let i = 0; i < NX; i++) for (let j = 0; j < NS; j++) {
   const k = i * NS + j; oUV[k * 2] = i * 0.15; oUV[k * 2 + 1] = j * 0.06;
   if (i < NX - 1 && j < NS - 1) { const a = k, b = k + NS; indices.push(a, b, a + 1, b, b + 1, a + 1); }
 }
+/* 2) MALHA QUE SE ADENSA: a mesma quantidade de colunas, mas juntas onde a onda está quebrando (≈0,8 m em vez de 2 m) e folgadas no ombro e na espuma velha.
+   A física lê a mesma curva da onda em qualquer x, então a prancha segue colada na parede (até mais do que antes) */
+const COL_X = new Float32Array(NX), uvOnda = oUV.slice(); for (let i = 0; i < NX; i++) COL_X[i] = X0 + i * DX;
+let colF = null, colT2 = false;
+function espalharColunas() {
+  if (!TEC.on[2]) { if (colT2) { for (let i = 0; i < NX; i++) { COL_X[i] = X0 + i * DX; for (let j = 0; j < NS; j++) uvOnda[(i * NS + j) * 2] = i * 0.15; } ondaGeo.attributes.uv.needsUpdate = true; colT2 = false; colF = null; } return; }
+  const alvo = clamp(onda.quebrou ? onda.bx + 9 * onda.dir : onda.xQuebra, X0 + 25, X1 - 25), F = colF === null || Math.abs(alvo - colF) > 25 ? alvo : lerp(colF, alvo, 0.15);
+  if (colT2 && Math.abs(F - colF) < 0.002) return; colF = F; colT2 = true;
+  const s = 32, a0 = Math.asinh((X0 - F) / s), a1 = Math.asinh((X1 - F) / s);
+  for (let i = 0; i < NX; i++) {
+    const x = COL_X[i] = i === NX - 1 ? X1 : i ? F + s * Math.sinh(lerp(a0, a1, i / (NX - 1))) : X0, u = (x - X0) / DX * 0.15;
+    for (let j = 0, k = i * NS * 2; j < NS; j++, k += 2) uvOnda[k] = u;
+  }
+  ondaGeo.attributes.uv.needsUpdate = true;
+}
 const ondaGeo = new THREE.BufferGeometry();
 ondaGeo.setIndex(indices);
 ondaGeo.setAttribute("position", new THREE.BufferAttribute(oPos, 3));
 ondaGeo.setAttribute("dados", new THREE.BufferAttribute(oDados, 3));
-ondaGeo.setAttribute("uv", new THREE.BufferAttribute(oUV, 2));
+ondaGeo.setAttribute("uv", new THREE.BufferAttribute(uvOnda, 2));
 const ondaMesh = new THREE.Mesh(ondaGeo, materialAgua(true)); ondaMesh.frustumCulled = false; scene.add(ondaMesh);
 // AS OUTRAS ONDAS DO TREM: malhas reaproveitadas. A forma é refeita em rodízio (uma por quadro); entre uma vez e outra a malha só anda junto com a onda
 const malhasTrem = Array.from({ length: 5 }, () => {
@@ -1403,7 +1585,7 @@ for (let j = 0; j < NS; j++) {
 function atualizarMalhaOnda(oP = oPos, oD = oDados, geo = ondaGeo) {
   const oz = onda.z, kCor = 0.78 / (4.6 * H * onda.esc);
   for (let i = 0; i < NX; i++) {
-    const x = X0 + i * DX;
+    const x = geo === ondaGeo ? COL_X[i] : X0 + i * DX;
     controle(x); spline(perf);
     const c = pC, b = pB, s = pS, cb = c * (1 - b);
     for (let j = 0, k = i * NS * 3; j < NS; j++, k += 3) {
@@ -2400,7 +2582,7 @@ function cargueiro(tipo, L) {
   }
   return g;
 }
-const navios = new THREE.Group(); scene.add(navios);
+const navios = new THREE.Group(); scene.add(navios); refletir(decor, navios); for (const s of [6, 15]) setTimeout(() => { REFLETE.sujo = 6; }, s * 1000);   // de novo quando árvores e prédios que chegam depois já estiverem lá
 for (let i = 0; i < 22; i++) {
   const tipo = ["conteiner", "graneleiro", "petroleiro"][Math.floor(rnd(0, 3))];
   const n = cargueiro(tipo, rnd(150, 270));
@@ -2969,13 +3151,17 @@ function atualizarRolo(dt) {
   }
   rlGeo.attributes.position.needsUpdate = true; rlGeo.attributes.aIdade.needsUpdate = true;
 }
+/* 9) VENTO NO SPRAY: a gota perde a velocidade com que saiu e pega a do vento. Terral leva pra trás da onda, maral empurra pra praia; a névoa pega mais que o pingo */
+const VENTO = V3();
+function atualizarVento() { if (!TEC.on[9]) { VENTO.set(0, 0, 0); return; } const raj = 1 + 0.35 * Math.sin(tempo * 0.9) + 0.2 * Math.sin(tempo * 2.3 + 1); VENTO.set(0.9 * Math.sin(tempo * 0.23), 0, -terral() * 6 * (0.7 + 0.6 * climaAtual.vento) * raj); }
 function atualizarParticulas(dt) {
+  atualizarVento();
   const arrasto = Math.exp(-1.6 * dt);
   for (let i = 0; i < NP; i++) {
     if (pVida[i] <= 0) continue;
     pVida[i] -= dt; pIdade[i] = 1 - pVida[i] / pVida0[i];
     const k = i * 3, ar = pIdade[i] > 0.4 ? arrasto * arrasto : arrasto;   // névoa freia mais no ar
-    pVel[k] *= ar; pVel[k + 2] *= ar; pVel[k + 1] = pVel[k + 1] * ar - 9.8 * dt * (1 - 0.6 * pIdade[i]);
+    pVel[k] = VENTO.x + (pVel[k] - VENTO.x) * ar; pVel[k + 2] = VENTO.z + (pVel[k + 2] - VENTO.z) * ar; pVel[k + 1] = pVel[k + 1] * ar - 9.8 * dt * (1 - 0.6 * pIdade[i]);
     pPos[k] += pVel[k] * dt; pPos[k + 1] += pVel[k + 1] * dt; pPos[k + 2] += pVel[k + 2] * dt;
     if (pVida[i] <= 0 || pPos[k + 1] < -0.4) { pVida[i] = 0; pPos[k + 1] = -1000; }
   }
@@ -3039,6 +3225,12 @@ function emitirFrente(soQuebra) {
   // VÉU DA CRISTA: o vento terral arranca uma cortina fina de spray da crista INTEIRA da parede aberta (não só perto da espuma)
   if (soQuebra) return;
   const vento = 0.45 + (climaAtual ? climaAtual.vento : 0.3), nV = Math.round(11 * vento * Math.min(1, onda.esc / 0.4 + 0.3) * (0.75 + 0.45 * Math.max(tr, 0)) * (tr > 0 && SOL.y < 0.2 ? 1.5 : 1));   // sol baixo + terral: o véu dourado
+  if (TEC.on[9]) for (let k = 0, n = Math.round(34 * DENS * clamp(onda.esc / 0.5, 0.25, 1.5) * (onda.vel / 6)); k < n; k++) {   // 9) o lip rápido solta fios de água no vento, mais fortes perto de onde quebra
+    const r = 26 * Math.random() ** 1.6 - 1, x = onda.bx + onda.dir * r; if (x < X0 + 30 || x > X1 - 20) continue;
+    controle(x); let jt = 0; for (let j = 1; j < NC; j++) if (ctrl[j * 2 + 1] > ctrl[jt * 2 + 1]) jt = j;
+    const f = 1 - r / 34; LEQUE.soltar(x, ctrl[jt * 2 + 1] + rnd(-0.03, 0.12), onda.z + ctrl[jt * 2] + rnd(-0.4, 0.4), onda.dir * rnd(-0.6, 1.2), rnd(0.8, 4) * f * Math.sqrt(0.4 + onda.esc), onda.vel * rnd(0.2, 0.75) + VENTO.z * rnd(0.3, 1), Math.random() < 0.75 ? rnd(0.02, 0.07) : rnd(0.1, 0.26), rnd(0.7, 1.7) * f);
+    if (k % 11 === 0) BRANCO.soltar(x, ctrl[jt * 2 + 1] + 0.05, onda.z + ctrl[jt * 2] - 0.2, onda.dir * rnd(-0.3, 0.8), rnd(0.8, 2.4) * f, onda.vel * 0.3 + VENTO.z * rnd(0.5, 1), rnd(0.3, 0.7) * Math.sqrt(0.3 + onda.esc) * f, rnd(1.1, 2.1), 1, 0.95 * f, 2.6);   // a névoa que o vento leva: a cabeleira da onda
+  }
   for (let k = 0; k < nV; k++) {
     const x = onda.bx + onda.dir * rnd(4, 85);
     if (x < X0 + 30 || x > X1 - 20) continue;
@@ -3230,7 +3422,7 @@ const BRANCO = (() => {
       vida[i] -= dt; const k = i * 3, idade = 1 - vida[i] / vida0[i];
       if (vida[i] <= 0) { aPos[k + 1] = -1000; aInfo[i * 4] = 0; continue; }
       const neb = tipoB[i] === 1;
-      vel[k] *= arr; vel[k + 2] = vel[k + 2] * (neb ? arr : 1); vel[k + 1] = vel[k + 1] * arr - (neb ? 0.6 : flut[i] > 0 ? 0 : 5.5) * dt;   // rastro na parede: fica colado nela
+      if (neb) { vel[k] = VENTO.x + (vel[k] - VENTO.x) * arr; vel[k + 2] = VENTO.z + (vel[k + 2] - VENTO.z) * arr; } else vel[k] *= arr; vel[k + 1] = vel[k + 1] * arr - (neb ? 0.6 : flut[i] > 0 ? 0 : 5.5) * dt;   // rastro na parede: fica colado nela
       aPos[k] += vel[k] * dt; aPos[k + 1] += vel[k + 1] * dt; aPos[k + 2] += vel[k + 2] * dt;
       { const chaoE = 0.02 + 0.22 * aInfo[i * 4]; if (!neb && aPos[k + 1] < chaoE) { aPos[k + 1] = lerp(aPos[k + 1], chaoE, 0.2); vel[k + 1] = Math.max(0, vel[k + 1]); } }     // espuma boia: não afunda no mar
       const j = i * 4;
@@ -3293,7 +3485,7 @@ const LEQUE = (() => {
       if (vida[i] <= 0) continue;
       vida[i] -= dt; const k = i * 3;
       if (vida[i] <= 0) { aPos[k + 1] = -1000; aInfo[i * 2] = 0; continue; }
-      aVel[k] *= arr; aVel[k + 2] *= arr; aVel[k + 1] = aVel[k + 1] * arr - 9.8 * dt;
+      aVel[k] = VENTO.x + (aVel[k] - VENTO.x) * arr; aVel[k + 2] = VENTO.z + (aVel[k + 2] - VENTO.z) * arr; aVel[k + 1] = aVel[k + 1] * arr - 9.8 * dt;
       aPos[k] += aVel[k] * dt; aPos[k + 1] += aVel[k + 1] * dt; aPos[k + 2] += aVel[k + 2] * dt;
       aInfo[i * 2] = tam0[i]; aInfo[i * 2 + 1] = 1 - vida[i] / vida0[i];
     }
@@ -3360,7 +3552,7 @@ const LAMINA = (() => {
 })();
 const _pL = V3(), _foraL = V3();
 function lequeBurst(n, forca, lado) {                      // batida / rabetada: a rabeta varre a crista e joga uma cortina de água
-  const fora = _foraL.set(0, 0, lado || 1).applyQuaternion(surfista.quaternion);
+  const fora = _foraL.set(0, 0, lado || 1).applyQuaternion(surfista.quaternion); sujarParede(sf.x, sf.v, clamp(0.5 + forca * 0.4, 0, 1)); molhar(0.1 * clamp(forca, 0.3, 1.5)); if (TEC.on[9]) n *= clamp(sf.sp / 7.5, 0.4, 1.8);
   for (let k = 0; k < n; k++) {
     const p = surfista.localToWorld(_pL.set(FIS.rabetaX * rnd(0.1, 1), 0.05, (lado || 1) * rnd(0.05, 0.28)));
     const s = rnd(0.3, 1) * sf.sp * 0.7 * forca, up = rnd(2.5, 8) * forca;
@@ -3506,10 +3698,10 @@ const PLUG = new THREE.Vector3(0.27, 0.038, 0.15);
 function acabamentoPrancha(mat, c, L, W) {
   const curta = ["pranchinha", "fish"].includes(c.forma) || c.pes < 6.7;
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uMolhado = U_MOLHADO; sh.uniforms.uPr = { value: new THREE.Vector4(L, W, curta ? 1 : 0, 0) };
+    sh.uniforms.uMolhado = U_MOLHADO; sh.uniforms.uT11 = TEC.u[11]; sh.uniforms.uPr = { value: new THREE.Vector4(L, W, curta ? 1 : 0, 0) };
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPr; varying vec3 vPn;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPr = position; vPn = normal;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
-      varying vec3 vPr; varying vec3 vPn; uniform vec4 uPr; uniform float uMolhado; float hPr, cera, eva, gotaP;` + GLSL_TECIDO + `
+      varying vec3 vPr; varying vec3 vPn; uniform vec4 uPr; uniform float uMolhado; uniform float uT11; float hPr, cera, eva, gotaP, aguaP;` + GLSL_TECIDO + `
       float gotasP(vec2 p, float n) { p *= n; vec2 i = floor(p), f = fract(p) - 0.5; float h = hT3(vec3(i, 3.1)), k = hT3(vec3(i, 8.7)); float r = 0.1 + 0.3 * h * h; return step(0.74, k) * sqrt(max(0.0, 1.0 - dot(f - vec2(h, k) * 0.3 + 0.15, f - vec2(h, k) * 0.3 + 0.15) / (r * r))) * r; }`)
       .replace("#include <map_fragment>", `#include <map_fragment>
       { float u = vPr.x / uPr.x + 0.5, w = vPr.z / uPr.y, deck = smoothstep(0.35, 0.75, vPn.y), px = 1.0 - smoothstep(0.004, 0.016, length(fwidth(vPr)));
@@ -3523,14 +3715,16 @@ function acabamentoPrancha(mat, c, L, W) {
         float fil = (1.0 - smoothstep(0.0022, 0.0038, abs(abs(w) - 0.405 + 0.02 * smoothstep(0.6, 1.0, u)))) * deck * smoothstep(0.1, 0.16, u) * (1.0 - smoothstep(0.78, 0.86, u)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03), fil * 0.55);
         diffuseColor.rgb *= 0.965 + 0.05 * nT3(vPr * vec3(3.0, 3.0, 5.0));
         gotaP = max(gotasP(vPr.xz, 46.0), gotasP(vPr.xz + 3.7, 95.0) * 0.55) * px * smoothstep(0.1, 0.6, uMolhado + 0.35) * (1.0 - eva);
+        aguaP = mix(1.0, aguaEm(vPr * 1.3, uMolhado, deck * smoothstep(0.35, 1.0, u), eva * 0.3), uT11); float lamina = uT11 * aguaP * smoothstep(0.52, 0.6, nT3(vPr * vec3(16.0, 1.0, 22.0)));      // 11) lâmina d'água que ainda não virou gota; o bico seca primeiro, a rabeta e o fundo vivem na água
+        gotaP *= mix(1.0, smoothstep(0.05, 0.5, aguaP) * (1.0 - lamina), uT11); diffuseColor.rgb *= 1.0 - uT11 * aguaP * (0.05 + 0.22 * cera);
         hPr = gotaP * 0.006 + cera * nF * 0.0006 + eva * 0.004 * smoothstep(0.2, 0.5, abs(fract(vPr.z * 130.0) - 0.5)) + 0.00005 * (sin(vPr.x * 2600.0) + sin(vPr.z * 2600.0)) * px; }`)
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.72, max(cera, eva)); roughnessFactor = mix(roughnessFactor, 0.08, smoothstep(0.02, 0.1, gotaP));")
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.72, max(cera, eva) * mix(1.0, 1.0 - 0.6 * aguaP, uT11)); roughnessFactor = mix(roughnessFactor, 0.08, smoothstep(0.02, 0.1, gotaP));")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
       { vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition), R1 = cross(sY, normal), R2 = cross(normal, sX); float dT = dot(sX, R1) * faceDirection; normal = normalize(abs(dT) * normal - sign(dT) * (dFdx(hPr) * R1 + dFdy(hPr) * R2)); }`)
       .replace("#include <clearcoat_normal_fragment_maps>", "#include <clearcoat_normal_fragment_maps>\nclearcoatNormal = normalize(mix(clearcoatNormal, normal, clamp(max(gotaP * 12.0, cera), 0.0, 1.0)));")
-      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat *= 1.0 - 0.85 * max(cera * 0.8, eva);");
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat *= 1.0 - 0.85 * max(cera * 0.8, eva) * mix(1.0, 1.0 - 0.55 * aguaP, uT11); material.clearcoat *= mix(0.6, 1.0, aguaP); material.clearcoatRoughness = mix(0.26, material.clearcoatRoughness, aguaP);");
   };
-  mat.customProgramCacheKey = () => "prancha-acab"; return mat;
+  mat.customProgramCacheKey = () => "prancha-acab2"; return mat;
 }
 function montarPrancha(grupo, c = cfgPrancha) {
   for (const o of [...grupo.children]) { grupo.remove(o); o.geometry?.dispose(); if (o.material?.map) o.material.map.dispose(); o.material?.dispose(); }
@@ -3915,7 +4109,7 @@ function calcularPose(t) {
   // em pé (base x = frente da prancha, z = peito)
   // joelhos: "ag" vem da mola (comprime na curva/bomba e estende com rebote); negativo = bem esticado
   const g = -inc, gp = Math.max(g, 0), gn = Math.max(-g, 0);            // gp: curva pra cima (cavada/cutback) · gn: curva pra baixo (batida)
-  const pb = Math.sin(pose.faseB) * bo;                                   // ciclo da bomba: braços acompanham o sobe e desce
+  const kBm = (pose.bmb || 0) * bo, exB = pose.ext || 0, pb = Math.sin(pose.faseB) * bo * (1 - kBm);                                   // ciclo da bomba: braços acompanham o sobe e desce
   const vida = Math.sin(t * 1.7) * 0.025;                                 // balanço leve pra nunca ficar "duro"
   const tb = pose.tubo || 0;                                              // postura de tubo: compacto, quadril baixo, peito pra frente e cabeça olhando a saída
   // postura de atleta: quadril BAIXO, joelhos dobrados, peito projetado por cima dos pés (nada de ficar em pé "esticado")
@@ -3933,6 +4127,8 @@ function calcularPose(t) {
     const dy = -(ag - 0.55) * 0.36;
     sMaoF.lerp(_aux3.copy(KP.hF).setY(KP.hF.y + dy + pb * 0.12 + vida), kw); sMaoT.lerp(_aux3.copy(KP.hT).setY(KP.hT.y + dy + pb * 0.1 - vida), kw);
   }
+  if (kBm > 0.01) { const s = kBm * (1 - d) * (1 - tb);                     // bombeando: os braços sobem com a extensão e descem com a compressão
+    sMaoF.y += s * lerp(-0.1, 0.2, exB); sMaoF.x += s * lerp(0.05, -0.14, exB); sMaoT.y += s * lerp(-0.08, 0.28, exB); sMaoT.x += s * lerp(-0.08, 0.1, exB); }
   if (fd > 0.01) { sMaoF.y -= 0.16 * fd; sMaoF.x += 0.06 * fd; sMaoT.lerp(_aux3.set(-0.34, 0.2, sf.x !== undefined && onda.dir < 0 ? 0.5 : -0.34), 0.7 * fd); }   // mão de trás quase na água
   sMaoT.lerp(V3(-0.02, 0.14, 0.27), pose.grab); sMaoF.lerp(V3(0.55, 1.15, 0.45), pose.grab);
   if (tb > 0.01) sMaoF.lerp(V3(0.78, 0.62, 0.42), tb * 0.75);           // no tubo: braço da frente aponta a saída, baixo   // grab: segura a borda da prancha no ar
@@ -4373,7 +4569,7 @@ function texturaTinta() {                               // só a tinta da tatuag
   g.lineWidth = 2.5; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(rnd(0, 256), 0); g.bezierCurveTo(rnd(0, 256), 80, rnd(0, 256), 170, rnd(0, 256), 256); g.stroke(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
-const U_MOLHADO = { value: 1 }, U_VENTO = { value: 0 };
+const U_MOLHADO = { value: 1 }, U_MOLHADO_N = { value: 0.8 }, U_VENTO = { value: 0 };   // N = os outros surfistas: vivem dentro d'água
 function vestirWill(mat, malha) {
   // posição de "repouso" (pose T) de cada vértice: decide onde é lycra, bermuda, pele e tatuagem
   const pos = malha.geometry.attributes.position, bind = new Float32Array(pos.count * 3), v = V3();
@@ -5167,7 +5363,63 @@ const rGeo = new THREE.BufferGeometry(); rGeo.setIndex(rIdx);
 rGeo.setAttribute("position", new THREE.BufferAttribute(rPos, 3)); rGeo.setAttribute("color", new THREE.BufferAttribute(rCor, 4)); rGeo.setAttribute("uv", new THREE.BufferAttribute(rUV, 2));
 const rastroMesh = new THREE.Mesh(rGeo, espumaFina(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaMap: texEspuma, fog: true })));
 rastroMesh.frustumCulled = false; scene.add(rastroMesh);
+/* 10) RISCO DA PRANCHA: dois fios de espuma, um de cada borda, com o sulco liso no meio. O fio do lado da borda cravada é mais forte. Ele sobe devagar com a água da parede, abre em renda e some */
+const rAt = new Float32Array(RASTRO * 3 * 4), rFo = new Float32Array(RASTRO * 3), riGeo = new THREE.BufferGeometry(); riGeo.setIndex(rIdx);
+riGeo.setAttribute("position", new THREE.BufferAttribute(rPos, 3)); riGeo.setAttribute("uv", new THREE.BufferAttribute(rUV, 2)); riGeo.setAttribute("aT", new THREE.BufferAttribute(rAt, 4)); riGeo.setAttribute("aF", new THREE.BufferAttribute(rFo, 1));
+const riMat = new THREE.ShaderMaterial({
+  uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uEspuma: { value: null }, uLuz: { value: 1 }, uSolCor: { value: new THREE.Color() }, uFundo: { value: new THREE.Color() } }]),
+  transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6,
+  vertexShader: `attribute vec4 aT; attribute float aF; varying vec4 vT; varying float vF; varying vec2 vUv;
+    #include <fog_pars_vertex>
+    void main(){ vT = aT; vF = aF; vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
+      #include <fog_vertex>
+    }`,
+  fragmentShader: `uniform sampler2D uEspuma; uniform float uLuz; uniform vec3 uSolCor, uFundo; varying vec4 vT; varying float vF; varying vec2 vUv;
+    #include <fog_pars_fragment>
+    void main(){
+      float id = vT.y, e1 = texture2D(uEspuma, vUv).a, e2 = texture2D(uEspuma, vUv.yx * 2.7 + 0.31).a, l = vT.x + (e1 - 0.4) * 0.22 * (0.3 + id), al = abs(l);
+      float larg = mix(0.24, 0.55, sqrt(id)), lado = mix(vT.w, vT.z, smoothstep(-0.15, 0.15, l));
+      float fio = (1.0 - smoothstep(larg * 0.4, larg, abs(al - mix(0.62, 0.5, id)))) * lado, meio = (1.0 - smoothstep(0.1, 0.7, al)) * (0.22 + 0.3 * smoothstep(0.1, 0.4, id));
+      float k = clamp((fio + meio) * pow(1.0 - id, 1.15) * vF, 0.0, 1.0);
+      float cob = smoothstep(0.74 - k * 0.72, 0.98 - k * 0.6, e1 * 0.62 + e2 * 0.5) * smoothstep(0.02, 0.2, k); cob = max(cob, k * 0.45 * (1.0 - id)) * (1.0 - smoothstep(0.86, 1.0, abs(vT.x)));
+      float sulco = (1.0 - smoothstep(0.12, 0.5, al)) * (1.0 - smoothstep(0.0, 0.32, id)) * 0.34 * min(vF, 1.0), a = cob + sulco * (1.0 - cob); if (a < 0.01) discard;
+      vec3 br = mix(vec3(0.7, 0.81, 0.85), vec3(0.97, 0.99, 1.0), clamp(e1 * 0.6 + e2 * 0.6, 0.0, 1.0)) * mix(vec3(1.0), uSolCor, 0.25) * min(uLuz, 1.1) * 0.92;
+      gl_FragColor = vec4(mix(uFundo * 0.55, br, cob / max(a, 1e-3)), a);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      #include <fog_fragment>
+    }` });
+riMat.uniforms.uEspuma.value = texEspuma;
+const riscoMesh = new THREE.Mesh(riGeo, riMat); riscoMesh.frustumCulled = false; riscoMesh.visible = false; riscoMesh.renderOrder = 1; scene.add(riscoMesh);
+{ const luz = h => { riMat.uniforms.uLuz.value = 0.42 + 0.4 * h.solI + 0.3 * h.hemiI; riMat.uniforms.uSolCor.value.set(h.solCor); riMat.uniforms.uFundo.value.set(h.fundo); }; aoMudarHorario.push(luz); luz(climaAtual); }
+let riUid = -1, riSolto = true, riT = 0;
+function atualizarRisco() {
+  const VIDA = 6, PASSO = 0.42, dt = clamp(tempo - riT, 0, 0.1); riT = tempo;
+  if (riUid !== onda.uid) { riUid = onda.uid; rastro.length = 0; riSolto = true; }
+  if (estado === "surfando") {
+    const sobe = (sf.w || 0) >= 0 ? 1 : 0, c = Math.min(1.3, Math.abs(sf.giroCarve || 0)), novo = { x: sf.x - Math.cos(sf.th) * 0.85 * onda.dir, v: sf.v, s: clamp(sf.sp / 11, 0.3, 1.15), t: tempo, c, a: sf.rolo || riSolto ? 0 : 1, cima: sobe ? 0.75 + 0.5 * c : 0.62 - 0.35 * c, baixo: sobe ? 0.5 - 0.25 * c : 0.62 + 0.6 * c };
+    const ult = rastro[1];
+    if (riSolto || !rastro.length || !ult || Math.hypot(novo.x - ult.x, (novo.v - ult.v) * 6) > PASSO) rastro.unshift(novo); else rastro[0] = novo;
+    { const b = rastro[1], a = rastro[0]; a.d = b ? b.d + Math.hypot(a.x - b.x, (a.v - b.v) * 4) : 0; }                  // metros andados: a textura corre junto com o risco
+    riSolto = false;
+  } else { if (!riSolto && rastro.length) rastro[0].a = 0; riSolto = true; }   // voou ou caiu: o risco para ali e termina de sumir sozinho
+  while (rastro.length > RASTRO || (rastro.length && tempo - rastro[rastro.length - 1].t > VIDA)) rastro.pop();
+  const n = rastro.length, base = onda.z; riscoMesh.visible = n > 2; if (n < 3) return;
+  for (let i = 0; i < n; i++) { const r = rastro[i]; if (i > 1 && r.v > 0.03 && r.v < 0.97) r.v = Math.min(0.97, r.v + 0.035 * dt);
+    face(r.x, r.v); _rC[i * 6] = r.x; _rC[i * 6 + 1] = FA.y; _rC[i * 6 + 2] = base + FA.dz; _rC[i * 6 + 3] = -FA.tz; _rC[i * 6 + 4] = FA.ty; _rC[i * 6 + 5] = (1 - 0.8 * clamp((FA.c - 0.6) / 0.3, 0, 1) * clamp((FA.ty - 0.6) * 3, 0, 1)) * smoothstepJS(-9, -3, relFrente(r.x)); }   // dentro da espuma ninguém vê risco
+  let lx = 0, ly = 0, lz = 1;
+  for (let i = 0; i < RASTRO; i++) {
+    const j = Math.min(i, n - 1), r = rastro[j], c0 = j * 6, p = Math.max(j - 2, 0) * 6, q = Math.min(j + 2, n - 1) * 6, ny = _rC[c0 + 3], nz = _rC[c0 + 4], dx = _rC[p] - _rC[q], dy = _rC[p + 1] - _rC[q + 1], dz = _rC[p + 2] - _rC[q + 2];
+    let ax = dy * nz - dz * ny, ay = -dx * nz, az = dx * ny; const m = Math.hypot(ax, ay, az); if (m > 0.05) { const s = ay - az * 0.3 < 0 ? -1 : 1; lx = s * ax / m; ly = s * ay / m; lz = s * az / m; }   // o lado + é sempre o de cima da parede
+    const id = clamp((tempo - r.t) / VIDA, 0, 1), larg = (0.17 + 0.3 * id + 0.2 * r.c) * lerp(0.6, 1, clamp(i / 4, 0, 1)), fo = r.a * r.s * (0.85 + 0.45 * r.c) * clamp(i / 2, 0.35, 1) * _rC[c0 + 5];
+    for (let k = 0; k < 3; k++) { const s = 1 - k, b = i * 3 + k, o = b * 3;
+      rPos[o] = _rC[c0] + lx * larg * s; rPos[o + 1] = _rC[c0 + 1] + ly * larg * s + ny * 0.045; rPos[o + 2] = _rC[c0 + 2] + lz * larg * s + nz * 0.045;
+      rUV[b * 2] = r.d * 0.34; rUV[b * 2 + 1] = larg * s * 0.62 + 0.37; rAt[b * 4] = s; rAt[b * 4 + 1] = id; rAt[b * 4 + 2] = r.cima; rAt[b * 4 + 3] = r.baixo; rFo[b] = i < n ? fo : 0; }
+  }
+  for (const k in riGeo.attributes) riGeo.attributes[k].needsUpdate = true;
+}
 function atualizarRastro() {
+  if (TEC.on[10]) { rastroMesh.visible = false; atualizarRisco(); return; } riscoMesh.visible = false;
   if (estado !== "surfando") { rastroMesh.visible = false; rastro.length = 0; return; }
   rastroMesh.visible = true;
   const novo = { x: sf.x - Math.cos(sf.th) * 0.85 * onda.dir, v: sf.v, s: clamp(sf.sp / 12, 0.3, 1), t: tempo, c: Math.abs(sf.giroCarve || 0), a: sf.rolo ? 0 : 1 };
@@ -5529,7 +5781,7 @@ function atualizarSaida(dt) {
         lequeBurst(120, 0.7, onda.dir);
       }
     } else {
-      SAI.passou += dt; SAI.vy -= 9.8 * dt; SAI.vz = lerp(SAI.vz, -1.2, 1 - Math.exp(-2.2 * dt)); SAI.vx *= Math.exp(-1.2 * dt);
+      SAI.passou += dt; SAI.vy -= 9.8 * dt; SAI.vz = lerp(SAI.vz, -1.2, 1 - Math.exp(-4.5 * dt)); SAI.vx *= Math.exp(-1.2 * dt);
       sf.x += SAI.vx * dt; sf.z += SAI.vz * dt; sf.y += SAI.vy * dt; sf.sp = Math.max(1.5, sf.sp - 3 * dt);
       const d = sf.z - onda.z; superficie(sf.x, d); const yA = SP.y + marOndas(sf.x, sf.z, tempo);
       let ty = SP.ty, tz = SP.tz;
@@ -5543,8 +5795,10 @@ function atualizarSaida(dt) {
   } else {                                                                  // ESPUMA: reto pra praia
     let dF = 14 * larguraOnda(onda.esc); for (; dF > -4; dF -= 0.25) if (superficie(sf.x, dF).y > 0.28 * onda.altura) break;   // onde a frente da espuma está agora
     const some = suave((SAI.t - 2.3) / 1.4);                                // no fim ele deixa a espuma passar por baixo
-    const alvoD = dF + 0.55 - some * (dF + 9);
-    SAI.dz = lerp(SAI.dz, alvoD, 1 - Math.exp(-4.5 * dt)); sf.z = onda.z + SAI.dz;
+    // velocidade no MUNDO, sempre pra frente: com a espuma ele vai junto; depois a prancha só perde o embalo e a espuma passa por ele (antes ele era puxado pra trás da onda = dava ré)
+    if (SAI.t < 2.3) SAI.vz = lerp(SAI.vz, clamp(onda.vel + (dF + 0.55 - SAI.dz) * 4.5, onda.vel * 0.35, onda.vel + 5), 1 - Math.exp(-12 * dt));
+    else SAI.vz = lerp(SAI.vz, 0.5, 1 - Math.exp(-2.1 * dt));
+    sf.z += SAI.vz * dt; SAI.dz = sf.z - onda.z; sf.sp = Math.hypot(SAI.vz, SAI.vx);
     SAI.vx *= Math.exp(-1.6 * dt); sf.x += SAI.vx * dt;
     superficie(sf.x, SAI.dz); const tr = 1 - some;
     const yA = Math.max(SP.y, 0) + marOndas(sf.x, sf.z, tempo) * 0.6 + tr * (0.05 * Math.sin(tempo * 13) + 0.04 * Math.sin(tempo * 21));   // a espuma chacoalha a prancha
@@ -5564,7 +5818,8 @@ function atualizarSaida(dt) {
   pose.molaV += ((alvoMola - pose.mola) * 95 - pose.molaV * 10) * dt; pose.mola = clamp(pose.mola + pose.molaV * dt, -0.1, 1.1); pose.agacha = pose.mola;
   pose.inclina = lerp(pose.inclina, 0, 1 - Math.exp(-6 * dt)); pose.bomba = lerp(pose.bomba, 0, 1 - Math.exp(-8 * dt)); pose.mao = lerp(pose.mao, 0, 1 - Math.exp(-8 * dt)); pose.tubo = lerp(pose.tubo || 0, 0, 1 - Math.exp(-6 * dt));
 }
-function concluirSaida() { const a = SAI.args; estado = "surfando"; fimDaOnda(...a); surfista.visible = true; }
+function concluirSaida() { const a = SAI.args, r = Math.atan2(vF.x, vF.z), emb = SAI.vx * Math.sin(r) + SAI.vz * Math.cos(r); estado = "surfando"; fimDaOnda(...a); surfista.visible = true;
+  sf.rumo = r; sf.vRema = clamp(emb, 0, 1.5); sf.viraMar = true; sf.furou = true; }                                  // continua pra onde o bico estava e dá a volta pro mar com calma (antes a prancha virava de estalo). furou = esta onda já passou: não agarra ele de novo
 const saiDeitando = () => estado === "saindo" && (SAI.tipo === "crista" ? SAI.passou > 1.25 : SAI.t > 1.9);
 function sairDaOnda() {                                   // "kick out": sai por cima da onda
   const juncao = onda.bx2 !== SEM_JUNCAO, noBarril = sf.noTubo;
@@ -5645,7 +5900,7 @@ function fimDaOnda(completa, titulo, caiu = false) {
 }
 function voltarARemar() {
   estado = "remando"; surfista.visible = true; msg("");
-  Object.assign(sf, { floater: null, beta: 0, phi: 0, phiVis: 0, aLat: 0, pv: 0, perdeu: true, sprint: 0, rumo: Math.PI, vRema: 0, manobras: [], registro: [], tempoSurf: 0, distSurf: 0, topo: false, fundo: false, noTubo: false, tuboT: 0, aperto: 0, esmagado: false,
+  Object.assign(sf, { floater: null, beta: 0, phi: 0, phiVis: 0, aLat: 0, pv: 0, perdeu: true, sprint: 0, rumo: Math.PI, viraMar: false, vRema: 0, manobras: [], registro: [], tempoSurf: 0, distSurf: 0, topo: false, fundo: false, noTubo: false, tuboT: 0, aperto: 0, esmagado: false,
     cavadas: 0, batidas: 0, cutbacks: 0, cut: false, ult: {}, ar: null, empurrado: false, acimaT: 0, costas: false, giroCarve: 0, avisoOmbro: false, avisoEspuma: false, sentado: sentarOn });
   sf.z = Math.min(sf.z, 150); pose.grab = 0; sf.voo = null;
   $("remada").hidden = false; $("acao").textContent = "REMAR";
@@ -5665,6 +5920,7 @@ addEventListener("keydown", e => {
   if (e.code === "KeyB" && !e.repeat && NET && NET.on && !configAberta) vivoPronto();
   if (MAPA[e.code]) { tec[MAPA[e.code]] = true; e.preventDefault(); }
   if (e.code === "KeyP") pausar(!pausado);
+  if (e.code === "KeyV" && !e.repeat) abrirTec();
   if (e.code === "KeyC" && !e.repeat) trocarCamera();
   if ((e.code === "KeyX" || e.code === "ShiftLeft" || e.code === "ShiftRight") && !e.repeat) pedirManobra();
   if (e.code === "KeyJ" && !e.repeat) joelhinho();
@@ -5989,6 +6245,8 @@ function cortina(n, f, alt = 1) {
   _trjC.copy(vX).multiplyScalar(Math.cos(sf.th)).addScaledVector(vU, Math.sin(sf.th));
   _latC.copy(vX).multiplyScalar(-Math.sin(sf.th)).addScaledVector(vU, Math.cos(sf.th)).multiplyScalar(s);      // pra fora do arco
   const lz = s * -onda.dir;                                           // esse mesmo lado, visto da prancha
+  sujarParede(sf.x, sf.v, clamp(0.3 + f * 0.75, 0, 1));
+  if (TEC.on[9]) n *= clamp(sf.sp / 7.5, 0.35, 1.8);                   // 9) quanto mais rápido, mais água sai
   if (f > 0.3) { _cC.set(FIS.rabetaX * 0.72, 0.02, lz * 0.19).applyQuaternion(qPrW).add(surfista.position); LAMINA.coluna(_cC, _latC, _trjC, _vNF, 1.02 * f * Math.max(sf.sp, 5), alt, smoothstepJS(0.3, 0.75, f), lz, onda.vel * 0.85); }
   n = Math.round(n * 0.5 * DENS);                                            // o lençol faz o corpo do leque; as gotas são o que sobra dele
   for (let k = 0; k < n; k++) {
@@ -6048,6 +6306,18 @@ function linhaDoCutback() {
   const T = clamp((rel - lerp(5, 20, oco)) / (sf.sp * 0.9 + onda.peel * 0.8), 0.2, 0.7), sobe = Math.asin(clamp(falta / (T * Math.max(sf.sp, 3)), 0.22, 0.8));
   let d = Math.PI - sobe - sf.th; d = Math.atan2(Math.sin(d), Math.cos(d)); if (d > 1.2) d -= 2 * Math.PI;             // nunca desfaz o arco pelo outro lado
   return clamp(d * 2.4, -3.4, 2.4);
+}
+/* ---------- BOMBEAR (comprime, estica, solta, repete) ----------
+   Segurando ↑ sem seta, a prancha desenha um S na parede: agachado ele crava a borda embaixo, estica as pernas subindo e solta o peso na descida.
+   O corpo segue a PRANCHA (se ela está subindo ou descendo), não um relógio. No tubo, com seta ou em manobra, nada disso entra. */
+function linhaDaBomba(dt, sentido, zonaLip) {
+  const vale = tec.bomba && !BB && !sentido && !sf.noTubo && !zonaLip && !sf.costas && !sf.rebate && !sf.guia && !sf.bico && sf.sp > 3.5 && sf.v > 0.06 && sf.v < 0.92 && Math.abs(sf.bordaIn) < 0.35 && Math.cos(sf.th) > 0.3;
+  const k0 = sf.bmbK || 0; if (vale && k0 < 0.02) sf.bmbF = sf.v > 0.5 ? Math.PI : 0;              // começa descendo se está alto, subindo se está baixo
+  sf.bmbK = vale ? Math.min(1, k0 + 3 * dt) : Math.max(0, k0 - 5 * dt); if (sf.bmbK <= 0) { sf.bmbW = 0; return; }
+  const W = 4.7, rel = (sf.x - onda.bx) * onda.dir, A = clamp(0.17 * W * FA.len / Math.max(sf.sp, 4), 0.24, 0.5) * lerp(0.6, 1, smoothstepJS(3, 10, rel));   // com a espuma colada, o S fica mais aberto pra não perder terreno
+  sf.bmbF = (sf.bmbF || 0) + W * dt; sf.bmbA = A;
+  const meio = clamp((0.5 - sf.v) * 0.9, -0.3, 0.3), th = meio + A * Math.sin(sf.bmbF);
+  sf.bmbW = A * W * Math.cos(sf.bmbF + 0.45) + (th - sf.th) * 4;
 }
 function rasgada() {
   const vt = vTrimOnda();
@@ -6202,6 +6472,8 @@ function atualizarSurfista(dt) {
     sf.sprint = Math.max(0, (sf.sprint || 0) - 1.1 * dt);
     const forte = 1 + sf.sprint;                                  // Espaço + seta deixa a remada até 2,6x mais rápida
     sf.rumo = sf.rumo || 0;
+    if (giro || sf.duck > 0) sf.viraMar = false;
+    if (sf.viraMar) { const dM = Math.atan2(Math.sin(Math.PI - sf.rumo), Math.cos(Math.PI - sf.rumo)), lado = Math.abs(dM) > 2.9 ? -D : Math.sign(dM); sf.rumo += lado * Math.min(Math.abs(dM), clamp(Math.abs(dM) * 2.4, 0.3, 1.9) * dt); if (Math.abs(dM) < 0.03) sf.viraMar = false; }
     if (giro) sf.rumo += giro * (2.3 - Math.min(1, Math.abs(sf.vRema || 0) / 4) * 0.8) * (sf.sentado ? 0.6 : 1) * dt;   // sentado gira com as pernas, mais devagar   // parado gira mais rápido
     else if (!sf.perdeu && d > 0 && d < 34) {                     // a onda vem chegando: o Will vira o bico pra praia sozinho
       let dr0 = -sf.rumo; dr0 = Math.atan2(Math.sin(dr0), Math.cos(dr0));
@@ -6418,7 +6690,7 @@ function atualizarSurfista(dt) {
       if (sf.costas) sf.rasg = null;
       const gN = 9.8 * (0.55 + 0.45 * Math.cos(FA.ang)), velC = Math.max(sf.sp, 2.5), sentCos = Math.cos(sf.th) >= 0 ? 1 : -1;
       let phiDem = sf.bordaIn * PHI_MAX * 0.82;                              // quanto ele deita a prancha (o que você pediu segurando a seta)
-      if (tec.bomba && !sentido && !sf.noTubo && sf.sp > 3 && sf.v > 0.12) phiDem += Math.cos(pose.faseB) * 0.22;   // bombando: um S leve na parede
+      if (BB && tec.bomba && !sentido && !sf.noTubo && sf.sp > 3 && sf.v > 0.12) phiDem += Math.cos(pose.faseB) * 0.22;   // bodyboard: um S leve na parede
       let wAlvo = Math.tan(clamp(phiDem, -1.45, 1.45)) * gN / velC;
       // a CRISTA devolve: lá em cima, sem forçar pra parede, o lip empurra o bico de volta pra onda (ajuda, mas você ainda tem que virar)
       const kLip = smoothstepJS(0.84, 1.0, sf.v) * (0.55 + 0.45 * FA.c);
@@ -6433,12 +6705,13 @@ function atualizarSurfista(dt) {
         const peso = Math.min(1, 1 - Math.abs(sf.bordaIn) * 1.4);               // logo que solta a seta a curva ainda termina; depois ela entra na linha
         if (peso > 0) wAlvo += (clamp(((zonaTubo ? 0.5 : 0.55) - sf.v) * 0.9, -0.35, 0.35) - sf.th) * (zonaTubo ? 1.6 : 2.0) * peso;
       }
+      linhaDaBomba(dt, sentido, zonaLip); if (sf.bmbK > 0.001) wAlvo = lerp(wAlvo, sf.bmbW, sf.bmbK);
       // virou pra espuma: a prancha fecha o arco e SOBE de volta até o lip que ficou atrás (lá ela bate e desce de novo). A outra seta volta antes
       const autoCut = sf.costas && !sf.cutVolta && sentido <= 0;
       if (autoCut) wAlvo = linhaDoCutback();
       curvaBorda(wAlvo, dt, sentido !== 0 || autoCut);
       sf.giroCarve = clamp(sf.phiVis / PHI_MAX, -1, 1);
-      if (!sf.costas) rasgada();
+      if (sf.bmbK > 0.3) sf.rasg = null; else if (!sf.costas) rasgada();
       if (snap && sf.sp > 0.75 * vTrimOnda()) for (let k = 0; k < 5; k++) emitir(sf.x - vF.x * 0.8, sf.y + 0.3, sf.z - 0.4, rnd(-1.5, 1.5) - vF.x * 3, rnd(4, 8), rnd(-2.5, -0.5), 1.6);   // leque de água do snap
       // BORDA ENTERRADA: deitou mais do que a velocidade segura (devagar e com borda demais) = a borda afunda e você cai
       const sobra = Math.abs(phiDem) - Math.abs(sf.phiVis);
@@ -6482,7 +6755,8 @@ function atualizarSurfista(dt) {
     if (sf.costas) acc += 0.8 * Math.max(forca, 0.45);           // borda cravada no carve: a prancha conserva a velocidade
     // VELOCIDADE REAL: cada tamanho de onda tem um limite (meio metro ≈ 30 km/h · 2 metros ≈ 50 km/h)
     // RITMO DA BOMBA: comprimir em cima e soltar o peso na descida vira velocidade de verdade (só segurar ↑ em linha reta rende menos)
-    { const bom = tec.bomba && !sf.noTubo && sf.v > 0.12 && Math.sin(sf.th) < -0.12; sf.ritmo = clamp((sf.ritmo || 0) + (bom ? 3.2 : -0.45) * dt, 0, 1); }
+    { const bom = tec.bomba && !((sf.bmbK || 0) > 0.3) && !sf.noTubo && sf.v > 0.12 && Math.sin(sf.th) < -0.12;   // o S automático não conta: só quem desce a parede por conta própria (a velocidade de segurar ↑ fica como era)
+      sf.ritmo = clamp((sf.ritmo || 0) + (bom ? 3.2 : -0.45) * dt, 0, 1); }
     const vMax = vTrimOnda() * 1.4 + (sf.noTubo ? 2.6 : 1.3 * sf.ritmo), folga = 0.2 + 0.8 * clamp(1 - sf.sp / vMax, 0, 1);
     if (drive && sf.w > 0.6) acc += (1.2 + 0.07 * Math.abs(sf.aLat || 0)) * Math.max(forca, 0.4) * folga;   // cavada: sai mais rápido do que entrou (sensores na prancha: 9,2 → 11,5 m/s)  // cavada bem feita: a base da onda devolve velocidade
     if (tec.bomba && (sf.v > 0.15 || sf.noTubo)) acc += (sf.noTubo ? 5.5 : 2.6 * 1) * Math.max(forca, 0.15) * folga;   // bombar DESCENDO a parede rende mais (comprime lá em cima, solta o peso na descida)   // no tubo: peso no pé da frente   // bombar rende menos quando já está rápido
@@ -6678,7 +6952,7 @@ function atualizarSurfista(dt) {
     let ergue = 0;
     { _nAux.copy(vN).applyAxisAngle(vF, -rolPr * DIR * 0.8); const y0 = _nAux.y;
       if (y0 < 0.72) { const yP = _nAux.clone().applyAxisAngle(vF, 0.3).y, s = yP > y0 ? 1 : -1; ergue = s * Math.min(0.75, (0.72 - y0) * 1.3); } }
-    eq.ent = { inc: -rolPr * DIR * 0.75, lead, tau: 0.55 * lead, ergue, mu: (tec.freia ? 0.2 : 0) - (tec.bomba ? 0.12 : 0) - (sf.noTubo ? 0.06 : 0) + 0.1 * Math.min(1, Math.abs(sf.bordaIn)) * (sf.v < 0.5 ? 1 : -0.6), espuma: (sf.x - onda.bx) * onda.dir < 3 || sf.v < -0.05 };
+    eq.ent = { inc: -rolPr * DIR * 0.75, lead, tau: 0.55 * lead, ergue, mu: (tec.freia ? 0.2 : 0) - (tec.bomba ? lerp(0.12, lerp(0.14, -0.1, pose.ext || 0), sf.bmbK || 0) : 0) - (sf.noTubo ? 0.06 : 0) + 0.1 * Math.min(1, Math.abs(sf.bordaIn)) * (sf.v < 0.5 ? 1 : -0.6), espuma: (sf.x - onda.bx) * onda.dir < 3 || sf.v < -0.05 };
     // EFEITO MOLA: a força da curva dobra os joelhos; ao soltar, ele estende com um pequeno rebote.
     // Na bomba: comprime e estende no ritmo, empurrando a prancha.
     const curvaG = Math.abs(giroAnim) * clamp(sf.sp / 11, 0.3, 1.3);
@@ -6689,12 +6963,13 @@ function atualizarSurfista(dt) {
     const sobLip = onda.quebrou && FA.c > 0.85 && (sf.x - onda.bx) * onda.dir < ZONA_TUBO + 4;
     { // FASE DA MANOBRA → pose-chave
       const ws = onda.dir < 0 ? 1 : -1, wr = (sf.w || 0) * (Math.cos(sf.th) >= 0 ? 1 : -1);   // wr > 0: o bico está subindo
-      const virandoBaixo = wr < -0.4 && sf.v > 0.6;
+      const bmb = (sf.bmbK || 0) > 0.3, virandoBaixo = !bmb && wr < -0.4 && sf.v > 0.6;
       if (sf.batida || virandoBaixo) KP.tSaida = 0.55; else KP.tSaida = Math.max(0, KP.tSaida - dt);
       let fase = "base", k = 0;
       if (sf.costas || sf.rebate) { fase = "cutback"; k = 1; }
       else if (sf.batida || virandoBaixo) { fase = "batida"; k = sf.batida ? 1 : smoothstepJS(0.4, 1.4, -wr); }
       else if (KP.tSaida > 0) { fase = "saida"; k = Math.min(1, KP.tSaida / 0.3); }
+      else if (bmb) { /* bombeando: postura de base, quem manda é o sobe e desce */ }
       else if (wr > 0.4 && sf.v < 0.55) { fase = "cavada"; k = smoothstepJS(0.4, 1.6, wr); }
       else if (Math.sin(sf.th) > 0.3 && sf.v > 0.35) { fase = "subida"; k = smoothstepJS(0.3, 0.85, Math.sin(sf.th)); }
       // a curva em andamento: quanto dela já foi (0…1) escolhe a pose
@@ -6708,7 +6983,7 @@ function atualizarSurfista(dt) {
       }
       else if (!sf.noTubo && Math.sin(sf.th) < 0 && Math.cos(sf.th) < 0.45 && sf.w < -0.5) lin = { nome: "cutback", q: 0.4 * clamp((1 - Math.cos(sf.th)) / 1.95, 0, 1), dentro: DIR };   // a rasgada passou do ponto e virou cutback: segue o arco, sem voltar pra pose neutra no meio
       else if (!sf.costas && !sf.noTubo && !sf.rebate && Math.cos(sf.th) > -0.2) {
-        const s = Math.abs(sf.w || 0) > 0.55 && sf.sp > 2.5 ? Math.sign(sf.w) : 0, tipo = s < 0 && sf.v > (sf.manTipo === "rasgada" ? 0.12 : 0.34) ? "rasgada" : s > 0 && sf.v < 0.62 && sf.th < 1.15 ? "cavada" : null;
+        const s = Math.abs(sf.w || 0) > 0.55 && sf.sp > 2.5 ? Math.sign(sf.w) : 0, tipo = bmb ? null : s < 0 && sf.v > (sf.manTipo === "rasgada" ? 0.12 : 0.34) ? "rasgada" : s > 0 && sf.v < 0.62 && sf.th < 1.15 ? "cavada" : null;
         if (tipo !== sf.manTipo) { sf.manT = (sf.manT || 0) + dt; if (tipo ? sf.manT > 0.04 : sf.manT > 0.1) { sf.manTipo = tipo; sf.manTh = sf.th; sf.manQ = 0; sf.manT = 0; } } else sf.manT = 0;
         if (sf.manTipo) {
           const fimTh = sf.manTipo === "cavada" ? 1.05 : -0.95, giroTot = fimTh - sf.manTh;
@@ -6741,12 +7016,16 @@ function atualizarSurfista(dt) {
       if (sf.v > 0.02 && sf.v < 0.97 && sf.sp > 3) { const p = surfista.localToWorld(_pL.set(FIS.rabetaX * 0.8, 0.02, rnd(-0.12, 0.12)));
         if (Math.random() < dt * 40) emitir(p.x, p.y + 0.03, p.z, rnd(-0.5, 0.5), rnd(0.5, 1.7), onda.vel * 0.97 + rnd(-0.4, 0.4), 0.45, rnd(0.02, 0.05)); }   // gotinhas atrás da quilha (antes era uma coluna de névoa)
     }
+    // COMPRIME e ESTICA com a prancha: agachado na descida e na base, quase em pé (braços altos) enquanto ela sobe
+    if (sf.batida || sf.spin || sf.rolo || sf.floater || sf.tDrop < 0.35) sf.bmbK = 0;          // manobra começou: larga o bombeio na hora
+    const kB = sf.bmbK || 0; pose.bmb = kB; pose.ext = lerp(pose.ext || 0, kB > 0.01 ? smoothstepJS(0.05, 0.85, sf.th / (sf.bmbA || 0.4)) : 0, 1 - Math.exp(-14 * dt));
     if (tec.bomba) { pose.faseB += dt * (6.5 + sf.sp * 0.12); alvoMola += sf.noTubo ? 0.04 : Math.abs(giroAnim) > 0.25 ? 0.22 : 0.12 + clamp((0.55 - sf.v) * 0.9, -0.35, 0.4); }   // embaixo comprime, em cima estende · com curva: drive (só comprime)
+    if (kB > 0) alvoMola = lerp(alvoMola, lerp(0.98, -0.12, pose.ext), kB);
     if (sf.tDrop < 0.35) alvoMola = 0.75;                                 // acabou de levantar: absorve o drop
     alvoMola = clamp(alvoMola, -0.15, 1.1);
     pose.tubo = lerp(pose.tubo || 0, sf.noTubo ? 1 : sobLip ? 0.45 : 0, 1 - Math.exp(-5 * dt));
     alvoMola += 0.05 * (sf.trepida || 0);                      // os joelhos trabalham como amortecedor
-    pose.molaV += ((alvoMola - pose.mola) * lerp(95, 230, KP.kT) - pose.molaV * lerp(8.5, 21, KP.kT)) * dt;
+    pose.molaV += ((alvoMola - pose.mola) * lerp(95, 230, Math.max(KP.kT, kB)) - pose.molaV * lerp(8.5, 21, Math.max(KP.kT, kB))) * dt;
     pose.mola = clamp(pose.mola + pose.molaV * dt, -0.18, 1.1);
     pose.agacha = pose.mola;
     pose.inclina = lerp(pose.inclina, -giroAnim * DIR, 1 - Math.exp(-6 * dt));
@@ -7520,7 +7799,8 @@ function cameraSegue(dt) {
     const p = surfista.position, D = onda.dir, cr = SAI.tipo === "crista", u = cr ? suave((SAI.ar ? 0.35 + SAI.passou * 0.6 : SAI.t * 0.5)) : 0;
     const topo = Math.max(p.y, onda.altura * FACE_POR_ESC * 0.9 * (cr ? 1 - suave(SAI.passou / 1.6) : 0.35));
     if (cr) { dPos.set(p.x - D * lerp(3.6, 4.4, u), topo + 1.7, p.z + lerp(1.6, -1.6, u)); dAlvo.set(p.x + D * 2.2, p.y + 0.6, p.z + lerp(-0.6, 1.4, u)); }   // atrás e acima: dá pra ver a onda indo embora pra praia
-    else { dPos.set(p.x - D * 3.4, p.y + 1.9, p.z + 4.2); dAlvo.set(p.x + D * 0.4, p.y + 0.6, p.z - 0.8); }                                                     // de frente: ele vindo com a espuma atrás
+    else { dPos.set(p.x - D * 3.4, p.y + 1.9, p.z + 4.2); dAlvo.set(p.x + D * 0.4, p.y + 0.6, p.z - 0.8);
+      let hE = 0; for (let k = 0; k <= 5; k++) { const q = k / 5; hE = Math.max(hE, superficie(lerp(p.x, camPos.x, q), lerp(p.z, camPos.z, q) - 0.8 - onda.z).y); } dPos.y = Math.max(dPos.y, hE + 1.7); }   // a espuma passa por baixo da câmera, sem tapar ele                                                     // de frente: ele vindo com a espuma atrás
     camPos.lerp(dPos, 1 - Math.exp(-4.5 * dt)); camAlvo.lerp(dAlvo, 1 - Math.exp(-5 * dt));
     camera.position.copy(camPos); camera.lookAt(camAlvo); cameraForaDagua(); dinamicaCamera(dt); return;
   }
@@ -8040,14 +8320,19 @@ const GLSL_TECIDO = `
                mix(mix(hT3(i + vec3(0,0,1)), hT3(i + vec3(1,0,1)), f.x), mix(hT3(i + vec3(0,1,1)), hT3(i + vec3(1,1,1)), f.x), f.y), f.z); }
   // dobras de pano: vales compridos e tortos, mais fundos perto da cintura e da axila
   float dobras(vec3 p) { vec3 q = p + 0.05 * vec3(nT3(p * 9.0), nT3(p * 9.0 + 7.0), nT3(p * 9.0 + 13.0));
-    float a = abs(nT3(vec3(q.x * 9.0 + q.y * 7.0, q.y * 26.0 - q.x * 12.0, q.z * 9.0)) * 2.0 - 1.0), b = nT3(q * vec3(24.0, 40.0, 24.0)); return (1.0 - a) * 0.75 + b * 0.25; }`;
+    float a = abs(nT3(vec3(q.x * 9.0 + q.y * 7.0, q.y * 26.0 - q.x * 12.0, q.z * 9.0)) * 2.0 - 1.0), b = nT3(q * vec3(24.0, 40.0, 24.0)); return (1.0 - a) * 0.75 + b * 0.25; }
+  // 11) MAPA DE MOLHADO: quanta água sobrou neste ponto. Seca de cima pra baixo e em manchas; o pano segura mais que a pele
+  float aguaEm(vec3 p, float w, float alto, float segura) { float n = nT3(p * vec3(11.0, 5.0, 11.0)) * 0.65 + nT3(p * vec3(37.0, 15.0, 37.0)) * 0.35;
+    float lim = clamp((0.3 + 0.42 * alto + (n - 0.5) * 0.75) * (1.0 - segura), 0.13, 0.88); return smoothstep(lim - 0.12, lim + 0.12, w); }
+  // fios de água escorrendo pela pele
+  float fiosAgua(vec3 p, float t) { float a = nT3(vec3(p.x * 34.0 + nT3(p * 12.0) * 2.2, p.y * 5.0 + t, p.z * 34.0)); return smoothstep(0.1, 0.0, abs(a - 0.5)); }`;
 function vestirNPC(mat, M, L) {
   const u = {
     uCorTop: { value: new THREE.Color(L.corTop || 0) }, uCorManga: { value: new THREE.Color(L.corManga ?? (L.corTop || 0)) }, uCorB: { value: new THREE.Color(L.corBaixo) }, uCorB2: { value: new THREE.Color(L.corBaixo2) },
     uTom: { value: L.tom }, uLycra: { value: L.top === "lycra" ? 1 : 0 }, uBiq: { value: L.top === "biquini" ? 1 : 0 }, uBerm: { value: L.baixo === "bermuda" ? 1 : 0 },
     uMagro: { value: L.magro ?? (L.tipo === "m" ? 1 : 0.4) }, uBarriga: { value: L.barriga || 0 }, uSuave: { value: L.magro === 0 ? 0 : 1 }, uFaixa: { value: L.faixaTricolor ? 1 : 0 }, uPelo: { value: L.pelo ? 1 : 0 }, uZT: { value: M.zT }, uYBr: { value: M.yBr }, uZBr: { value: M.zBr }, uWtoL: { value: M.wToL }, uYP: { value: M.yP }, uYN: { value: M.yN },
     uYC: { value: M.yC }, uYG: { value: M.yG }, uYB: { value: L.baixo === "bermuda" ? M.yJoe + 0.07 : M.yP - 0.075 }, uYPe: { value: M.yPeito },
-    uSX: { value: M.sx }, uAY: { value: M.ay }, uManga: { value: L.manga === "longa" ? M.xMao - 0.03 : L.manga === "regata" ? M.sx * 0.85 : (M.sx + M.xCot) / 2 }, uMolhado: U_MOLHADO, uVento: U_VENTO,
+    uSX: { value: M.sx }, uAY: { value: M.ay }, uManga: { value: L.manga === "longa" ? M.xMao - 0.03 : L.manga === "regata" ? M.sx * 0.85 : (M.sx + M.xCot) / 2 }, uMolhado: L.id === JOG.id ? U_MOLHADO : U_MOLHADO_N, uT11: TEC.u[11], uVento: U_VENTO,
   };
   const regioes = `
       float ax = abs(vB.x);
@@ -8070,7 +8355,7 @@ function vestirNPC(mat, M, L) {
   if (rb) { u.uCorBarba.value.set(L.look.corBarba ?? L.corBarba ?? L.corCab); u.uTom.value = 1; }
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
-    const decl = (rb ? "uniform float uCareca; uniform float uLiso; uniform vec2 uTesta; uniform vec3 uCorBig; uniform vec3 uOlho; uniform vec4 uOlhoP; uniform vec3 uCorCab; uniform vec3 uCorBarba; uniform float uYH; uniform float uBarba; uniform float uVolCab; uniform vec3 uPele; uniform float uPorte; uniform float uXM; uniform vec4 uFios; varying float vCab;\n" : "") + (fem ? "uniform float uSemCoq;\n" : "") + "uniform float uBx; uniform float uPelo; uniform float uVento; uniform vec3 uCorTop; uniform vec3 uCorManga; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado; uniform float uMagro; uniform float uBarriga; uniform float uSuave; uniform float uFaixa; uniform float uZT; uniform float uYBr; uniform float uZBr; uniform mat3 uWtoL; uniform float uYP; uniform float uYN;";
+    const decl = (rb ? "uniform float uCareca; uniform float uLiso; uniform vec2 uTesta; uniform vec3 uCorBig; uniform vec3 uOlho; uniform vec4 uOlhoP; uniform vec3 uCorCab; uniform vec3 uCorBarba; uniform float uYH; uniform float uBarba; uniform float uVolCab; uniform vec3 uPele; uniform float uPorte; uniform float uXM; uniform vec4 uFios; varying float vCab;\n" : "") + (fem ? "uniform float uSemCoq;\n" : "") + "uniform float uBx; uniform float uPelo; uniform float uVento; uniform vec3 uCorTop; uniform vec3 uCorManga; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado; uniform float uT11; uniform float uMagro; uniform float uBarriga; uniform float uSuave; uniform float uFaixa; uniform float uZT; uniform float uYBr; uniform float uZBr; uniform mat3 uWtoL; uniform float uYP; uniform float uYN;";
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBind; attribute vec3 aSuave; attribute vec3 aNS; varying vec3 vB;\n" + (rb ? "attribute float aCab;\n" : "") + (fem ? "attribute vec3 aCoqD;\n" : "") + decl + GLSL_TECIDO)
       .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
         objectNormal = normalize(mix(objectNormal, uWtoL * aNS, uSuave));`)
@@ -8098,14 +8383,16 @@ function vestirNPC(mat, M, L) {
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vB;\n" + decl + GLSL_TECIDO)
       .replace("#include <map_fragment>", `#include <map_fragment>
         ${regioes}
-        diffuseColor.rgb *= ${rb ? "uPele * vec3(0.97, 0.9, 0.84)" : "uTom * vec3(0.97, 0.9, 0.84)"};
+        float molPele = uMolhado, molPano = uMolhado, filete = 0.0;
+        if (uT11 > 0.5) { float altoM = clamp(vB.y / (uYG + 0.2), 0.0, 1.0); molPele = aguaEm(vB, uMolhado, altoM, 0.0); molPano = aguaEm(vB + 5.0, uMolhado, altoM, 0.45); filete = fiosAgua(vB, uVento * 0.12) * molPele * (1.0 - smoothstep(0.004, 0.016, length(fwidth(vB)))); }
+        diffuseColor.rgb *= ${rb ? "uPele * vec3(0.97, 0.9, 0.84)" : "uTom * vec3(0.97, 0.9, 0.84)"} * (1.0 - 0.1 * uT11 * molPele);
         ${rb ? `{ // CABELO e BARBA do dono do corpo
           vec3 q = vB - vec3(0.0, uYH, 0.0); float axq = abs(q.x);
           float fio = nT3(vec3(vB.x * 900.0, vB.y * 260.0, vB.z * 420.0)), tufo = nT3(vB * vec3(130.0, 60.0, 110.0));
           ${fem ? `{ vec3 c0 = texture2D(map, vMapUv).rgb; float l0 = dot(c0, vec3(0.3, 0.55, 0.15));
-            if (vMapUv.x < 0.5) { float bk = smoothstep(0.015, 0.07, c0.b - c0.g), flor = smoothstep(0.12, 0.45, c0.g); diffuseColor.rgb = mix(diffuseColor.rgb, mix(uCorTop * 0.85, uCorTop * 0.5 + 0.42, flor * 0.8) * (1.0 - 0.22 * uMolhado), bk); }
+            if (vMapUv.x < 0.5) { float bk = smoothstep(0.015, 0.07, c0.b - c0.g), flor = smoothstep(0.12, 0.45, c0.g); diffuseColor.rgb = mix(diffuseColor.rgb, mix(uCorTop * 0.85, uCorTop * 0.5 + 0.42, flor * 0.8) * (1.0 - 0.22 * molPele), bk); }
             else if (c0.b > c0.r * 1.04) diffuseColor.rgb = l0 * vec3(1.15, 0.62, 0.32);                       // olhos castanhos
-            diffuseColor.rgb = mix(diffuseColor.rgb, uCorCab * clamp(l0 / 0.2, 0.22, 2.3) * (1.0 - 0.25 * uMolhado), vCab); }
+            diffuseColor.rgb = mix(diffuseColor.rgb, uCorCab * clamp(l0 / 0.2, 0.22, 2.3) * (1.0 - 0.25 * molPele), vCab); }
           if (false)` : ""} diffuseColor.rgb = mix(diffuseColor.rgb, uCorCab * (0.55 + 0.7 * fio + 0.5 * tufo), vCab * 0.82 * (1.0 - uFios.z) * (1.0 - uCareca));
           if (uCareca > 0.0) { vec3 pT = textureLod(map, uTesta, 3.0).rgb * uPele * vec3(0.92, 0.81, 0.74); float lim = mix(0.03, uOlhoP.y - uYH + 0.052, smoothstep(-0.02, 0.06, q.z) * (1.0 - smoothstep(0.054, 0.066, axq))); lim = max(lim, mix(0.03, 0.112, smoothstep(0.0, 0.03, q.z)));     // cabeça raspada: pele da testa no lugar do cabelo da foto, com a sombra do fio por baixo
             float couro = smoothstep(lim, lim + 0.012, q.y), esc = 1.0 - smoothstep(0.62, 0.9, dot(diffuseColor.rgb, vec3(0.33)) / max(dot(pT, vec3(0.33)), 0.001)), cR = max(smoothstep(0.0, 0.2, vCab), couro * max(esc, smoothstep(0.02, 0.05, q.y - lim)));
@@ -8121,8 +8408,8 @@ function vestirNPC(mat, M, L) {
           diffuseColor.rgb = mix(diffuseColor.rgb, mix(uCorBarba, uCorBig, smoothstep(0.026, 0.036, q.y) * (1.0 - smoothstep(0.03, 0.045, axq))) * (0.5 + 0.8 * fio), bar * (0.76 + 0.18 * smoothstep(0.25, 0.65, fio)));
         }` : ""}
         vec3 corB = mix(uCorB, uCorB2, uBerm * step(0.72, fract(vB.y * 8.0 + vB.x * 1.5)));     // bermuda com listras
-        diffuseColor.rgb = mix(diffuseColor.rgb, corB * (1.0 - 0.35 * uMolhado), baixo);
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(uCorTop, uCorManga, braco) * 0.8 * (1.0 - 0.22 * uMolhado), max(lycra, biq));
+        diffuseColor.rgb = mix(diffuseColor.rgb, corB * (1.0 - mix(0.35, 0.45, uT11) * molPano), baixo);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(uCorTop, uCorManga, braco) * 0.8 * (1.0 - mix(0.22, 0.34, uT11) * molPano), max(lycra, biq));
         if (pelo > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.89, 0.86) * (0.62 + 0.4 * nT3(vB * 150.0) + 0.12 * nT3(vB * 420.0)), pelo);   // pelo branco felpudo
         {   // camisa de time tricolor: faixa horizontal vermelha, branca e preta no peito
           // na frente: vermelho em cima, filete branco, preto embaixo (como a camisa de verdade); atrás fica branca pro número
@@ -8131,30 +8418,34 @@ function vestirNPC(mat, M, L) {
           vec3 cF = fy > 0.025 ? vec3(0.80, 0.04, 0.07) : fy > 0.008 ? vec3(0.95) : vec3(0.03);
           // gola vermelha
           float gola = uFaixa * lycra * tronco * smoothstep(yGo - 0.022, yGo - 0.012, vB.y) * (1.0 - smoothstep(0.075, 0.09, abs(vB.x)));
-          diffuseColor.rgb = mix(diffuseColor.rgb, cF * (1.0 - 0.3 * uMolhado), fx);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.04, 0.07) * (1.0 - 0.3 * uMolhado), gola);
+          diffuseColor.rgb = mix(diffuseColor.rgb, cF * (1.0 - 0.3 * molPano), fx);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.04, 0.07) * (1.0 - 0.3 * molPano), gola);
         }   // manga pode ter outra cor (camiseta de competição por cima)
         { float yC1 = abs(vB.y - uYB - 0.014), cost = tronco * uBerm * (1.0 - smoothstep(0.0010, 0.0022, yC1)) * baixo; cost = max(cost, lycra * braco * (1.0 - smoothstep(0.0010, 0.0022, abs(ax - uManga + 0.016))));       // costura da barra e da manga
           float dt = 1.0 - smoothstep(0.0012, 0.005, length(fwidth(vB))); cost *= dt * step(0.35, fract((vB.x + vB.y + vB.z) * 190.0)); diffuseColor.rgb *= 1.0 - 0.4 * cost;
-          float molP = max(lycra, baixo) * uMolhado * smoothstep(0.42, 0.62, nT3(vB * 7.0 + 2.0) * 0.7 + nT3(vB * 19.0) * 0.3 + 0.22 * (uYN - vB.y));                                                                     // pano encharcado por partes: escurece, cola e mostra um pouco da pele
+          float molP = max(lycra, baixo) * molPano * smoothstep(0.42, 0.62, nT3(vB * 7.0 + 2.0) * 0.7 + nT3(vB * 19.0) * 0.3 + 0.22 * (uYN - vB.y));                                                                     // pano encharcado por partes: escurece, cola e mostra um pouco da pele
           float cl = dot(diffuseColor.rgb, vec3(0.33)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(0.72), vec3(0.93, 0.8, 0.74), smoothstep(0.35, 0.7, cl)), molP * 0.75);
           diffuseColor.rgb *= 1.0 - 0.09 * dt * max(lycra, baixo) * (0.5 + 0.5 * sin((vB.x + vB.z) * 2400.0) * sin(vB.y * 2400.0)); }
         { float panoC = max(lycra, baixo); if (panoC > 0.01) { float dC = dobras(vB + vec3(0.0, 0.0, uVento * 0.02)); diffuseColor.rgb *= mix(1.0, 0.66 + 0.4 * smoothstep(0.2, 0.8, dC), panoC); } }   // sombra no fundo das dobras`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
         { float pano = max(max(lycra, baixo), biq); ${rb ? "normal = normalize(mix(normal, nonPerturbedNormal, pano * 0.9));" : ""} float pertoT = 1.0 - smoothstep(0.006, 0.03, length(fwidth(vB)));
-          float hP = pano > 0.01 ? (dobras(vB + vec3(0.0, 0.0, uVento * 0.02)) * 0.016 + nT3(vB * 62.0) * 0.0016) * pano : nT3(vB * 420.0) * 0.00035 + nT3(vB * 60.0) * 0.0009 + uMolhado * 0.0005 * smoothstep(0.74, 0.86, nT3(vB * 300.0))${rb ? " * (1.0 - vCab)" : ""};
+          float hP = pano > 0.01 ? (dobras(vB + vec3(0.0, 0.0, uVento * 0.02)) * 0.016 + nT3(vB * 62.0) * 0.0016) * pano : nT3(vB * 420.0) * 0.00035 + nT3(vB * 60.0) * 0.0009 + molPele * (0.0005 - 0.0001 * uT11) * smoothstep(0.74, 0.86, nT3(vB * 300.0)) + uT11 * molPele * 0.00025 * filete${rb ? " * (1.0 - vCab)" : ""};
           hP *= pertoT; vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition), R1 = cross(sY, normal), R2 = cross(normal, sX); float dT = dot(sX, R1) * faceDirection;
           vec3 gT = sign(dT) * (dFdx(hP) * R1 + dFdy(hP) * R2); normal = normalize(abs(dT) * normal - gT); }`)
+      .replace("#include <lights_physical_fragment>", `#include <lights_physical_fragment>
+        material.specularColor *= 1.0 + uT11 * mix(molPele * (1.3 + 0.8 * filete), molPano * 0.35, 1.0 - pel);   // a película de água reflete mais que a pele ou o pano secos`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         { float peleS = (1.0 - max(max(lycra, baixo), biq)), rim = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
           totalEmissiveRadiance += diffuseColor.rgb * vec3(0.30, 0.08, 0.04) * peleS * rim * rim * 0.5; }   // luz que atravessa a pele nas beiradas`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
         float pel = (1.0 - lycra) * (1.0 - baixo) * (1.0 - biq);
-        roughnessFactor = ${rb ? "mix(clamp(roughnessFactor * mix(1.0, 0.78, uMolhado), 0.25, 1.0), mix(0.88, 0.5, uMolhado * smoothstep(0.42, 0.62, nT3(vB * 7.0 + 2.0) * 0.7 + nT3(vB * 19.0) * 0.3 + 0.22 * (uYN - vB.y))), 1.0 - pel); roughnessFactor = mix(roughnessFactor, mix(0.55, 0.34, uMolhado), vCab); roughnessFactor = mix(roughnessFactor, 0.12, pel * (1.0 - vCab) * uMolhado * 0.7 * smoothstep(0.74, 0.84, nT3(vB * 300.0)))" : "mix(roughnessFactor, mix(0.32, 0.5, 1.0 - pel), uMolhado)"};`);
+        roughnessFactor = ${rb ? "mix(clamp(roughnessFactor * mix(1.0, 0.78, uMolhado), 0.25, 1.0), mix(0.88, 0.5, uMolhado * smoothstep(0.42, 0.62, nT3(vB * 7.0 + 2.0) * 0.7 + nT3(vB * 19.0) * 0.3 + 0.22 * (uYN - vB.y))), 1.0 - pel); roughnessFactor = mix(roughnessFactor, mix(0.55, 0.34, uMolhado), vCab); roughnessFactor = mix(roughnessFactor, 0.12, pel * (1.0 - vCab) * uMolhado * 0.7 * smoothstep(0.74, 0.84, nT3(vB * 300.0)))" : "mix(roughnessFactor, mix(0.32, 0.5, 1.0 - pel), uMolhado)"};
+        if (uT11 > 0.5) { float rPele = mix(clamp(roughnessFactor, 0.5, 0.85), mix(0.3, 0.13, max(filete, smoothstep(0.74, 0.84, nT3(vB * 300.0)))), molPele), rPano = mix(0.92, mix(0.58, 0.46, lycra) + 0.12 * (nT3(vB * 23.0) - 0.5), molPano);   // seco = fosco; molhado = liso
+          roughnessFactor = mix(rPele, rPano, 1.0 - pel); ${rb ? "roughnessFactor = mix(roughnessFactor, mix(0.62, 0.27, molPele), vCab * pel);" : ""} }`);
   };
   const mg = L.magro ?? (L.tipo === "m" ? 1 : 0.4);
   if (mat.normalMap && !L.rb) mat.normalScale.multiplyScalar(0.3);    // o relevo de músculo (gomos, peitoral) some: pele e roupa lisas, de gente normal
-  mat.customProgramCacheKey = () => fem ? "npc-roupa-rbf4" : rb ? "npc-roupa-rb6" : "npc-roupa-2";
+  mat.customProgramCacheKey = () => fem ? "npc-roupa-rbf5" : rb ? "npc-roupa-rb7" : "npc-roupa-3";
   mat.needsUpdate = true;
 }
 async function carregarNPCs() {
@@ -8742,7 +9033,7 @@ let qualidade = QUALIDADES[localStorage.getItem("visurf3d-qualidade")] ? localSt
 function pegadorSombra(geo, ehOnda) {                        // recebe a sombra e se mexe igual à água (mesmo shader de ondas)
   const m = new THREE.ShadowMaterial({ color: 0x021c22, opacity: 0.44, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uTempo: materiaisAgua[0].uniforms.uTempo, uMarAmp: U_MAR_AMP, uSerieZ: U_SERIE_Z, uSerieA: U_SERIE_A });
+    Object.assign(sh.uniforms, { uTempo: materiaisAgua[0].uniforms.uTempo, uMarAmp: U_MAR_AMP, uT1: TEC.u[1], uSerieZ: U_SERIE_Z, uSerieA: U_SERIE_A });
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTempo;\n" + GLSL_ONDAS)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
         vec4 wpS = modelMatrix * vec4(transformed, 1.0); vec3 nS = normalize(mat3(modelMatrix) * objectNormal);
@@ -8796,8 +9087,14 @@ function atualizarUltra(dt) {
   blurV = lerp(blurV, alvoB, 1 - Math.exp(-3 * dt)); grade.uniforms.uBlur.value = blurV;
   // molhado: na água fica encharcado; de pé, o spray mantém úmido (nunca seca de vez)
   const naAgua = estado === "remando" || estado === "tomando" || estado === "caixote" || estado === "pegando";
-  U_MOLHADO.value = naAgua ? Math.min(1, U_MOLHADO.value + dt * 2) : Math.max(0.7, U_MOLHADO.value - dt * 0.03);
+  if (TEC.on[11]) {                                          // 11) encharca na água, no tubo, na chuva e com o próprio spray; de pé vai secando (o vento ajuda)
+    const chuvaM = 0.85 * Math.min(1, climaAtual.chuva * 1.4);
+    if (naAgua) U_MOLHADO.value = Math.min(1, U_MOLHADO.value + dt * 2);
+    else { U_MOLHADO.value -= U_MOLHADO.value * dt / 38 * (0.8 + 0.6 * climaAtual.vento); if (sf.noTubo) molhar(dt * 0.12); if (U_MOLHADO.value < chuvaM) molhar(dt * 0.2); U_MOLHADO.value = Math.max(0.12, U_MOLHADO.value); }
+    U_MOLHADO_N.value = 0.8;
+  } else { U_MOLHADO_N.value = U_MOLHADO.value = naAgua ? Math.min(1, U_MOLHADO.value + dt * 2) : Math.max(0.7, U_MOLHADO.value - dt * 0.03); }
 }
+function molhar(q) { U_MOLHADO.value = Math.min(1, U_MOLHADO.value + q); }
 const _comSombra = new WeakSet();
 function lancarSombraSeNovo(obj) {                            // o modelo do Will chega depois (gltf): marca uma vez quando aparecer
   const n = obj.children.length + (WILL.ok ? 1000 : 0);
@@ -8816,7 +9113,7 @@ function hud(dt) {
 }
 function passo(dt) {
   tempo += dt; U_COPA.value = tempo;
-  andarTrem(dt); atualizarOnda(dt); atualizarCampoEspuma(dt);
+  andarTrem(dt); atualizarOnda(dt); atualizarCampoEspuma(dt); atualizarParede(dt);
   atualizarLinhasSerie(); respirarMar(dt);
   { // aparelho lento: em vez de um passo grande, a prancha anda em passinhos (a curva e a batida saem iguais às de um aparelho rápido)
     const n = estado === "surfando" ? Math.max(1, Math.round(dt * 60)) : 1; atualizarSurfista(dt / n);
@@ -8829,7 +9126,7 @@ function passo(dt) {
   U_VENTO.value = (U_VENTO.value + dt * (estado === "surfando" ? 0.6 + sf.sp * 0.16 : 0.5)) % 1000;
   if (surfista.visible) aplicarPose(tempo);
   if (solta.on) { pranchaSolta(dt); superficie(sf.x, sf.z - onda.z); }
-  atualizarMalhaOnda(); ondaMesh.scale.y = Math.max(0.001, surgeOnda(onda.z)); desenharTrem();
+  atualizarReflexo(); espalharColunas(); atualizarMalhaOnda(); ondaMesh.scale.y = Math.max(0.001, surgeOnda(onda.z)); desenharTrem();
   atualizarRastro(); atualizarContato(dt);
   emitirOnda();
   atualizarRolo(dt);
@@ -9445,6 +9742,16 @@ function desenharCarreira() {
   $("btnFluidez").classList.toggle("ativo", FLUI.on);
   $("fpsAgora").textContent = `Baixa um pouco a nitidez quando o aparelho não dá conta. Agora: ${Math.round(FLUI.fps)} quadros por segundo, nitidez em ${Math.round(FLUI.esc * 100)}%`;
 }
+// PAINEL DAS TÉCNICAS: compara o antes e o depois com o jogo rodando
+function desenharTec() {
+  const p = $("painelTec"); if (p.hidden) return;
+  p.innerHTML = `<b>Técnicas<small id="tecFps"></small></b>` + Object.entries(TEC.nomes).map(([k, n]) => `<button data-tec="${k}" class="${TEC.on[k] ? "ativo" : ""}" aria-pressed="${TEC.on[k]}"><span>${k}. ${n}</span><span>${TEC.on[k] ? "Ligada" : "Antes"}</span></button>`).join("")
+    + `<div class="dupla"><button data-tec="tudo">Tudo novo</button><button data-tec="nada">Tudo antes</button></div><button data-tec="fechar">Fechar (V)</button>`;
+  p.querySelectorAll("button").forEach(b => b.onclick = () => { const k = b.dataset.tec; b.blur(); if (k === "fechar") return abrirTec(false); if (k === "tudo" || k === "nada") Object.keys(TEC.nomes).forEach(n => ligarTecnica(n, k === "tudo")); else ligarTecnica(k, !TEC.on[k]); desenharTec(); });
+}
+function abrirTec(v = $("painelTec").hidden) { $("painelTec").hidden = !v; desenharTec(); }
+setInterval(() => { const f = $("tecFps"); if (f && !$("painelTec").hidden) f.textContent = Math.round(FLUI.fps) + " fps"; }, 700);
+$("btnTec").addEventListener("click", () => { fecharConfig(); abrirTec(true); });
 $("btnFluidez").addEventListener("click", () => { FLUI.on = !FLUI.on; localStorage.setItem("visurf3d-fluidez", FLUI.on ? "1" : "0"); zerarFluidez(); aplicarEscala(1); desenharCarreira(); });
 
 /* =================== BATERIA CONTRA A GALERA: 5 minutos, você e mais 3, valem as 2 melhores notas =================== */
@@ -9608,7 +9915,7 @@ localStorage.setItem("visurf3d-visitou", "1");
 if (TOQUE && innerHeight > innerWidth) setTimeout(() => toast("📱 Deitado fica muito melhor", "#ffcc4d"), 5200);
 loop();
 
-window.visurf3d = { BAT, CAR, DESAFIOS, iniciarBateria, atualizarBateria, carreiraOnda, novaCarreira, lerControle, tirarFoto, fimDaOnda, get telaAberta() { return telaAberta; }, fecharTela, abrirTela, adTxt, FLUI, medirFluidez, aplicarEscala, BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, PRAIA, pessoas, RODAS, renderer, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
+window.visurf3d = { SOL, REFLETE, TEC, ligarTecnica, abrirTec, marOndas, alturaAgua, COL_X, ondaMesh, mar, BAT, CAR, DESAFIOS, iniciarBateria, atualizarBateria, carreiraOnda, novaCarreira, lerControle, tirarFoto, fimDaOnda, get telaAberta() { return telaAberta; }, fecharTela, abrirTela, adTxt, FLUI, medirFluidez, aplicarEscala, BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, PRAIA, pessoas, RODAS, renderer, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
   get fila() { return fila; }, get passadas() { return passadas; }, proximaOnda, rede: { ler: aplicarOndaRede, ser: netSerializarOnda, quadro: atualizarNET, VIVO, tick: vivoTick, pronto: vivoPronto, largar: vivoLargada, juiz: vivoSouJuiz },
   render: () => composer.render(), abrirConfig, fecharConfig, escolherCamera, get modoCam() { return modoCam; }, linhasSerie: () => [U_SERIE_Z.value.toArray(), U_SERIE_A.value.toArray()], get ondasPegas() { return ondasPegas; }, get notas() { return notasSessao; }, get estado() { return estado; }, npcs, gaivotas, bote, falar, npcReage, PAPOS, FALAS, JOG, PEIXES, fundoMar, BRANCO, bores, GALERA, escolherSurfista, solta, caixote, tomarNaCabeca, aplicarQualidade, get qualidade() { return qualidade; }, U_MOLHADO, grade, luzSol, get emAula() { return emAula; }, set teste(v) { pausado = v; },
   pedirManobra, manobraDaVez, get rastro() { return rastro; },

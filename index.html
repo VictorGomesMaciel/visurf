@@ -573,7 +573,7 @@ const TERRAL = { tarde: 0.6, dourado: 0.6, entardecer: 0.5, roxo: 0.5, amanhecer
 const terral = () => VENTOS[MAR.vento] ? VENTOS[MAR.vento].t : TERRAL[horario] ?? 0.5;
 const VENTOS = { clima: null, terral: { t: 1, v: 0.3 }, liso: { t: 0.2, v: 0.04 }, maral: { t: -0.9, v: 0.75 } };   // t: 1 = terral · -1 = maral   v: força
 const guardado = (k, L, pad) => { const v = localStorage.getItem(k); return v in L ? v : pad; };
-const MAR = { pico: guardado("visurf3d-pico", OCEANO.PICOS, "santos"), swell: guardado("visurf3d-swell", { ...OCEANO.SWELLS, aleatorio: 1 }, "aleatorio"), vento: guardado("visurf3d-vento", VENTOS, "clima"), mare: guardado("visurf3d-mare", OCEANO.MARES, "meia"),
+const MAR = { pico: guardado("visurf3d-pico", OCEANO.PICOS, "santos"), swell: guardado("visurf3d-swell", { ...OCEANO.SWELLS, aleatorio: 1 }, "medio"), vento: guardado("visurf3d-vento", VENTOS, "clima"), mare: guardado("visurf3d-mare", OCEANO.MARES, "meia"),
   get P() { return OCEANO.PICOS[this.pico]; }, get h() { return OCEANO.MARES[this.mare]; } };
 let marBase = 1; let horario = "tarde", climaAtual = HORARIOS.tarde, escolhaClima = "aleatorio";
 const sortearClima = (rnd01 = Math.random) => { const r = rnd01(); if (r < 0.22) return "dourado"; if (r < 0.42) return "roxo"; const k = Object.keys(HORARIOS); return k[Math.floor(rnd01() * k.length)]; };   // o fim de tarde dourado sai mais vezes
@@ -7685,9 +7685,11 @@ function tuboVisual(on) { $("tuboFx").style.opacity = on ? (0.45 + 0.55 * (sf.ap
    e, depois de quebrar, vai freando conforme o fundo sobe até a areia. (60% do valor real, pra viagem na onda grande não ficar curta demais.) */
 const velQuebra = esc => lerp(5.2, Math.sqrt(9.8 * 2.28 * esc * FACE_POR_ESC), 0.6);
 function velOnda() {
-  if (!onda.tipo.fixas && onda.z < onda.zQuebra) return velQuebra(onda.esc) * Math.sqrt(OCEANO.ritmoNoFundo(onda.z, onda.zQuebra, onda.esc * FACE_POR_ESC, onda.T, MAR.P, MAR.h));   // freia conforme sente o fundo (metade do efeito real, pra dar tempo de remar)
-  const chega = onda.tipo.fixas ? smoothstepJS(onda.zQuebra - 12, onda.zQuebra + 6, onda.z) : 1, raso = 1 - 0.45 * smoothstepJS(onda.zQuebra + 10, 130, onda.z);
-  return lerp(5.2, velQuebra(onda.esc) * raso, chega);
+  const zq = onda.zQuebra, chega = smoothstepJS(zq - 12, zq + 6, onda.z), raso = 1 - 0.45 * smoothstepJS(zq + 10, 130, onda.z);
+  const perto = lerp(5.2, velQuebra(onda.esc) * raso, chega);
+  if (onda.tipo.fixas || onda.z >= zq - 26) return perto;    // na hora de remar ela chega no ritmo de sempre: dá tempo de reagir
+  const longe = velQuebra(onda.esc) * Math.sqrt(OCEANO.ritmoNoFundo(onda.z, zq, onda.esc * FACE_POR_ESC, onda.T, MAR.P, MAR.h));   // lá fora vem rápida e freia conforme sente o fundo
+  return lerp(longe, perto, smoothstepJS(zq - 40, zq - 26, onda.z));
 }
 function atualizarOnda(dt, ativa = true) {
   onda.vel = velOnda(); onda.z += onda.vel * dt;

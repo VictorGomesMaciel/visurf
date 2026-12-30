@@ -13,7 +13,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏄</text></svg>">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.2.8/wdth.css">
+<script>setTimeout(function () { var l = document.getElementById("fonteCss"); if (!l || l.sheet) return; var n = document.createElement("link"); n.rel = "stylesheet"; n.media = "print"; n.href = l.href; n.onload = function () { n.media = "all"; }; l.remove(); document.head.appendChild(n); }, 3000);   /* fonte demorou: o jogo abre sem ela e troca as letras quando chegar */</script>
+<link id="fonteCss" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.2.8/wdth.css">
 <style>
   /* ===== IDENTIDADE: tinta do mar fundo, branco de espuma e UM destaque — o vermelho da escultura do Quebra-Mar. Verde só quando a manobra está no ponto. ===== */
   :root { color-scheme: dark; --tinta: #08161b; --espuma: #f3f6f2; --nevoa: #f3f6f2b8; --fraco: #f3f6f28c; --linha: #f3f6f224; --leve: #f3f6f212; --verm: #dd3a26; --vermC: #ff7a64; --verde: #74e6a8; --placa: #08161bc7;
@@ -172,11 +173,11 @@
 </style>
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
 } }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" onload="window.__qr && __qr()"></script>
 <script src="pix.js"></script>
 </head>
 <body>
@@ -186,7 +187,12 @@
   /* se algo impedir o jogo de abrir (sem internet, aparelho sem 3D), avisa em vez de ficar carregando pra sempre */
   (function () { var $c = function (t, botao) { var e = document.getElementById("carregando"); if (window.__abriu || !e) return; e.querySelector("#carregaTxt").textContent = t; if (botao) { e.querySelector(".trilho").innerHTML = ""; e.querySelector(".trilho").style.display = "none"; if (!e.querySelector("button")) { var b = document.createElement("button"); b.className = "btn"; b.textContent = "↻ Tentar de novo"; b.onclick = function () { location.reload(); }; e.appendChild(b); } } };
     try { if (!document.createElement("canvas").getContext("webgl2")) $c("Este navegador está sem 3D (WebGL 2). Atualize o navegador ou ligue a aceleração de hardware.", true); } catch (e) {}
-    addEventListener("error", function (e) { if ((e.target && e.target.tagName === "SCRIPT") || e.message) $c("Não deu pra abrir o jogo 😕 Confira a internet e tente de novo.", true); }, true);
+    if (location.protocol === "file:") { $c("O jogo não abre direto pelo arquivo da pasta. Jogue pelo site:"); var a = document.createElement("a"), c = document.getElementById("carregando"); a.className = "btn"; a.href = "https://victorgomesmaciel.github.io/visurf/"; a.textContent = "Abrir o ViSurf"; c.querySelector(".trilho").style.display = "none"; c.appendChild(a); return; }   // aberto com dois cliques: o navegador bloqueia os módulos (jogo/, ondas.js)
+    addEventListener("error", function (e) { if (window.__abriu || !((e.target && e.target.tagName === "SCRIPT") || e.message)) return; if (e.target && e.target.src && e.target.src.indexOf(location.origin) !== 0) return;   // coisa de fora (QR do PIX) não impede o jogo de abrir
+      var m = e.message ? e.message + " (linha " + e.lineno + ")" : "";
+      $c("Não deu pra abrir o jogo. Tente de novo.", true);
+      if (m) $c("Não deu pra abrir o jogo. Mande um print desta tela pro Vitão. Erro: " + m, true);                    // erro do próprio jogo: mostra qual foi
+      else fetch("vendor/three/build/three.module.js", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { $c("Os arquivos do jogo não chegaram inteiros. Confira a internet e tente de novo.", true); }); }, true);
     setTimeout(function () { $c("A internet está lenta, mas o mar já vem... 🌊"); }, 15000); })();
 </script>
 <div id="tuboFx"></div><div id="lavada"></div>
@@ -572,7 +578,7 @@ const HORARIOS = {
 const TERRAL = { tarde: 0.6, dourado: 0.6, entardecer: 0.5, roxo: 0.5, amanhecer: 1, nublado: 0.1, solChuva: -0.3, chuva: -0.7 };   // o vento de cada tempo: 1 = terral liso · negativo = maral
 const terral = () => VENTOS[MAR.vento] ? VENTOS[MAR.vento].t : TERRAL[horario] ?? 0.5;
 const VENTOS = { clima: null, terral: { t: 1, v: 0.3 }, liso: { t: 0.2, v: 0.04 }, maral: { t: -0.9, v: 0.75 } };   // t: 1 = terral · -1 = maral   v: força
-const guardado = (k, L, pad) => { const v = localStorage.getItem(k); return v in L ? v : pad; };
+const guardado = (k, L, pad) => { const v = localStorage.getItem(k); return Object.hasOwn(L, v) ? v : pad; };
 const MAR = { pico: guardado("visurf3d-pico", OCEANO.PICOS, "santos"), swell: guardado("visurf3d-swell", { ...OCEANO.SWELLS, aleatorio: 1 }, "medio"), vento: guardado("visurf3d-vento", VENTOS, "clima"), mare: guardado("visurf3d-mare", OCEANO.MARES, "meia"),
   get P() { return OCEANO.PICOS[this.pico]; }, get h() { return OCEANO.MARES[this.mare]; } };
 let marBase = 1; let horario = "tarde", climaAtual = HORARIOS.tarde, escolhaClima = "aleatorio";
@@ -10503,7 +10509,7 @@ function loop() {
 }
 aplicarHorario(sortearClima());
 $("hMelhor").textContent = melhor.toFixed(2);
-desenharQRPix($("qrPixImg"), 0);
+(window.__qr = () => desenharQRPix($("qrPixImg"), 0))();   // se o gerador de QR chegar depois, desenha de novo
 $("qrPix").addEventListener("click", abrirApoio);
 $("btnApoiar").addEventListener("click", abrirApoio);
 $("btnFecharApoio").addEventListener("click", fecharConfig);

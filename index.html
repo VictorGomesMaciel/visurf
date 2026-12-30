@@ -929,12 +929,12 @@ const VERT_AGUA = `
   #ifdef ONDA
   attribute vec3 dados;
   #endif
-  varying vec3 vWPos; varying vec3 vWN; varying vec3 vDados; varying vec2 vUv;
+  varying vec3 vWPos; varying vec3 vWN; varying vec3 vDados; varying vec2 vUv; varying float vAlt;
   uniform float uTempo; uniform sampler2D uEspuma;
   ${GLSL_ONDAS}
   #include <fog_pars_vertex>
   void main() {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vec4 wp = modelMatrix * vec4(position, 1.0); vAlt = wp.y;                  // altura em metros acima do mar parado
     vWN = normalize(mat3(modelMatrix) * normal); vUv = uv;
     // a água sobe e desce de verdade (perto da câmera); na onda, só nas partes planas
     float pesoMar = 1.0 - smoothstep(85.0, 118.0, distance(wp.xz, cameraPosition.xz));
@@ -964,7 +964,7 @@ const FRAG_AGUA = `
   ${GLSL_RENDA}
   uniform float uChuva; uniform float uVento; uniform float uBrilho; uniform float uClaro;
   uniform vec3 uFundo; uniform vec3 uRaso; uniform vec3 uSSS; uniform vec3 uCeuZ; uniform vec3 uCeuH; uniform vec3 uSolCor;
-  varying vec3 vWPos; varying vec3 vWN; varying vec3 vDados; varying vec2 vUv;
+  varying vec3 vWPos; varying vec3 vWN; varying vec3 vDados; varying vec2 vUv; varying float vAlt;
   float fundoY(float z) { return -clamp((160.0 - z) * 0.035, 0.3, 5.5); }
   #include <fog_pars_fragment>
   // reflexo do céu: degradê do clima + as nuvens de verdade (cubo), mais borrado quanto mais crespa a água
@@ -1221,7 +1221,8 @@ const FRAG_AGUA = `
       #ifdef ONDA
         float pePlano = plano * (1.0 - smoothstep(0.24, 0.42, vDados.z)) * (1.0 - vDados.y);  // só o pé baixo e plano mostra o fundo (o lip curvado também tem normal "plana")
         alfa = mix(1.0, alfa, pePlano);                                        // a parede e o lip são água grossa: opacos
-        alfa *= mix(1.0, smoothstep(0.23, 0.5, vDados.z), smoothstep(0.55, 0.9, abs(normalize(vWN).y)) * (1.0 - vDados.y));            // onde a onda já é mar plano ela some: a beirada da malha não tampa o fundo
+        alfa = max(alfa, smoothstep(0.1, 0.0, V.y) * smoothstep(0.05, 0.3, vAlt));                     // olhando de baixo ou de lado (olhos do surfista) a parede é sempre água cheia: nada de ver o horizonte através dela
+        alfa *= mix(1.0, smoothstep(0.01, 0.38, vAlt), smoothstep(0.55, 0.9, abs(normalize(vWN).y)) * (1.0 - vDados.y));            // onde a onda já é mar plano ela some: a beirada da malha não tampa o fundo
         alfa = max(alfa, max(esp, espP));                                                 // espuma é branca e opaca
       #endif
       alfa = max(alfa, max(rm.x, rm.y * 0.6));
@@ -2591,43 +2592,174 @@ for (let i = 0; i < 22; i++) {
   navios.add(n);
 }
 
-// transatlântico (navio de cruzeiro) entrando pelo canal do porto
+// transatlântico entrando pelo canal do porto: o gigante da cúpula de vidro (365 m), com cada parte medida na foto de lado. Proa em +x, linha d'água em y = 0. Tudo juntado por material: poucas peças pra desenhar
 function transatlantico() {
-  const g = new THREE.Group(), L = 290, B = 36;
-  const branco = matNavioJanelas;
-  g.add(casco(L, B, 24, branco, -6));
-  g.add(casco(L * 1.003, B * 1.01, 4.2, new THREE.MeshStandardMaterial({ color: 0x17284a, roughness: 0.5 }), -6.6));
-  for (let i = 0; i < 9; i++) {
-    const Li = L * (0.84 - i * 0.035), Bi = B * (0.96 - i * 0.012);
-    const d = casco(Li, Bi, 3.1, branco, 18 + i * 3.1); d.position.x = -L * 0.06 - i * 2.2; g.add(d);
-  }
-  const topo = 18 + 9 * 3.1;
-  const chamine = bloco(new THREE.MeshStandardMaterial({ color: 0x17284a, roughness: 0.4 }), -L * 0.28, topo, 0, 22, 14, 11); chamine.rotation.z = 0.12; g.add(chamine);
-  g.add(bloco(new THREE.MeshStandardMaterial({ color: 0x2f8fd6, roughness: 0.3 }), L * 0.05, topo, 0, 40, 0.6, 22));   // piscinas
-  const bote = new THREE.CapsuleGeometry(1.6, 7, 4, 8); bote.rotateZ(Math.PI / 2);
-  const matBote = new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.5 });
-  for (const lado of [-1, 1]) for (let k = 0; k < 14; k++) { const b = new THREE.Mesh(bote, matBote); b.position.set(-L * 0.28 + k * 11, 21, lado * (B / 2 + 0.8)); g.add(b); }
-  // luzes azuis no casco (como na foto) — só acendem no pôr do sol
-  const matAzul = new THREE.MeshBasicMaterial({ color: 0x000000 });
-  for (const lado of [-1, 1]) g.add(bloco(matAzul, -L * 0.05, 16.2, lado * (B / 2 + 0.05), L * 0.8, 0.8, 0.3));
-  const matLuzesDeck = new THREE.MeshBasicMaterial({ color: 0x000000 });
-  // rastro de espuma atrás do navio (ele está andando)
+  const g = new THREE.Group(), L = 365, B = 48, M4 = new THREE.Matrix4(), uLuzN = { value: 0 }, uDiaN = { value: 0 };
+  // a névoa pega menos nele (é a estrela do horizonte) e, à noite, a pintura fica acesa pelos holofotes
+  const matN = (o, luz = 0) => { const m = new THREE.MeshStandardMaterial(o); m.customProgramCacheKey = () => "cruz" + luz;
+    m.onBeforeCompile = sh => { sh.uniforms.uLuzN = uLuzN; sh.uniforms.uDiaN = uDiaN; sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uLuzN; uniform float uDiaN;")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance = totalEmissiveRadiance * uLuzN + diffuseColor.rgb * (uLuzN * " + luz.toFixed(2) + " + uDiaN * vec3(1.0, 0.95, 0.86));")
+      .replace("#include <fog_fragment>", THREE.ShaderChunk.fog_fragment.replace("gl_FragColor.rgb = mix(", "fogFactor *= 0.42; gl_FragColor.rgb = mix(")); }; return m; };
+  const nova = () => ({ p: [], n: [], u: [], c: [] }), pecas = { casco: nova(), lado: nova(), solido: nova(), cupula: nova(), luz: nova() }, _c = new THREE.Color();
+  const fecha = (d, mat) => { const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.Float32BufferAttribute(d.p, 3)); q.setAttribute("normal", new THREE.Float32BufferAttribute(d.n, 3)); q.setAttribute("uv", new THREE.Float32BufferAttribute(d.u, 2)); q.setAttribute("color", new THREE.Float32BufferAttribute(d.c, 3)); const m = new THREE.Mesh(q, mat); g.add(m); return m; };
+  const poe = (d, geo, cor, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, rz = 0, ry = 0) => {
+    const q = geo.index ? geo.toNonIndexed() : geo.clone(); q.applyMatrix4(M4.compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)), V3(sx, sy, sz)));
+    const a = q.attributes; _c.set(cor); for (let i = 0; i < a.position.count; i++) { d.p.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i)); d.n.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)); d.u.push(a.uv ? a.uv.getX(i) : 0, a.uv ? a.uv.getY(i) : 0); d.c.push(_c.r, _c.g, _c.b); } };
+  // corpo com a planta dada em pontos [x, meia largura] da popa pra proa; a planta de cima pode ser outra (casco que abre, frente inclinada)
+  const corpo = (d, baixo, cima, y0, y1, cor, uv, teto) => {
+    const N = baixo.length, yb = i => typeof y0 === "function" ? y0(baixo[i][0]) : y0, yc = i => typeof y1 === "function" ? y1(cima[i][0]) : y1;
+    const nor = i => { const a = baixo[i], b = baixo[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
+    const nv = (i, seg) => { const a = nor(seg), j = i === seg ? seg - 1 : seg + 1; if (j < 0 || j >= N - 1) return a; const b = nor(j); return a[0] * b[0] + a[1] * b[1] > 0.7 ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a; };
+    const ponto = (i, alto, s, seg) => { const q = alto ? cima[i] : baixo[i], y = alto ? yc(i) : yb(i), n = nv(i, seg); d.p.push(q[0], y, q[1] * s); d.n.push(n[0], 0, n[1] * s); d.u.push(...uv(q[0], y, s)); d.c.push(_c.r, _c.g, _c.b); };
+    _c.set(cor);
+    for (let i = 0; i < N - 1; i++) for (const s of [1, -1]) { const o = [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]; if (s < 0) o.reverse(); for (const [k, al] of o) ponto(k, al, s, i); }
+    if (teto !== undefined) { const t = pecas.solido; _c.set(teto); for (let i = 0; i < N - 1; i++) for (const [k, s] of [[i, 1], [i + 1, 1], [i + 1, -1], [i, 1], [i + 1, -1], [i, -1]]) { t.p.push(cima[k][0], yc(k), cima[k][1] * s); t.n.push(0, 1, 0); t.u.push(0, 0); t.c.push(_c.r, _c.g, _c.b); } }
+  };
+  // planta: popa reta, lateral paralela e frente em arco (corte = quanto da frente é arredondado)
+  const planta = (x0, x1, hw, corte, pot = 2, n = 14) => { const r = [[x0, 0], [x0, hw * 0.95], [x0 + 5, hw]]; for (let i = 0; i <= n; i++) { const t = Math.sin(i / n * Math.PI / 2); r.push([x1 - corte + corte * t, hw * Math.pow(Math.max(0, 1 - Math.pow(t, pot)), 1 / pot)]); } return r; };
+  const semUV = () => [0, 0], bola = new THREE.SphereGeometry(1, 28, 14), cx = caixa, X = f => f * L, { casco: CA, lado: SA, solido: SO, cupula: CU, luz: LU } = pecas;
+
+  // CASCO: proa em pé, cheio até perto da ponta; a borda sobe do vão dos botes pra proa. A pintura tem uma metade pra cada lado (o nome lê certo nos dois)
+  const borda = x => 12.5 + 10 * THREE.MathUtils.smoothstep(x, X(0.315), X(0.365)), hwAgua = [], hwBorda = [], xs = [];
+  for (let i = 0; i <= 54; i++) xs.push(-L / 2 + 5 + (L - 5) * i / 54);
+  hwAgua.push([-L / 2, 0]); hwBorda.push([-L / 2 + 5, 0]);
+  for (const x of xs) { const f = clamp((x - X(0.19)) / X(0.31), 0, 1), f2 = clamp((x - X(0.32)) / X(0.18), 0, 1), p = 0.92 + 0.08 * THREE.MathUtils.smoothstep(x, -L / 2, -X(0.36));
+    hwAgua.push([x < -L / 2 + 6 ? -L / 2 : x, B / 2 * p * (1 - f ** 1.9)]); hwBorda.push([x, B / 2 * p * (1 - f2 ** 1.75)]); }
+  const uvC = (x, y, s) => [x / L + 0.5, (clamp((y + 5) / 28, 0.004, 0.996) + (s > 0 ? 1 : 0)) / 2];
+  corpo(CA, hwAgua, hwBorda, -5, borda, 0xffffff, uvC);
+  const meio = hwBorda.filter(q => q[0] < X(0.345)); corpo(SO, meio, meio, 12.3, 12.4, 0xe9e4d8, semUV, 0x9a9a94);
+  // convés da proa: borda alta, madeira na ponta com o círculo do heliponto
+  const dentro = hwBorda.filter(q => q[0] > X(0.352)).map(([x, h]) => [x - 0.7, Math.max(0, h - 0.7)]); corpo(SO, dentro, dentro, 20.9, 21, 0xe8ecec, semUV, 0xd3d8d8);
+  const ponta = dentro.filter(q => q[0] > X(0.445)); corpo(SO, ponta, ponta, 21, 21.2, 0xa97b45, semUV, 0xb98a50); poe(SO, new THREE.CylinderGeometry(2.6, 2.6, 0.15, 20), 0xc9c04a, X(0.468), 21.3, 0);
+  poe(SO, new THREE.CylinderGeometry(0.2, 0.3, 9, 6), 0xf6f4ee, X(0.488), 25, 0);
+
+  // VÃO DOS BOTES: recuado e escuro, colunas azuladas, e o janelão no meio
+  const vao = planta(X(-0.484), X(0.33), B / 2 - 4.4, 10, 3, 4); corpo(SO, vao, vao, 12.4, 20.6, 0x8b8a83, semUV);
+  const bote = new THREE.CapsuleGeometry(2.1, 11, 4, 10); bote.rotateZ(Math.PI / 2);
+  for (const s of [1, -1]) {
+    poe(SO, cx, 0xf6efe0, X(-0.443), 12.4, s * (B / 2 - 2.2), X(0.075), 8.2, 4.4);                                      // popa fechada, creme
+    poe(SO, cx, 0xf6efe0, X(-0.137), 12.4, s * (B / 2 - 2.6), X(0.07), 8.2, 3.4); poe(SO, cx, 0xf6efe0, X(-0.039), 12, s * (B / 2 - 0.9), X(0.092), 8.8, 2.4);
+    poe(SO, cx, 0x23313a, X(-0.039), 13.4, s * (B / 2 - 0.55), X(0.082), 6, 2.4); poe(LU, cx, 0xffd49a, X(-0.039), 13.8, s * (B / 2 - 0.4), X(0.079), 5, 2.2);
+    for (let k = 0; k < 11; k++) poe(SO, cx, 0xb8c9c4, X(-0.078 + k * 0.0078), 13.4, s * (B / 2 + 0.7), 0.3, 6, 0.2);
+    for (const x of [0.029, 0.084, 0.14, 0.198, 0.253, -0.386, -0.331, -0.276, -0.222]) {
+      const px = X(x), pz = s * (B / 2 - 0.6);
+      poe(SO, bote, 0xf5a81c, px, 17.2, pz, 1, 1, 1); poe(SO, bote, 0xfaf6ec, px, 15.7, pz, 1.02, 0.92, 1.04); poe(SO, cx, 0x3a444a, px, 16.2, pz + s * 2.05, 10, 0.6, 0.25);
+      for (const k of [-1, 1]) { poe(SO, cx, 0x9db4c4, px + k * 9.2, 12.4, s * (B / 2 - 1.8), 1.5, 8.2, 3.4); } } }
+
+  // LATERAIS: sacadas, a pele de vidro clara no meio e a faixa de janelas em cima (tudo na mesma pintura, metro por metro)
+  const LX0 = X(-0.492), LX1 = X(0.345), LY0 = 20.5, LY1 = 45.5, uvS = (x, y) => [(x - LX0) / (LX1 - LX0), (y - LY0) / (LY1 - LY0)];
+  const lA = planta(LX0, LX1, B / 2 + 0.3, 8, 3, 6), lB = planta(X(-0.484), X(0.268), B / 2 + 0.1, 6, 3, 5);
+  corpo(SA, lA, lA, LY0, 38.6, 0xffffff, uvS, 0xe9e2d2); corpo(SA, lB, lB, 38.6, LY1, 0xffffff, uvS, 0xc8ab7c);
+  for (const s of [1, -1]) for (const [y, x0, x1, w, a] of [[20.3, -0.492, 0.34, 0.8, 0.8], [38.4, -0.492, 0.3, 0.6, 0.5], [41.2, -0.486, 0.268, 0.7, 0.7], [45.3, -0.49, 0.268, 0.9, 1.1]]) poe(SO, cx, 0xfffaf0, X((x0 + x1) / 2), y, s * (B / 2 + w - 0.5), X(x1 - x0), a, 1);   // frisos brancos: são eles que desenham o navio de longe
+  for (let k = 0; k < 6; k++) poe(SO, cx, 0xfffaf0, X(-0.494) - (k % 2 ? 1.2 : 0), 20.4 + k * 3.6, 0, 3, 0.8, B * 0.93);                                   // terraços da popa
+  // bloco das suítes, logo atrás da cúpula
+  const bl = planta(X(0.118), X(0.27), B / 2 - 1.2, 5, 3, 4), uvB = (x, y) => [((x - X(0.118)) + X(0.187) - LX0) / (LX1 - LX0), (y - LY1 + 5.7) / (LY1 - LY0)];
+  corpo(SA, bl, bl, LY1, 56, 0xffffff, uvB, 0xe9e2d2); for (const s of [1, -1]) for (const y of [49, 52.4, 55.8]) poe(SO, cx, 0xfffaf0, X(0.194), y, s * (B / 2 - 1), X(0.153), 0.7, 1.2);
+
+  // FRENTE branca inclinada com duas fileiras de janelas, e a ponte de vidro escuro com as asas pra fora do casco
+  const SE = 2.3, fr = (x1, hw, c) => planta(X(0.29), x1, hw, c, SE), fr0 = fr(X(0.432), B / 2 - 1.2, 44), fr1 = fr(X(0.404), B / 2 - 0.4, 40); corpo(SO, fr0, fr1, 20.6, 34.2, 0xf8f5ec, semUV);
+  for (const [y, k] of [[26.4, 0.42], [30, 0.69]]) for (let a = -9; a <= 9; a++) { if (a === 0) continue; const an = a * 0.115, rx = lerp(44, 40, k), hw = lerp(B / 2 - 1.2, B / 2 - 0.4, k), px = lerp(X(0.432) - 44, X(0.404) - 40, k) + rx * Math.pow(Math.cos(an), 2 / SE) + 0.12, pz = Math.sign(an) * hw * Math.pow(Math.abs(Math.sin(an)), 2 / SE), g2 = -Math.atan2(Math.sin(an) / hw, Math.cos(an) / rx);
+    poe(SO, cx, 0x2b4660, px, y, pz, 0.5, 1.9, 1.7, 0, g2); poe(LU, cx, 0xffe2b0, px + 0.16, y + 0.2, pz, 0.4, 1.5, 1.3, 0, g2); }
+  const pt0 = fr(X(0.398), B / 2 - 0.5, 40), pt1 = fr(X(0.407), B / 2 + 0.2, 41); corpo(SO, pt0, pt1, 34.2, 38, 0x1b2730, semUV); corpo(SO, pt1, pt1, 38, 38.9, 0xf8f5ec, semUV, 0xf1efe8);
+  for (const s of [1, -1]) { poe(SO, cx, 0x1b2730, X(0.352), 35, s * (B / 2 + 2.6), 8, 2.9, 8.5); poe(SO, bola, 0xfffaf0, X(0.35), 38.2, s * (B / 2 + 1.5), 9, 1.2, 7.5); poe(SO, bola, 0xfffaf0, X(0.35), 34.8, s * (B / 2 + 1), 8, 1, 7); }
+
+  // CÚPULA DE VIDRO: em cima da ponte, bem na frente; parede cheia, anel claro e o teto que fecha num topinho
+  const perfil = [[0.985, 0], [1.0, 0.1], [0.995, 0.2], [0.96, 0.32], [0.9, 0.45], [0.82, 0.57], [0.71, 0.69], [0.57, 0.8], [0.41, 0.89], [0.24, 0.96], [0.1, 0.99]], dcx = X(0.326), dY = 37.6, dH = 22.6, dRx = 29.6, dRz = B / 2 + 0.2;
+  poe(CU, new THREE.LatheGeometry(perfil.map(q => new THREE.Vector2(q[0], q[1])), 48), 0xffffff, dcx, dY, 0, dRx, dH, dRz);
+  poe(SO, new THREE.TorusGeometry(1, 0.013, 6, 48).rotateX(Math.PI / 2), 0xf4f7f6, dcx, dY + dH * 0.57, 0, dRx * 0.825, 30, dRz * 0.83); poe(LU, new THREE.TorusGeometry(1, 0.009, 5, 48).rotateX(Math.PI / 2), 0xe4f2ff, dcx, dY + dH * 0.585, 0, dRx * 0.83, 30, dRz * 0.84);
+  poe(SO, new THREE.CylinderGeometry(3.6, 5, 1.9, 16), 0xdfe8ea, dcx, dY + dH + 0.5, 0); poe(SO, new THREE.CylinderGeometry(0.15, 0.25, 6, 6), 0xf2f4f2, dcx, dY + dH + 3.5, 0);
+  for (const s of [1, -1]) poe(SO, cx, 0xf6f2e8, X(0.262), 45, s * (B / 2 - 2.6), 9, 10.5, 3.6, 0.5);                                                             // aba branca que abraça a cúpula por trás
+
+  // TETO: casa do mastro com radares, tenda no meio do navio com a chaminé inclinada, as duas chaminés listradas LADO A LADO e os toboáguas
+  poe(SO, bola, 0xeef1ee, X(0.2), 56.6, 0, 19, 2.2, 19); poe(SO, cx, 0xf8f5ec, X(0.194), 57.6, 0, 20, 4, 13); poe(SO, cx, 0xf8f5ec, X(0.199), 61.6, 0, 11, 3.4, 8); poe(SO, new THREE.CylinderGeometry(0.4, 0.8, 8, 6), 0xf8f5ec, X(0.202), 68, 0); poe(SO, cx, 0xf8f5ec, X(0.202), 67, 0, 1, 0.6, 9); poe(SO, cx, 0xf8f5ec, X(0.202), 69.5, 0, 3.6, 0.5, 1);
+  for (const [x, y, z, q] of [[0.163, 60.5, 8, 1.7], [0.214, 63.4, 6, 2.8], [0.238, 60.6, -5, 2.5], [0.163, 60.5, -8, 1.7], [0.236, 60.4, 8, 2.3], [-0.082, 53.6, 12, 2.4], [-0.21, 55.5, 13, 2.2], [-0.082, 53.6, -12, 2.4], [-0.21, 55.5, -13, 2.2]]) { poe(SO, bola, 0xfffdf6, X(x), y, z, q, q, q); poe(SO, new THREE.CylinderGeometry(0.5, 0.7, y - 45, 6), 0xf4f1e6, X(x), 45 + (y - 45) / 2, z); }
+  { const tx = X(0.052), tenda = new THREE.LatheGeometry([[1, 0], [0.86, 0.06], [0.66, 0.2], [0.46, 0.42], [0.3, 0.7], [0.2, 0.98], [0, 1]].map(q => new THREE.Vector2(...q)), 28); poe(SO, tenda, 0xe3e2ea, tx, 50.6, 0, 21, 8.6, 20); poe(SO, tenda, 0xe3e2ea, tx - 14, 50.8, 0, 27, 3.8, 15); poe(SO, new THREE.CylinderGeometry(12, 11, 4.8, 24), 0xb7c25a, tx - 2, 48.4, 0); poe(LU, new THREE.CylinderGeometry(12.2, 11.2, 3.4, 24, 1, true), 0xffe08a, tx - 2, 48.4, 0);
+    poe(SO, new THREE.CylinderGeometry(2.7, 3.7, 14, 18), 0xdfeaf0, tx - 3.6, 63, 0, 1, 1, 1, 0.13); poe(SO, new THREE.CylinderGeometry(2.75, 2.75, 0.5, 18), 0x51606a, tx - 4.6, 70, 0, 1, 1, 1, 0.13);
+    for (const s of [1, -1]) for (const k of [-30, -18, 10, 18]) poe(SO, new THREE.CylinderGeometry(0.25, 0.25, 6, 5), 0xf8f5ec, tx + k, 48.4, s * 11); }
+  poe(SO, bola, 0xeef0f2, X(-0.168), 52.4, 0, 24, 1.9, 22); poe(SO, bola, 0xdfe6ea, X(-0.13), 51.4, 0, 17, 1.3, 21); poe(SO, cx, 0xf6efe0, X(-0.165), 45.4, 0, 34, 6.4, 34);
+  for (const s of [1, -1]) { const zx = X(-0.157), z = s * 9.6;
+    poe(SO, new THREE.CylinderGeometry(9.2, 12.5, 3.4, 22), 0xf4f6f6, zx, 54.6, z, 1.12, 1, 0.68);
+    for (let k = 0; k < 12; k++) { const r0 = 9.1 - k * 0.34; poe(SO, new THREE.CylinderGeometry(r0 - 0.34, r0, 0.95, 20), k % 2 ? 0x6d93b5 : 0xf4f8fa, zx - k * 0.12, 56.7 + k * 0.95, z, 1.1, 1, 0.68); }
+    for (let k = 0; k < 7; k++) poe(SO, new THREE.CylinderGeometry(0.75, 0.75, 4.6, 8), 0x4a4f55, zx - 5.4 + k * 1.45, 69.8, z + (k % 2 ? 1.4 : -1.4), 1, 1, 1, 0.1);
+    const faixa = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[8.8, 58.6, 5.6], [2, 60.6, 6.4], [-5.5, 62.4, 5.4], [1, 63.4, 5.8], [5.8, 65.4, 4.6]].map(p => V3(...p))), 24, 0.75, 6); poe(SO, faixa, 0xfffdf6, zx, 0, z * 0 + s * 9.6, 1, 1, s); }   // a fita branca que sobe em S pela chaminé
+  const tobo = (pts, r, cor) => poe(SO, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V3(X(p[0]), p[1], p[2]))), 44, r, 7), cor);
+  const volta = (x, z, r, y0, y1, n, f = 0) => Array.from({ length: n * 8 + 1 }, (_, i) => { const a = i / 8 * 6.2832 + f; return [x + Math.cos(a) * r / L, lerp(y0, y1, i / (n * 8)), z + Math.sin(a) * r]; });
+  poe(SO, new THREE.CylinderGeometry(4.4, 4.8, 15, 16), 0xb7d3e6, X(-0.386), 53.5, 6); poe(SO, new THREE.CylinderGeometry(4.45, 4.7, 4, 16), 0xe7a9a0, X(-0.386), 52, 6); poe(SO, cx, 0x6a5a4c, X(-0.374), 58, 4, 8, 3, 7);
+  tobo(volta(-0.386, 6, 6.6, 57, 47, 2), 1, 0x2d3f8f); tobo(volta(-0.352, 3, 6.5, 55, 47.5, 2, 1), 1, 0x2f86c9); tobo(volta(-0.345, 9, 5, 51.5, 46.8, 1, 2), 1, 0xe8762c); tobo(volta(-0.35, -9, 7, 57, 47, 2, 2), 1, 0x2f86c9);
+  tobo([[-0.232, 60, 3], [-0.262, 58.6, 9], [-0.3, 56.8, 13], [-0.318, 55, 10], [-0.305, 53, 5], [-0.285, 51, 9], [-0.27, 48.5, 14]], 1.5, 0xd84372); tobo([[-0.235, 58.5, -2], [-0.262, 57, 4], [-0.285, 54, 11], [-0.297, 51, 14], [-0.275, 49.5, 10], [-0.262, 47.5, 4]], 1.4, 0x4f8f4a); tobo([[-0.235, 59, -4], [-0.27, 57, -12], [-0.31, 55, -14], [-0.3, 51, -8], [-0.27, 48, -13]], 1.4, 0xd84372); tobo(volta(-0.29, 0, 7, 52, 47, 1), 1.1, 0x7a4fa8);
+  for (let k = 0; k < 15; k++) poe(SO, cx, 0x9a6a4a, X(-0.372 + k * 0.0098), 45.5, (k * 7 % 5 - 2) * 5, 0.6, 5 + (k * 5 % 7) + (k > 10 ? 4 : 0), 0.6); poe(SO, cx, 0x7d6a55, X(-0.226), 45.5, 0, 9, 13, 16); poe(SO, bola, 0x6f7a55, X(-0.222), 60.4, 0, 9, 0.8, 11);
+  { const cores = [0xe23b8c, 0x17b3c9, 0xf6c92b, 0xff7a1f, 0x6a55c9];
+    for (let k = 0; k < 12; k++) for (const s of [1, -1]) { const x = X(-0.1) + k * 5.4 + (k > 5 ? 30 : 0); poe(SO, cx, cores[(k * 2 + (s > 0 ? 1 : 0)) % 5], x, 45.6, s * 19.5, 3.6, 2.6, 3.6); poe(LU, cx, k % 2 ? 0xff7ad6 : 0x8fb4ff, x, 45.9, s * 21.5, 2.8, 1.5, 0.3); }
+    for (let k = 0; k < 10; k++) poe(SO, bola, 0x4d6b35, X(-0.1) + k * 5, 46, (k % 3 - 1) * 3, 3, 2.2, 3); poe(SO, cx, 0x35b5d8, X(-0.03), 45.6, 14, 40, 0.3, 6); poe(SO, cx, 0x35b5d8, X(-0.03), 45.6, -14, 40, 0.3, 6); poe(LU, cx, 0xff86d8, X(-0.16), 48.4, 0, 35, 2.4, 34.6);
+    for (const s of [1, -1]) { poe(SO, cx, 0xb9cdc6, X(-0.17), 45.6, s * (B / 2 - 0.3), X(0.58), 1.5, 0.25); for (const [y, x0, x1, w] of [[20.2, -0.48, 0.33, 1.1], [45.1, -0.48, 0.262, 0.95]]) poe(LU, cx, 0xffd9a0, X((x0 + x1) / 2), y, s * (B / 2 + w), X(x1 - x0), 0.4, 0.3); } }
+
+  // PINTURAS (de dia) e as mesmas acesas (de noite)
+  const tex = (c, rep) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; if (rep) t.wrapS = THREE.RepeatWrapping; return t; };
+  const sorte = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); };
+  let texS, texSn, texC, texCn, texV, texVn;
+  { const W = 4096, H = 512, pm = W / (LX1 - LX0), py = H / (LY1 - LY0), [c, q] = canvas(W, H), [cn, n] = canvas(W, H), Px = x => (x - LX0) * pm, Py = y => H - (y - LY0) * py;
+    q.fillStyle = "#fbf5e8"; q.fillRect(0, 0, W, H); n.fillStyle = "#2a1c0e"; n.fillRect(0, 0, W, H);
+    const ret = (g, cor, x, y, w, h) => { g.fillStyle = cor; g.fillRect(Px(x), Py(y + h), w * pm, h * py); }, AND = 2.98, vx0 = X(-0.408), vx1 = X(0.178), CAB = 3.95;
+    for (let a = 0; a < 7; a++) { const y = LY0 + 0.1 + a * AND, claro = a >= 2 && a <= 4;
+      for (let x = LX0, k = 0; x < LX1; x += CAB, k++) { const h = sorte(k, a + 3), h2 = sorte(k + 9, a), vid = claro && x > vx0 && x + CAB < vx1;
+        if (vid) { ret(q, "#d9e6d6", x, y, CAB, AND); for (let i = 0; i < 2; i++) { const v = sorte(k * 2 + i, a * 5 + 1); ret(q, v > 0.9 ? "#33434c" : v > 0.62 ? "#8fabb2" : v > 0.3 ? "#b9d0cb" : "#cfe0d2", x + i * CAB / 2 + 0.12, y + 0.35, CAB / 2 - 0.24, AND - 0.6); ret(n, v > 0.35 ? "#ffd08a" : "#5a4326", x + i * CAB / 2 + 0.12, y + 0.35, CAB / 2 - 0.24, AND - 0.6); } }
+        else { ret(q, "#a79884", x + 0.22, y + 0.95, CAB - 0.44, AND - 1.3); ret(q, h > 0.5 ? "#6f665c" : "#87796a", x + 0.5, y + 0.95, CAB * 0.42, AND - 1.45); ret(q, h2 > 0.4 ? "#ddd0b8" : "#c4b59c", x + CAB * 0.55, y + 0.95, CAB * 0.32, AND - 1.6); ret(q, "#ede6d8", x + 0.15, y + 0.12, CAB - 0.3, 0.95);
+          ret(n, h > 0.28 ? (h > 0.85 ? "#fff0d0" : "#ffc27a") : "#5a3a1c", x + 0.22, y + 0.95, CAB - 0.44, AND - 1.3); ret(n, "#7a5530", x + 0.15, y + 0.12, CAB - 0.3, 0.9); } }
+      ret(q, "#fffaf0", LX0, y - 0.18, LX1 - LX0, 0.34); }
+    for (const y of [LY0 + 2 * AND, LY0 + 5 * AND]) ret(q, "#fffaf0", vx0 - 0.8, y - 0.35, vx1 - vx0 + 1.6, 0.8); for (const x of [vx0 - 0.8, vx1 - 0.6]) ret(q, "#fffaf0", x, LY0 + 2 * AND, 1.4, 3 * AND);
+    // o andar de cima: vidraça esverdeada atrás, convés aberto com toldos e sombra na frente
+    ret(q, "#f7f0e2", LX0, 41.4, LX1 - LX0, 4.1); ret(q, "#a9beb2", X(-0.455), 42, X(0.27), 2.2); ret(n, "#ffd9a0", X(-0.455), 42, X(0.27), 2.2); for (let x = X(-0.455); x < X(-0.185); x += 3) ret(q, "#d6ded2", x, 42, 0.3, 2.2);
+    ret(q, "#a39a8a", X(-0.15), 41.9, X(0.415), 2.7); ret(n, "#c98a4a", X(-0.15), 41.9, X(0.415), 2.7); for (let x = X(-0.15), k = 0; x < X(0.265); x += 4.4, k++) { ret(q, "#f7f0e2", x, 41.9, 0.5, 2.7); if (k % 3) ret(q, "#ece4d2", x + 1.4, 42.2, 1.8, 1.8); }
+    texS = tex(c); texSn = tex(cn); }
+  { const W = 4096, H = 512, h2 = 256, [c, q] = canvas(W, H), [cn, n] = canvas(W, H), pm = W / L, py = h2 / 28; n.fillStyle = "#000"; n.fillRect(0, 0, W, H);
+    for (const s of [1, -1]) for (const [g, noite] of [[q, 0], [n, 1]]) {      // s = 1: metade de cima da textura (lado +z, proa à direita) · s = -1: metade de baixo, que se vê espelhada
+      const oy = s > 0 ? 0 : h2, Px = x => (x + L / 2) * pm, Py = y => oy + h2 - (y + 5) * py, ret = (cor, x, y, w, h) => { g.fillStyle = cor; g.fillRect(Px(x), Py(y + h), w * pm, h * py); };
+      g.save(); g.beginPath(); g.rect(0, oy, W, h2); g.clip();
+      const v = g.createLinearGradient(0, Py(22), 0, Py(0)); if (noite) { v.addColorStop(0, "#d9ecff"); v.addColorStop(0.4, "#5c9fe0"); v.addColorStop(1, "#173f80"); } else { v.addColorStop(0, "#fbf8f0"); v.addColorStop(0.5, "#eef2f1"); v.addColorStop(1, "#dbe7ec"); } g.fillStyle = v; g.fillRect(0, oy, W, h2);
+      if (!noite) { ret("#cfdfe8", X(-0.5), 3.2, X(0.83), 9.3); g.fillStyle = "#cfdfe8"; g.beginPath(); g.moveTo(Px(X(0.32)), Py(3.2)); g.quadraticCurveTo(Px(X(0.345)), Py(12.6), Px(X(0.4)), Py(19)); g.lineTo(Px(X(0.5)), Py(19.6)); g.lineTo(Px(X(0.5)), Py(3.2)); g.fill();   // azul bem clarinho que sobe em curva pra proa
+        g.fillStyle = "#2a3354"; g.beginPath(); g.moveTo(Px(X(-0.5)), Py(12.5)); g.lineTo(Px(X(-0.425)), Py(12.5)); g.quadraticCurveTo(Px(X(-0.405)), Py(7), Px(X(-0.37)), Py(6.3)); g.lineTo(Px(X(-0.24)), Py(5.8)); g.lineTo(Px(X(-0.24)), Py(5.2)); g.lineTo(Px(X(-0.5)), Py(4.6)); g.fill();
+        ret("#20304f", X(-0.5), -5, L, 5.7); }
+      else ret("#000", X(-0.5), -5, L, 5.7);
+      const jan = noite ? "#ffe3b0" : "#5b6d78"; for (let x = X(-0.35); x < X(0.33); x += 3.1) for (const y of [8.2, 10.6]) { if (sorte(x, y) < 0.12) continue; if (y < 9 && x > X(0.16)) continue; ret(jan, x, y, 1.5, 0.95); }
+      for (let x = X(0.375); x < X(0.44); x += 3.4) { g.fillStyle = jan; g.beginPath(); g.arc(Px(x), Py(16.8), 6, 0, 7); g.fill(); }
+      if (!noite) { ret("#2c3236", X(0.364), 1.2, 5.4, 5.6); ret("#c7b9a4", X(0.366), 2.4, 3.4, 3); ret("#b7c5cc", X(-0.42), 2.9, X(0.72), 0.25); }
+      // o nome, grande, na altura certa. No lado -z ele é desenhado ao contrário porque ali a proa fica à esquerda
+      g.save(); g.fillStyle = noite ? "#0a1c3c" : "#1f2f52"; const F = "Georgia, 'Times New Roman', serif", P1 = [["I", 138, 0], ["CON", 100, 0]], P2 = [["S", 138, 0], ["EAS", 100, 0]]; g.textBaseline = "alphabetic"; let larg = 0; const usa = (t, tam) => { g.font = `italic bold ${tam}px ${F}`; return g.measureText(t).width; };
+      for (const [t, k] of [...P1, ...P2]) larg += usa(t, k) + 2; larg += usa("OF", 44) + usa("THE", 44) * 0.5 + 60; const alvo = X(0.188) * pm, kx = alvo / larg; g.translate(Px(s > 0 ? X(0.164) : X(0.352)), Py(1.6)); g.scale(s * kx, 1); let x = 0;
+      for (const [t, k] of P1) { const w = usa(t, k); g.fillText(t, x, 0); x += w + 2; } x += 22; g.font = `italic bold 40px ${F}`; const wT = g.measureText("THE").width; g.fillText("OF", x + 10, -40); g.fillText("THE", x, -4); x += wT + 24; for (const [t, k] of P2) { const w = usa(t, k); g.fillText(t, x, 0); x += w + 2; } g.restore(); g.restore(); }
+    texC = tex(c); texCn = tex(cn); }
+  { const W = 512, H = 512, [c, q] = canvas(W, H), [cn, n] = canvas(W, H), v = q.createLinearGradient(0, 0, 0, H); v.addColorStop(0, "#9fb9c4"); v.addColorStop(0.46, "#7d9dac"); v.addColorStop(0.5, "#3f5a69"); v.addColorStop(1, "#253843"); q.fillStyle = v; q.fillRect(0, 0, W, H);
+    const wn = n.createLinearGradient(0, 0, 0, H); wn.addColorStop(0, "#0e7fb0"); wn.addColorStop(0.47, "#1b5fae"); wn.addColorStop(0.53, "#5b3be0"); wn.addColorStop(0.75, "#c23be0"); wn.addColorStop(1, "#ff7ad0"); n.fillStyle = wn; n.fillRect(0, 0, W, H);
+    const nl = 12, nc = 8, dx = W / nc, dy = H / nl;
+    for (let a = 0; a < nl; a++) for (let k = -1; k <= nc; k++) for (const p of [0, 1]) { const x = k * dx + (a % 2 ? dx / 2 : 0), y = a * dy, h = sorte((k + nc) % nc + p * 17, a), tri = r => { r.beginPath(); if (p) { r.moveTo(x, y); r.lineTo(x + dx, y); r.lineTo(x + dx / 2, y + dy); } else { r.moveTo(x + dx / 2, y + dy); r.lineTo(x + dx * 1.5, y + dy); r.lineTo(x + dx, y); } r.closePath(); };
+      tri(q); q.fillStyle = h > 0.5 ? `rgba(205,228,238,${(h - 0.5) * 0.4})` : `rgba(8,20,30,${(0.5 - h) * 0.4})`; q.fill(); q.strokeStyle = a < 6 ? "#dfe9ec" : "#93a8b1"; q.lineWidth = 3; q.stroke();
+      tri(n); n.fillStyle = h > 0.6 ? `rgba(120,190,255,${(h - 0.6)})` : `rgba(20,0,60,${(0.6 - h) * 0.7})`; n.fill(); n.strokeStyle = "rgba(20,14,50,.7)"; n.lineWidth = 2; n.stroke(); }
+    texV = tex(c, true); texVn = tex(cn, true); texV.repeat.x = texVn.repeat.x = 5; }
+  fecha(CA, matN({ color: 0xe6e6e4, map: texC, emissive: 0xffffff, emissiveMap: texCn, emissiveIntensity: 0.55, roughness: 0.38, metalness: 0.05 }));
+  fecha(SA, matN({ color: 0xe6e6e4, map: texS, emissive: 0xffffff, emissiveMap: texSn, emissiveIntensity: 1.2, roughness: 0.55 }));
+  fecha(SO, matN({ color: 0xe6e6e4, vertexColors: true, roughness: 0.5, side: THREE.DoubleSide }, 0.3));
+  fecha(CU, matN({ map: texV, emissive: 0xffffff, emissiveMap: texVn, emissiveIntensity: 1.5, roughness: 0.14, metalness: 0.4, side: THREE.DoubleSide }));
+  const luzes = fecha(LU, new THREE.MeshBasicMaterial({ vertexColors: true })); luzes.visible = false;
+  // rastro de espuma atrás do navio e a água branca que abre na proa e corre pelo casco (ele está andando)
   { const [c, gg] = canvas(256, 64), gr = gg.createLinearGradient(0, 0, 256, 0);
     gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.85, "rgba(255,255,255,.55)"); gr.addColorStop(1, "rgba(255,255,255,.8)");
     gg.fillStyle = gr; gg.fillRect(0, 0, 256, 64); const v = gg.createLinearGradient(0, 0, 0, 64); v.addColorStop(0, "rgba(0,0,0,1)"); v.addColorStop(0.5, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,1)");
     gg.globalCompositeOperation = "destination-out"; gg.fillStyle = v; gg.fillRect(0, 0, 256, 64);
-    const rastroN = new THREE.Mesh(new THREE.PlaneGeometry(520, 46), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-    rastroN.rotation.x = -Math.PI / 2; rastroN.position.set(-L / 2 - 255, 0.25, 0); g.add(rastroN); }
-  g.userData.chamine = V3(-L * 0.28, 18 + 9 * 3.1 + 15, 0);
-  for (const lado of [-1, 1]) for (let i = 0; i < 9; i++) g.add(bloco(matLuzesDeck, -L * 0.06 - i * 2.2, 18 + i * 3.1 + 2.6, lado * (B * (0.96 - i * 0.012) / 2 + 0.05), L * (0.8 - i * 0.035), 0.25, 0.2));
-  aoMudarHorario.push(h => { matAzul.color.setRGB(h.noite ? 0.6 : 0.05, h.noite ? 0.9 : 0.08, h.noite ? 4.0 : 0.15); matLuzesDeck.color.setRGB(h.noite ? 2.6 : 0.6, h.noite ? 2.2 : 0.6, h.noite ? 1.6 : 0.6); });
+    const mr = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false });
+    const rastroN = new THREE.Mesh(new THREE.PlaneGeometry(560, 60), mr); rastroN.rotation.x = -Math.PI / 2; rastroN.position.set(-L / 2 - 268, 0.25, 0); g.add(rastroN);
+    const ep = [], eu = [], ei = [];                              // faixa colada no contorno do casco, abrindo pra trás
+    for (const s of [1, -1]) for (let i = 1; i < hwAgua.length; i++) { const [x, h] = hwAgua[i], k = (L / 2 - x) / L, b = ep.length / 3; ep.push(x + 1.5, 0.35, s * Math.max(0, h - 1.5), x - 1, 0.35, s * (h + 2 + 9 * Math.sqrt(k))); eu.push(0.98 - k * 0.45, 0.5, 0.98 - k * 0.45, 0.02); if (i > 1) ei.push(b - 2, b - 1, b, b, b - 1, b + 1); }
+    const eg = new THREE.BufferGeometry(); eg.setAttribute("position", new THREE.Float32BufferAttribute(ep, 3)); eg.setAttribute("uv", new THREE.Float32BufferAttribute(eu, 2)); eg.setIndex(ei); mr.side = THREE.DoubleSide; g.add(new THREE.Mesh(eg, mr));
+    aoMudarHorario.push(h => mr.color.setScalar(h.noite ? 0.45 : 1)); }
+  g.userData.chamine = V3(-L * 0.155, 75, 0);
+  aoMudarHorario.push(h => { uDiaN.value = 0.2 * (1 - 0.7 * h.teto) * (1 - 0.75 * h.noite); uLuzN.value = h.noite; luzes.visible = h.noite > 0.05; luzes.material.color.setScalar(1.5 * h.noite); });
   return g;
 }
 const cruzeiro = transatlantico(); scene.add(cruzeiro);
-const CRUZ_A = V3(1400, 0, -1150), CRUZ_B = V3(-3200, 0, -380);
+const CRUZ_A = V3(2400, 0, -1317), CRUZ_B = V3(-3200, 0, -380);
 cruzeiro.rotation.y = Math.atan2(-(CRUZ_B.z - CRUZ_A.z), CRUZ_B.x - CRUZ_A.x);
 function atualizarCruzeiro() {
-  const t = ((tempo * 4.5) / CRUZ_A.distanceTo(CRUZ_B) + 0.32) % 1;
+  const t = ((tempo * 4.5) / CRUZ_A.distanceTo(CRUZ_B) + 0.44) % 1;
   cruzeiro.position.lerpVectors(CRUZ_A, CRUZ_B, t);
   cruzeiro.position.y = Math.sin(tempo * 0.3) * 0.15;
 }
@@ -3634,15 +3766,15 @@ function geoPranchaCfg(c) {
   const hw = u => { let i = 0; while (i < Pc.length - 2 && u > Pc[i + 1][0]) i++; const h = Pc[i + 1][0] - Pc[i][0], t = clamp((u - Pc[i][0]) / h, 0, 1), t2 = t * t, t3 = t2 * t;   // curva contínua (Hermite): contorno sem quina
     return ((2 * t3 - 3 * t2 + 1) * Pc[i][1] + (t3 - 2 * t2 + t) * h * tg[i] + (3 * t2 - 2 * t3) * Pc[i + 1][1] + (t3 - t2) * h * tg[i + 1]) * W / 2; };
   for (let i = 0; i <= NU; i++) {
-    const u = -1 + 2 * i / NU, x = u * L / 2, w = Math.max(hw(u), 0.004);
-    const esp = T * (0.38 + 0.62 * Math.pow(Math.max(0, 1 - u * u), 0.45));                         // mais grossa no meio
+    const u = -1 + 2 * i / NU, x = u * L / 2, pt = i === 0 || i === NU ? 0 : 1, w = Math.max(hw(u), 0.004) * (i === NU ? 0 : 1);   // as pontas FECHAM (antes o bico terminava aberto e dava pra ver dentro da prancha)
+    const esp = pt * T * (0.38 + 0.62 * Math.pow(Math.max(0, 1 - u * u), 0.45)) * Math.sqrt(clamp((1 - Math.abs(u)) / 0.05, 0, 1) * 0.75 + 0.25);                         // mais grossa no meio
     const rk = F.rocker[1] * Math.pow(Math.max(u, 0), 2.6) + F.rocker[0] * Math.pow(Math.max(-u, 0), 2.2);   // bico e rabeta levantados
     for (let j = 0; j <= NA; j++) {
       const a = j / NA * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
       const z = w * Math.sign(ca) * Math.pow(Math.abs(ca), 0.55);                                   // borda arredondada, deck quase plano
       const y = (sa > 0 ? esp * 0.62 * Math.pow(sa, 0.7) : esp * 0.38 * -Math.pow(-sa, 0.9)) + rk;
       let xx = x;
-      if (F.rabeta === "andorinha" && u < -0.86) xx += (1 - Math.abs(z) / w) * 0.13 * L * (1 - (u + 1) / 0.14);   // rabeta de andorinha (V)
+      if (F.rabeta === "andorinha" && u < -0.86) xx += (1 - Math.abs(z) / Math.max(w, 1e-4)) * 0.13 * L * (1 - (u + 1) / 0.14);   // rabeta de andorinha (V)
       pos.push(xx, y, z); uv.push(xx / L + 0.5, 0.5 - z / W);
       const b = temBorda ? 1 - THREE.MathUtils.smoothstep(Math.abs(sa), 0.55, 0.72) : 0;          // borda (rail) pintada em toda a volta
       cor.push(lerp(1, bd.r, b), lerp(1, bd.g, b), lerp(1, bd.b, b));
@@ -4129,11 +4261,11 @@ function calcularPose(t) {
   }
   if (kBm > 0.01) { const s = kBm * (1 - d) * (1 - tb);                     // bombeando: os braços sobem com a extensão e descem com a compressão
     sMaoF.y += s * lerp(-0.1, 0.2, exB); sMaoF.x += s * lerp(0.05, -0.14, exB); sMaoT.y += s * lerp(-0.08, 0.28, exB); sMaoT.x += s * lerp(-0.08, 0.1, exB); }
-  if (fd > 0.01) { sMaoF.y -= 0.16 * fd; sMaoF.x += 0.06 * fd; sMaoT.lerp(_aux3.set(-0.34, 0.2, sf.x !== undefined && onda.dir < 0 ? 0.5 : -0.34), 0.7 * fd); }   // mão de trás quase na água
+  if (fd > 0.01) { sMaoF.y -= 0.16 * fd; sMaoF.x += 0.06 * fd; if (onda.dir < 0) sMaoT.lerp(_aux3.set(-0.34, 0.2, 0.5), 0.7 * fd); else sMaoT.lerp(_aux3.set(-0.72, 0.36, -0.3), 0.7 * fd); }   // mão de trás quase na água
   sMaoT.lerp(V3(-0.02, 0.14, 0.27), pose.grab); sMaoF.lerp(V3(0.55, 1.15, 0.45), pose.grab);
   if (tb > 0.01) sMaoF.lerp(V3(0.78, 0.62, 0.42), tb * 0.75);           // no tubo: braço da frente aponta a saída, baixo   // grab: segura a borda da prancha no ar
   // CAVADA: a mão de trás desce e toca a água do lado da onda ("cotovelo na água")
-  if (pose.mao > 0.01) { const pm = pose.mao * 0.8; sMaoT.lerp(onda.dir < 0 ? V3(-0.08, 0.07, 0.5) : V3(-0.22, 0.1, -0.34), pm); sMaoF.lerp(V3(0.62, 0.95, onda.dir < 0 ? 0.1 : 0.5), pm * 0.6); }   // só uma "raspadinha" (antes ele ficava de mão no deck)
+  if (pose.mao > 0.01) { const pm = pose.mao * 0.8; sMaoT.lerp(onda.dir < 0 ? V3(-0.08, 0.07, 0.5) : V3(-0.66, 0.24, -0.36), pm); sMaoF.lerp(V3(0.62, 0.95, onda.dir < 0 ? 0.1 : 0.5), pm * 0.6); }   // só uma "raspadinha" (antes ele ficava de mão no deck)
   // deitado remando (cabeça para +x, de bruços): peito levemente erguido, pernas esticadas e juntas,
   // cabeça olhando pra FRENTE (pro bico da prancha) e braçada que entra lá na frente, puxa por baixo d'água e volta por cima
   // obs.: deitado de bruços, o ombro "F" fica do lado -z e o "T" do lado +z
@@ -5265,6 +5397,16 @@ function poseModelo() {
   lp.setXYZ(0, tz.x, tz.y, tz.z); lp.setXYZ(1, (tz.x + FIS.rabetaX) / 2, 0.02, (tz.z + 0.05) / 2); lp.setXYZ(2, FIS.rabetaX, 0.04, 0.05); lp.needsUpdate = true;
 }
 const _poloB = V3(), _qTor = new THREE.Quaternion(), _qTorR = new THREE.Quaternion();
+/* O BRAÇO NÃO ENTRA NO CORPO: tronco (oval) e coxas empurram mão e antebraço pra fora. Indo da frente pras costas a mão contorna pelo flanco do próprio lado */
+const _tcT = { o: V3(), y: V3(), x: V3(), z: V3(), c: 0.5, a: 0.24, b: 0.19 }, _tcA = V3(), _tcD = V3(), _tcP = V3(), _tcS = V3();
+function foraDoCorpo(p, s, coxas, out) {                   // devolve em "out" quanto o ponto precisa andar pra sair do corpo
+  const T = _tcT; out.set(0, 0, 0); _tcA.subVectors(p, T.o); const h = _tcA.dot(T.y);
+  if (h > -0.2 && h < T.c * 0.95) { const lx = _tcA.dot(T.x) * s, dz = _tcA.dot(T.z), a = T.a, b = T.b;
+    if (Math.abs(dz) < b && lx < a && (lx / a) ** 2 + (dz / b) ** 2 < 1) { const w = smoothstepJS(-0.2, -0.1, h) * (1 - smoothstepJS(T.c * 0.7, T.c * 0.95, h)), eL = a * Math.sqrt(1 - (dz / b) ** 2) - lx, zB = b * Math.sqrt(Math.max(0, 1 - (lx / a) ** 2)), eZ = zB - Math.abs(dz);
+      if (eL < eZ * 1.7) out.addScaledVector(T.x, eL * s * w); else out.addScaledVector(T.z, eZ * (dz < 0 ? -1 : 1) * w); } }
+  for (const [q, j, r] of coxas) { _tcS.subVectors(j, q); const t = clamp(_tcA.subVectors(p, q).dot(_tcS) / (_tcS.lengthSq() || 1), 0.12, 1); _tcA.copy(p).addScaledVector(_tcS, -t).sub(q).add(out); const d = _tcA.length(); if (d < r && d > 1e-4) out.addScaledVector(_tcA, (r - d) / d); }
+  return out;
+}
 const PESO_COL = { spine_01: 0.24, spine_02: 0.34, spine_03: 0.42 };   // a parte de cima das costas curva e torce mais que a lombar
 function poseRig(R, P, deitado) {                          // R = { g: grupo, O: ossos, C: medidas, B: pose T }
   const O = R.O, C = R.C, Y = V3(0, 1, 0), Z = V3(0, 0, 1), G = R.g;
@@ -5298,7 +5440,7 @@ function poseRig(R, P, deitado) {                          // R = { g: grupo, O:
     for (const e of [O.Bip01_LEye, O.Bip01_REye]) { e.userData.q0 ??= e.quaternion.clone(); e.quaternion.copy(e.userData.q0); if (a > 0.02 && _vw.lengthSq() > 1e-6) { e.updateMatrixWorld(true); qM(e, _qTor); _qTor.premultiply(_qTorR.setFromAxisAngle(_vw.normalize(), a)); setQM(e, _qTor); } }
   }
   // pernas (F = esquerda do modelo, T = direita)
-  const dicaJoelho = eixoZ.clone().add(V3(0, 0.2, 0));
+  const coxas = [], dicaJoelho = eixoZ.clone().add(V3(0, 0.2, 0));
   for (const [lado, o] of [["F", "l"], ["T", "r"]]) {
     const quad = posM(O["thigh_" + o]), pe = lado === "F" ? P.peF : P.peT;
     const calc = lado === "T" ? P.calc || 0 : 0, tornoz = pe.clone().add(V3(0, (C.tornoz ?? 0.072) + calc, 0)), joelho = V3();
@@ -5306,7 +5448,7 @@ function poseRig(R, P, deitado) {                          // R = { g: grupo, O:
     if (P.base > 0.01) polo.normalize().lerp(_poloB.set(lado === "F" ? 0.42 : 0.4, 0.65, 1).normalize(), P.base);   // o de trás fecha só um pouco pra dentro
     if (deitado < 0.5) polo.y = Math.max(polo.y, lerp(0.45, polo.y, Math.min(1, deitado * 2)));   // tronco inclinado não derruba o joelho na prancha
     polo.copy(poloFirme(O["thigh_" + o], quad, tornoz, polo));
-    ik(quad, tornoz, C.coxa, C.canela, polo, joelho);
+    ik(quad, tornoz, C.coxa, C.canela, polo, joelho); coxas.push([quad, joelho, 0.135]);
     mirar(O["thigh_" + o], joelho.clone().sub(quad), polo, C.dirCoxa[o], Z);
     dobrar(O["calf_" + o], O["foot_" + o], tornoz.clone().sub(joelho));
     const dp = (lado === "F" ? P.dirPeF : P.dirPeT).clone();
@@ -5329,6 +5471,8 @@ function poseRig(R, P, deitado) {                          // R = { g: grupo, O:
     dobrar(O["foot_" + o], O["ball_" + o], dp.lerp(dp.clone().addScaledVector(Y, -(C.pePlano ?? 0.5) - calc * 9), 1 - deitado));
   }
   // braços
+  const desvia = deitado < 0.3 && !(P.vaca > 0.1);
+  if (desvia) { const T = _tcT, g = C.largo || 1; T.o.copy(posM(O.pelvis)); T.y.subVectors(posM(O.neck_01), T.o); T.c = T.y.length(); T.y.divideScalar(T.c || 1); T.z.copy(eixoZ).applyAxisAngle(eixoY, tor * 0.5); T.z.addScaledVector(T.y, -T.z.dot(T.y)).normalize(); T.x.crossVectors(T.y, T.z); T.a = 0.235 * g; T.b = 0.185 * g; }
   for (const [lado, o, s] of [["F", "l", 1], ["T", "r", -1]]) {
     const mao = (lado === "F" ? P.maoF : P.maoT).clone(), cl = O["clavicle_" + o];
     if (cl) {                                              // o OMBRO trabalha: sobe e avança junto com o braço
@@ -5341,6 +5485,11 @@ function poseRig(R, P, deitado) {                          // R = { g: grupo, O:
     const dicaDeitado = V3(0, 0.8, 0).addScaledVector(eixoX, s);
     const polo = poloFirme(O["upperarm_" + o], ombro, mao, (lado === "F" ? P.poloF : P.poloT) || dicaEmPe.lerp(dicaDeitado, deitado)), cot = V3();
     ik(ombro, mao, C.braco, C.antebraco, polo, cot);
+    if (desvia) { const u = O["hand_" + o].userData, emp = u.emp ??= V3(), dtE = clamp(tempo - (u.empT ?? -9), 0, 0.05); u.empT = tempo; _tcP.set(0, 0, 0);
+      for (let it = 0; it < 4; it++) { let mx = 0, tm = 1; _tcD.set(0, 0, 0);
+        for (const t of [0.3, 0.6, 0.85, 1.1]) { const e = foraDoCorpo(_vw.lerpVectors(cot, mao, t), s, coxas, _pvX), l = e.length(); if (l > mx) { mx = l; tm = t; _tcD.copy(e); } }
+        if (mx < 0.004) break; _tcP.addScaledVector(_tcD, tm > 0.7 ? 1 : 0.8); mao.addScaledVector(_tcD, tm > 0.7 ? 1 : 0.8); if (tm < 0.9) polo.addScaledVector(_tcD, 3).normalize(); ik(ombro, mao, C.braco, C.antebraco, polo, cot); }
+      mao.sub(_tcP); emp.lerp(_tcP, 1 - Math.exp(-28 * dtE)); if (_tcP.lengthSq() > 0 || emp.lengthSq() > 1e-6) { mao.add(emp); ik(ombro, mao, C.braco, C.antebraco, polo, cot); } }
     mirar(O["upperarm_" + o], cot.clone().sub(ombro), polo.clone().negate(), C.dirBraco[o], Z);
     dobrar(O["lowerarm_" + o], O["hand_" + o], mao.clone().sub(cot));
     const hn = O["hand_" + o], ar = lado === "F" ? P.arF : P.arT;
@@ -7645,7 +7794,7 @@ function cameraEspecial(dt) {
   noDrop = false;          // devolve true se cuidou da câmera neste frame
   const jogando = estado === "saindo" || estado === "remando" || estado === "pegando" || estado === "surfando" || estado === "aereo" || estado === "fim";
   const pov = modoCam === "pov" && jogando && surfista.visible;
-  if (pov !== corpoEscondido) { corpoVisivel(!pov); corpoEscondido = pov; }
+  if (pov !== corpoEscondido || pov && WILL.ok && WILL.raiz.visible) { corpoVisivel(!pov); corpoEscondido = pov; }
   if (modoCam === "padrao" || !jogando || !surfista.visible) return false;
   const p = surfista.position;
   if (modoCam === "linha") {
@@ -7705,6 +7854,11 @@ function cameraEspecial(dt) {
       if (k > 0) { const w = V3(onda.xQuebra - p.x, 1.5, onda.z - p.z).normalize(); alvo.lerp(w, k * 0.9); }
     }
     alvo.normalize(); _olhar.lerp(alvo, 1 - Math.exp(-7 * dt)).normalize();
+    const tDk = estado === "remando" && sf.duck > 0 ? 1 - sf.duck / DUCK_T : -1;
+    if (tDk > 0) {                          // JOELHINHO pelos olhos dele: a cabeça vai junto com a prancha, passa por baixo e olha a onda por cima antes de subir
+      const f = smoothstepJS(0.04, 0.2, tDk) * (1 - smoothstepJS(0.8, 1, tDk)), fx = Math.sin(sf.rumo), fz = Math.cos(sf.rumo), cimaO = smoothstepJS(0.3, 0.5, tDk) * (1 - smoothstepJS(0.6, 0.85, tDk));
+      _olho.lerp(_nAux.set(p.x + fx * 0.22, Math.max(p.y + 0.36, fundoY(p.z) + 0.5), p.z + fz * 0.22), f);
+      _nAux.set(fx, -0.34 + 0.72 * cimaO, fz).normalize(); _olhar.lerp(_nAux, 1 - Math.exp(-9 * f * dt)).normalize(); }
     camPos.copy(_olho); camAlvo.copy(_olho).addScaledVector(_olhar, 10);
     camera.position.copy(camPos); camera.lookAt(camAlvo);
   }
@@ -7787,7 +7941,7 @@ function cameraSegue(dt) {
   if (estado === "remando" && surfista.visible) {     // joelhinho vale pra qualquer câmera
     const p = surfista.position;
     const tD = sf.duck > 0 ? 1 - sf.duck / DUCK_T : -1;
-    if (tD > 0.12 && tD < 0.82) {                          // JOELHINHO: a câmera mergulha atrás do Will (dá pra ver o fundo e a onda passando por cima)
+    if (modoCam !== "pov" && tD > 0.12 && tD < 0.82) {      // JOELHINHO: a câmera mergulha atrás do Will (dá pra ver o fundo e a onda passando por cima)
       const fx = Math.sin(sf.rumo), fz = Math.cos(sf.rumo);
       dPos.set(p.x - fx * 3.2 + fz * 1.3, sf.y - 1.0, p.z - fz * 3.2 - fx * 1.3); dAlvo.set(p.x + fx * 2.5, sf.y - 1.5, p.z + fz * 2.5);
       camPos.lerp(dPos, 1 - Math.exp(-9 * dt)); camAlvo.lerp(dAlvo, 1 - Math.exp(-9 * dt));
@@ -7804,7 +7958,7 @@ function cameraSegue(dt) {
     camPos.lerp(dPos, 1 - Math.exp(-4.5 * dt)); camAlvo.lerp(dAlvo, 1 - Math.exp(-5 * dt));
     camera.position.copy(camPos); camera.lookAt(camAlvo); cameraForaDagua(); dinamicaCamera(dt); return;
   }
-  if (cameraEspecial(dt)) { if (modoCam !== "pov" && (modoCam !== "linha" || sf.noTubo)) cameraNoBarril(); if (modoCam !== "pov") cameraDentroDoTubo(dt); else { kBarril = 0; uAbre.value = sf.noTubo ? 0 : 1; if (sf.noTubo) povNoTubo(); } cameraForaDagua(); if (noDrop && !sf.noTubo) camera.lookAt(miraDrop); dinamicaCamera(dt); return; }   // na linha: só puxa pra dentro quando ele está no tubo de verdade
+  if (cameraEspecial(dt)) { if (modoCam !== "pov" && (modoCam !== "linha" || sf.noTubo)) cameraNoBarril(); if (modoCam !== "pov") cameraDentroDoTubo(dt); else { kBarril = 0; uAbre.value = 0; if (sf.noTubo) povNoTubo(); } cameraForaDagua(); if (noDrop && !sf.noTubo) camera.lookAt(miraDrop); dinamicaCamera(dt); return; }   // na linha: só puxa pra dentro quando ele está no tubo de verdade
   const p = surfista.position;
   if (estado === "menu" || (estado === "fim" && !surfista.visible)) {
     dPos.set(-150 + Math.sin(tempo * 0.04) * 60, 16 + Math.sin(tempo * 0.07) * 3, -10);
@@ -9915,7 +10069,7 @@ localStorage.setItem("visurf3d-visitou", "1");
 if (TOQUE && innerHeight > innerWidth) setTimeout(() => toast("📱 Deitado fica muito melhor", "#ffcc4d"), 5200);
 loop();
 
-window.visurf3d = { SOL, REFLETE, TEC, ligarTecnica, abrirTec, marOndas, alturaAgua, COL_X, ondaMesh, mar, BAT, CAR, DESAFIOS, iniciarBateria, atualizarBateria, carreiraOnda, novaCarreira, lerControle, tirarFoto, fimDaOnda, get telaAberta() { return telaAberta; }, fecharTela, abrirTela, adTxt, FLUI, medirFluidez, aplicarEscala, BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, PRAIA, pessoas, RODAS, renderer, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
+window.visurf3d = { cruzT: cruzeiro, SOL, REFLETE, TEC, ligarTecnica, abrirTec, marOndas, alturaAgua, COL_X, ondaMesh, mar, BAT, CAR, DESAFIOS, iniciarBateria, atualizarBateria, carreiraOnda, novaCarreira, lerControle, tirarFoto, fimDaOnda, get telaAberta() { return telaAberta; }, fecharTela, abrirTela, adTxt, FLUI, medirFluidez, aplicarEscala, BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, PRAIA, pessoas, RODAS, renderer, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
   get fila() { return fila; }, get passadas() { return passadas; }, proximaOnda, rede: { ler: aplicarOndaRede, ser: netSerializarOnda, quadro: atualizarNET, VIVO, tick: vivoTick, pronto: vivoPronto, largar: vivoLargada, juiz: vivoSouJuiz },
   render: () => composer.render(), abrirConfig, fecharConfig, escolherCamera, get modoCam() { return modoCam; }, linhasSerie: () => [U_SERIE_Z.value.toArray(), U_SERIE_A.value.toArray()], get ondasPegas() { return ondasPegas; }, get notas() { return notasSessao; }, get estado() { return estado; }, npcs, gaivotas, bote, falar, npcReage, PAPOS, FALAS, JOG, PEIXES, fundoMar, BRANCO, bores, GALERA, escolherSurfista, solta, caixote, tomarNaCabeca, aplicarQualidade, get qualidade() { return qualidade; }, U_MOLHADO, grade, luzSol, get emAula() { return emAula; }, set teste(v) { pausado = v; },
   pedirManobra, manobraDaVez, get rastro() { return rastro; },

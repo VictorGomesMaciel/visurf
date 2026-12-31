@@ -346,7 +346,7 @@
         <li><kbd>Espaço</kbd> no ritmo pra pegar a onda (barra na faixa verde) e de novo pra ficar de pé</li>
         <li><b>Na onda, a seta APONTA pra onde o Will vai:</b> a seta <b>do lado da onda</b> = subir quase reto pra crista · a outra = descer de bico · solte = ele volta pro meio da parede (<b>direita</b>: <kbd>→</kbd> sobe · <b>esquerda</b>: <kbd>←</kbd> sobe) · <kbd>↑</kbd> bombear: aperte no alto, solte embaixo e repita no ritmo (só segurar quase não rende) · <kbd>↓</kbd> frear · na câmera <b>Atrás do Will</b>, <kbd>←</kbd>/<kbd>→</kbd> apontam pra esquerda/direita da prancha, como num carro · <b>pico em A</b>: segure <kbd>←</kbd> ou <kbd>→</kbd> ao levantar pra escolher o lado</li>
         <li><b>Batida:</b> suba <b>de frente</b> até a crista e vire pra baixo <b>lá em cima</b> (ou só encoste na crista): a prancha pivota na rabeta, sai do lip e joga o leque · mais alta, mais reta e mais rápida = mais pontos · perto da espuma = <b>batida no lip</b> · virou antes da crista = <b>snap</b> · bem em pé e no alto = <b>re-entry</b> · chegou rápido com <kbd>↓</kbd> apertado = <b>tail slide</b> (solte <kbd>↓</kbd> no meio do giro) · <b>Equilíbrio:</b> borda demais, trocar de lado na pressa, pouso torto e espuma derrubam; linha limpa recupera · <b>Rasgada:</b> comece a virar pra baixo <b>no meio da parede</b> = arco largo na borda, sem perder velocidade · <kbd>↑</kbd> junto da seta = <b>borda cravada</b> (curva mais forte e mais spray) · <b>Cavada:</b> lá embaixo, vire pra cima · <b>Cutback:</b> longe da espuma, <b>segure</b> a seta de descer: a prancha dá a volta, sobe até o lip que ficou atrás, <b>bate nele e desce de novo</b>. Quer voltar antes? Use a outra seta (vale menos)</li>
-        <li><b>Floater:</b> perto da espuma (ou da junção), chegue lá em cima <b>de lado</b> segurando a seta da parede: ele passa por cima da espuma · a outra seta desce antes · <b>Layback:</b> <kbd>↓</kbd> durante a rasgada · <b>Batida 360:</b> <kbd>X</kbd> de novo logo que a batida começa · <b>Batida na junção:</b> bata no lip que está fechando na sua frente · <b>Hang five</b> (só longboard): <kbd>X</kbd> correndo reto no meio da parede</li>
+        <li><b>Floater:</b> perto da espuma (ou da junção), chegue lá em cima <b>de lado</b> segurando a seta da parede: ele passa por cima da espuma · a outra seta desce antes · <b>Layback:</b> <kbd>↓</kbd> durante a rasgada · <b>Batida 360:</b> <kbd>X</kbd> de novo logo que a batida começa · <b>Batida na junção:</b> bata no lip que está fechando na sua frente · <b>Longboard:</b> correndo reto no meio da parede, <kbd>X</kbd> = anda até o bico (<b>hang five</b>) · <kbd>X</kbd> de novo = <b>hang ten</b>, os dois pés no bico · <kbd>X</kbd>, <kbd>↓</kbd> ou uma seta = volta andando pro meio</li>
         <li><b>Manobra fácil: <kbd>X</kbd></b> (ou <kbd>Shift</kbd>) faz a manobra do lugar onde o Will está: <b>embaixo = cavada</b> · <b>em cima = batida</b> · <b>no meio, longe da espuma = cutback</b> · <b>em cima, colado na espuma = floater</b> · <b>no meio, com velocidade = rasgada ou layback</b>. Olhe o aviso embaixo da tela: quando ficar <b>verde ✨</b>, é o ponto perfeito. A mesma manobra feita nas setas vale mais</li>
         <li><b>Sair da onda:</b> <kbd>E</kbd> (no celular, o botão 🚪)</li>
         <li><b>Aéreo:</b> suba reto até a crista e aperte <kbd>Espaço</kbd> chegando lá (fora da hora, o Espaço não faz nada). No ar: <kbd>←</kbd>/<kbd>→</kbd> gira · <kbd>↑</kbd> flip · <kbd>↓</kbd> grab</li>
@@ -418,7 +418,7 @@ import { criarEntrada } from "./jogo/entrada.js?v=1";
 import { novaBomba, atualizarBomba, horaDaBomba } from "./jogo/bomba.js?v=1";
 import { novoPrumo, atualizarPrumo, baque, firmar, motivo, avaliarPouso } from "./jogo/equilibrio.js?v=1";
 import { TOPO, qualTopo, engateDaRabeta, popDoAereo, velGiro, VARIAL_T } from "./jogo/manobras.js?v=1";
-import { pontosDaManobra, julgarOnda, difAereo, avaliarTubo, NOMES_CRITERIOS, DICA_CRITERIO } from "./jogo/julgamento.js?v=1";
+import { pontosDaManobra, julgarOnda, difAereo, avaliarTubo, NOMES_CRITERIOS, DICA_CRITERIO } from "./jogo/julgamento.js?v=2";
 import { LICOES, criarEscola } from "./jogo/escola.js?v=1";
 import { Sky } from "three/addons/objects/Sky.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -4646,13 +4646,7 @@ function calcularPose(t) {
   P.dirPeF.lerpVectors(V3(0.35, 0, 1), V3(-1, 0.25, 0), d).normalize(); P.dirPeT.lerpVectors(V3(0.15, 0, 1), V3(-1, 0.25, 0), d).normalize();
   P.olhar.lerpVectors(V3(0.85, 0.04 - ag * 0.08 + KP.on * KP.oy * 0.7, 0.45 + inc * 0.3), V3(1, 0.06, 0), d).normalize();
   const bk = estado === "surfando" ? sf.bicoS || 0 : 0;
-  if (bk > 0.001) {                                                       // HANG FIVE: passos cruzados até o bico; lá na frente fica alto, solto, com o quadril projetado
-    const X = FIS.L * 0.45 - 0.36, a = suave(clamp(bk * 1.7, 0, 1)), b = suave(clamp(bk * 1.7 - 0.7, 0, 1)), m = (a + b) / 2;
-    P.peF.x += X * b; P.peT.x += (X + 0.3) * a; P.peF.y += 0.1 * Math.sin(Math.PI * b); P.peT.y += 0.12 * Math.sin(Math.PI * a); P.peT.z -= 0.16 * Math.sin(Math.PI * a);
-    for (const v of [P.pelvis, P.peito, P.maoF, P.maoT]) v.x += (X + 0.12) * m;
-    P.pelvis.y += 0.1 * m; P.pelvis.x += 0.05 * m; P.peito.y += 0.1 * m; P.peito.x -= 0.13 * m;
-    P.maoF.lerp(_aux3.set(P.peito.x + 0.42, P.pelvis.y + 0.22, 0.3), 0.7 * m); P.maoT.lerp(_aux3.set(P.peito.x - 0.5, P.pelvis.y + 0.18, 0.12), 0.7 * m);
-  }
+  if (bk > 0.001) poseNoBico(P, bk, sf.bicoD || 0, FIS.L, t);
   const st = pose.senta || 0;
   if (st > 0.001) {                                                       // SENTADO na prancha, pernas na água, esperando a série
     const bal = Math.sin(t * 0.9) * 0.03, olha = 0.35 * Math.sin(t * 0.25), pd = Math.sin(t * 1.3) * 0.06;
@@ -4776,6 +4770,26 @@ const QUEDAS = {                                             // [mão F, mão T,
   costas: [[0.66, 1.3, -0.1], [-0.66, 1.25, -0.05], [0.2, 0.2, 0.62], [-0.22, 0.02, 0.55]],
   sentado: [[0.55, 0.75, -0.25], [-0.55, 0.7, -0.3], [0.22, 0.3, 0.7], [-0.2, 0.35, 0.68]] };
 const ENCOLHE = [[0.1, 1.3, 0.24], [-0.1, 1.24, 0.27], [0.12, 0.2, 0.3], [-0.12, 0.12, 0.2]];
+/* LONGBOARD: anda cruzando os pés até o bico (nada de arrastar) e volta do mesmo jeito.
+   bk = caminho até o bico (1 = hang five, cinco dedos pra fora) · bd = junta o outro pé (1 = hang ten, os dez) · L = comprimento da prancha */
+const _nb = V3();
+function poseNoBico(P, bk, bd, L, t) {
+  const u = (a, b) => suave(clamp((bk - a) / (b - a), 0, 1)), arco = q => Math.sin(Math.PI * q), F0 = P.peF.x, T0 = P.peT.x, F2 = L / 2 - 0.13, X = F2 - F0;
+  const t1 = u(0, 0.3), f1 = u(0.24, 0.54), t2 = u(0.48, 0.78), f2 = u(0.72, 1), alto = x => 0.075 * Math.pow(clamp(x / (L / 2), 0, 1), 2.6);   // o deck sobe no bico
+  P.peT.x = lerp(lerp(T0, F0 + X * 0.28, t1), F2 - 0.4, t2); P.peF.x = lerp(lerp(F0, F0 + X * 0.55, f1), F2, f2);
+  P.peT.y += 0.11 * (arco(t1) + 0.6 * arco(t2)); P.peF.y += 0.1 * (arco(f1) + 0.6 * arco(f2));
+  P.peT.z += 0.13 * arco(t1) - 0.02 * t2; P.peF.z -= 0.1 * arco(f1);                       // um pé passa pela frente do outro
+  const jd = suave(bd), passo = 0.07 * arco(jd); P.peT.x = lerp(P.peT.x, F2 + 0.005, jd); P.peT.y += passo; P.peT.z = lerp(P.peT.z, 0.095, jd); P.peF.z = lerp(P.peF.z, -0.085, jd);
+  P.peF.y += alto(P.peF.x); P.peT.y += alto(P.peT.x);
+  P.dirPeF.lerp(_nb.set(1, -0.08, lerp(0.35, 0, jd)), f2).normalize(); P.dirPeT.lerp(_nb.set(1, -0.08, 0), jd).normalize();   // dedos pra frente, enganchados no bico
+  const m = clamp(bk * 1.15, 0, 1), meio0 = (F0 + T0) / 2, meio = lerp(P.peF.x, P.peT.x, 0.56), dx = meio - meio0, anda = arco(clamp(bk, 0, 1)), bal = Math.sin(t * 2.3) * 0.02 * m;
+  for (const v of [P.pelvis, P.peito, P.maoF, P.maoT]) v.x += dx;
+  const sobe = 0.88 - 0.04 * anda + 0.02 * jd + alto(meio) - P.pelvis.y, k = suave(m); P.pelvis.y += sobe * k; P.peito.y += sobe * k; P.pelvis.z = lerp(P.pelvis.z, 0.01, k); P.pelvis.x += 0.03 * jd;
+  _nb.set(lerp(0.02, -0.2, jd) - 0.05 * f2, 1, 0.05 + bal).normalize().multiplyScalar(COMP.coluna).add(P.pelvis); P.peito.lerp(_nb, k);      // alto e solto; no hang ten o corpo arqueia pra trás
+  P.frente.lerp(_nb.set(lerp(0.3, 0.95, jd), 0.05, lerp(1, 0.3, jd)), k).normalize(); P.olhar.lerp(_nb.set(1, -0.12, 0.12), k).normalize();
+  P.maoF.lerp(_nb.set(P.peito.x + lerp(0.5, 0.1, jd), P.pelvis.y + lerp(0.3, 0.34, jd) + bal, lerp(0.22, -0.56, jd)), 0.85 * k);
+  P.maoT.lerp(_nb.set(P.peito.x - lerp(0.5, 0.18, jd), P.pelvis.y + lerp(0.26, 0.36, jd) - bal, lerp(0.05, 0.56, jd)), 0.85 * k);
+}
 function corpoMole(t, vo) {
   const dt = clamp(t - RG.t, 0, 0.05), novo = t - RG.t > 0.3 || t < RG.t; RG.t = t;
   const q = QUEDAS[sf.queda] || QUEDAS.lado, tc = sf.voo ? 0 : 2.4 - (sf.tCaixote || 0), enc = sf.voo ? 0 : clamp(tc * 3.2, 0, 1) * (1 - smoothstepJS(1.35, 1.95, tc));
@@ -5009,7 +5023,7 @@ const NPCS_GALERA = GALERA.filter(p => p !== JOG && !p.especial);          // na
 document.querySelectorAll("#modalidades button").forEach(b => { const eu = (b.dataset.mod === "bodyboard") === BB; b.classList.toggle("ativo", eu);
   b.addEventListener("click", () => { if (eu) return; localStorage.setItem(MOD_CH, b.dataset.mod); location.reload(); }); });
 if (BB) { const m = document.querySelector("#medidorAr svg"); m.querySelectorAll("path")[1].remove(); m.querySelectorAll("text")[1].remove(); m.querySelector("text").textContent = "volta inteira"; }
-function escolherSurfista(id) { localStorage.setItem("visurf3d-surfista", id); location.reload(); }
+function escolherSurfista(id) { localStorage.setItem("visurf3d-surfista", id); if (NET && NET.sala) sessionStorage.setItem("visurf3d-escolheu", NET.sala); location.reload(); }
 // textos do jogo falam do "Will": troca pelo nome (e pelo gênero) de quem está jogando
 const TXT_BB = [["pra ele ficar de pé e <b>dropar</b> (descer a onda)", "pra ele <b>dropar</b> (descer a onda), deitado mesmo"], ["para ele ficar de pé e <b>dropar</b> (descer a onda)", "para ele <b>dropar</b> (descer a onda), deitado mesmo"], ["pra ficar de pé", "pra dropar"], ["pra levantar", "pra dropar"], ["a prancha pivota na rabeta", "a prancha gira no quadril"], ["solta a rabeta", "solta a borda"]];
 function txtJog(s) {
@@ -6247,7 +6261,7 @@ function acao() {
   else if (estado === "tomando") { /* tomando a onda na cabeça */ }
   else if (estado === "pegando") {
     if (onda.aFrame) { const l = ladoAFrame(); if (l !== onda.dir) { onda.dir = l; if (onda.quebrou) { const t = onda.bx; onda.bx = onda.bxB; onda.bxB = t; } } }
-    splash(0.35, 0.4, 0.3); estado = "surfando"; sf.spin = null; sf.rolo = null; sf.giroV = 0; sf.spinSolto = true; if (BB) impactoBB(3); sf.guia = null; sf.perfeita = null; sf.batida = null; sf.rasg = null; sf.bico = null; sf.bicoS = 0; sf.layS = 0; sf.cutTrava = false; sf.quer = ""; sf.lift = 0; sf.th = -0.8; sf.sp = Math.max(4.5, vTrimOnda() * 0.95); sf.v = 0.7; sf.tDrop = 0; sf.costas = false; sf.giroCarve = 0; sf.w = -0.6; sf.tSuave = 0; sf.bordaIn = 0; sf.enterra = 0; sf.avisoBorda = false; BOM = novaBomba(); PRUMO = novoPrumo(); sf.sobra = 0; sf.raspa = 0; sf.assist = null; sf.filaX = 0; sf.tLinha = 0; sf.rebate = null; sf._fhAnt = null; sf.yawR = 0; pose.mola = 0.5; pose.molaV = 2;
+    splash(0.35, 0.4, 0.3); estado = "surfando"; sf.spin = null; sf.rolo = null; sf.giroV = 0; sf.spinSolto = true; if (BB) impactoBB(3); sf.guia = null; sf.perfeita = null; sf.batida = null; sf.rasg = null; sf.bico = null; sf.bicoS = sf.bicoD = 0; sf.layS = 0; sf.cutTrava = false; sf.quer = ""; sf.lift = 0; sf.th = -0.8; sf.sp = Math.max(4.5, vTrimOnda() * 0.95); sf.v = 0.7; sf.tDrop = 0; sf.costas = false; sf.giroCarve = 0; sf.w = -0.6; sf.tSuave = 0; sf.bordaIn = 0; sf.enterra = 0; sf.avisoBorda = false; BOM = novaBomba(); PRUMO = novoPrumo(); sf.sobra = 0; sf.raspa = 0; sf.assist = null; sf.filaX = 0; sf.tLinha = 0; sf.rebate = null; sf._fhAnt = null; sf.yawR = 0; pose.mola = 0.5; pose.molaV = 2;
     if (!modoTreino) { ondasPegas++; vivoDropou(); }
     $("acao").textContent = "AÉREO ✈️"; msg(""); toast(modoTreino ? "Dropou! 🤙" : `Dropou! Onda #${ondasPegas} 🤙`, "#7dffb2"); atualizarPlacar();
   }
@@ -6275,6 +6289,7 @@ function ladoAFrame() {                                   // pico em A: pra que 
 const SAI = { tipo: "", t: 0, ar: false, dz: 0, vz: 0, vx: 0, vy: 0, ang: 0, args: null, passou: 0, som: false };
 function iniciarSaida(tipo, completa, titulo, caiu = false) {
   if (estado === "saindo") return;
+  if (sf.bico && !sf.bico.conta) contarBico(sf.bico);
   sairDoTubo(false); tuboVisual(false); $("medidorAr").hidden = true; msg("");
   face(sf.x, sf.v);
   Object.assign(SAI, { tipo, t: 0, ar: false, dz: FA.dz, vz: onda.vel, vx: sf.sp * Math.cos(sf.th) * onda.dir, vy: 0, ang: clamp(sf.th, -1.2, 1.5), args: [completa, titulo, caiu], passou: 0, som: false });
@@ -6569,7 +6584,7 @@ function manobraDaVez() {
     if (sf.v >= 0.4 && !(rel > 26 && sf.sp > 0.72 * vt) && sf.sp > 3.5) { const d = sf.ultGiro === -1 ? 1 : -1; return { tipo: "giro", dir: d, nome: d > 0 ? "360" : "360 reverso", icone: "💫", perfeita: sf.noTubo || (sf.sp > 0.85 * vt && sf.v > 0.45 && sf.v < 0.8) }; } }
   const faz = k => tempo - (sf.ult?.[k] ?? -99);                             // há quanto tempo ele não faz essa
   if (!BB && podeFloater(rel) && sf.v > 0.55 && sf.th > -0.35 && sf.th < 1 && faz("floater") > 6) return { tipo: "floater", nome: "Floater", icone: "🫧", perfeita: sf.sp > 0.8 * vt && sf.v > 0.75 };
-  if (!BB && FIS.L > 2.5 && !sf.noTubo && sf.v > 0.32 && sf.v < 0.8 && Math.abs(sf.th) < 0.4 && Math.abs(sf.w || 0) < 0.8 && rel > 5 && faz("bico") > 7) return { tipo: "bico", nome: "Hang five", icone: "🦶", perfeita: sf.sp > 0.8 * vt && rel < 24 };
+  if (!BB && FIS.L > 2.5 && !sf.noTubo && sf.v > 0.32 && sf.v < 0.8 && Math.abs(sf.th) < 0.4 && Math.abs(sf.w || 0) < 0.8 && rel > 5 && faz("bico") > 3 && faz("bicoten") > 3) return { tipo: "bico", nome: "Andar até o bico", icone: "🦶", perfeita: sf.sp > 0.8 * vt && rel < 24 };
   if (sf.v < 0.4) return { tipo: "cavada", nome: "Cavada", icone: "↩️", perfeita: sf.v < 0.22 && sf.sp > 0.8 * vt };
   if ((sf.v > 0.62 && sf.th > -0.3) || (sf.v > 0.45 && sf.th > 0.35)) return { tipo: "batida", nome: "Batida", icone: "💥", perfeita: sf.v > 0.72 && sf.th > -0.1 && rel < 30 && sf.sp > 0.5 * vt };
   if (rel > 16 + 4 * ocoFrente() && sf.sp > 0.5 * vt && sf.th > -0.4) return { tipo: "cutback", nome: "Cutback", icone: "🔄", perfeita: rel > 26 && sf.sp > 0.72 * vt };
@@ -6581,21 +6596,29 @@ function pedirManobra() {
   if (emAula || pausado) return;
   if (estado === "aereo") { const a = sf.ar; if (a && !BB && a.floater === undefined && a.varial === undefined) { a.varial = 0; splash(0.2, 0.6, 0.15); } return; }   // X no ar = varial: a prancha roda debaixo dos pés
   if (sf.batida && !BB) { if (sf.batida.u > 0.5) sf.filaX = tempo; else virar360(); return; }                            // X de novo no meio da batida: a rabeta continua e dá a volta inteira
+  if (sf.bico && !sf.bico.fim && estado === "surfando") {      // LONG: já está andando ou no bico
+    const q = sf.bico; if (q.dez) q.fim = "x"; else if (sf.bicoS >= 1) { contarBico(q); q.dez = true; q.t = 0; } else q.quer10 = true; return; }
   const m = manobraDaVez(); if (!m || sf.guia) return;
   if (m.tipo === "rasgada") sf.quer = m.lay ? "lay" : "";
-  if (m.tipo === "bico") { sf.bico = { t: 0 }; }
+  if (m.tipo === "bico") { sf.bico = { t: 0 }; sf.assist = sf.perfeita = null; return; }
   sf.guia = { ...m, t: 0, dur: m.tipo === "cutback" ? 1.8 : m.tipo === "descer" ? 1.4 : m.tipo === "cavada" ? 2 : m.tipo === "bico" ? 0.1 : 2.2 };
   if (m.tipo === "giro") sf.ultGiro = m.dir; if (m.tipo === "cavada") sf.fundo = true;
   sf.assist = { tipo: m.lay ? "layback" : m.tipo, ate: tempo + (m.tipo === "cutback" ? 7 : m.tipo === "bico" || m.tipo === "floater" ? 5 : 3.2) };          // a manobra saiu do botão, não da mão
   sf.perfeita = m.perfeita ? { tipo: m.lay ? "layback" : m.tipo, ate: tempo + (m.tipo === "cutback" ? 6 : m.tipo === "bico" || m.tipo === "floater" ? 4.5 : 2.8) } : null;   // o cutback só termina quando volta da espuma
   if (m.perfeita) for (let k = 0; k < 24; k++) emitir(sf.x, sf.y + 0.3, sf.z - 0.2, rnd(-1.5, 1.5), rnd(2, 5), rnd(-1.5, 0.5), 1.2);
 }
+// LONGBOARD: conta o tempo com os pés no bico (cinco dedos, depois os dez)
+function contarBico(q) {
+  if (q.dez ? sf.bicoD < 1 || q.t < 0.6 : sf.bicoS < 1 || q.t < 0.8) return;
+  const seg = q.t.toFixed(1), exec = clamp(0.42 + 0.14 * q.t, 0, 1);
+  manobra(`${q.dez ? "Hang ten" : "Hang five"} ${seg}s!`, 0.9 + 0.45 * Math.min(q.t, 4), "#ffd27d", q.dez ? "bicoten" : "bico", null, { sub: q.dez ? "hangten" : "bico", exec });
+}
 let _manHud = "";
 function hudManobra() {
   const el = $("proxMan");
   if (estado === "aereo" && !BB && sf.ar && sf.ar.floater === undefined && sf.ar.varial === undefined) { const h = (TOQUE ? '<svg class="ic" aria-hidden="true"><use href="#i-manobra"/></svg>' : "<kbd>X</kbd>") + " Varial"; if (_manHud !== h) { _manHud = h; el.innerHTML = h; el.className = ""; } el.hidden = false; return; }
   if (estado !== "surfando" || sf.noTubo) { if (!el.hidden) el.hidden = true; return; }   // no tubo a barra do tubo ocupa esse lugar
-  const m = sf.guia || manobraDaVez();
+  const bq = sf.bico, m = sf.guia || (bq ? { nome: bq.fim ? "Voltando pro meio" : bq.dez ? "Voltar pro meio" : sf.bicoS >= 1 || bq.quer10 ? "Hang ten" : "Andando pro bico", perfeita: !bq.fim && !bq.dez && sf.bicoS >= 1 } : manobraDaVez());
   const html = m ? `${TOQUE ? '<svg class="ic" aria-hidden="true"><use href="#i-manobra"/></svg>' : "<kbd>X</kbd>"} ${m.nome}${sf.guia ? "..." : m.perfeita ? " <b>agora!</b>" : ""}` : "";
   const cls = sf.guia ? "ativa" : m && m.perfeita ? "perf" : "";
   if (html + cls !== _manHud) { _manHud = html + cls; el.innerHTML = adTxt(html); el.className = cls; }
@@ -7349,10 +7372,13 @@ function atualizarSurfista(dt) {
     if (sf.sp > vMax) acc -= (sf.sp - vMax) * 2.2;                // a água segura: arrasto cresce rápido acima do limite
     { const r = sf.rasg, lay = !BB && r && r.lay > 1 && sf.th < 0.6 && sf.w < -0.4 ? 1 : 0; sf.layS = lerp(sf.layS || 0, lay, 1 - Math.exp(-(lay ? 7 : 4.5) * dt)); }
     if (sf.bico) {                                                   // LONGBOARD: anda até o bico e fica lá enquanto a linha estiver limpa
-      const q = sf.bico; q.t += dt; const sai = q.fim || giro || tec.freia || sf.noTubo || sf.costas || sf.batida || Math.abs(sf.th) > 0.75 || q.t > 4.2;
-      if (sai && !q.fim) { q.fim = true; if (q.t > 1.3) manobra(q.t > 3 ? "Hang ten!" : "Hang five!", 0.9 + 0.45 * Math.min(q.t, 4), "#ffd27d", "bico"); }
-      sf.bicoS = clamp((sf.bicoS || 0) + (q.fim ? -1.9 : 1.15) * dt, 0, 1); if (q.fim && sf.bicoS <= 0) sf.bico = null;
-    } else sf.bicoS = 0;
+      const q = sf.bico; if (q.dez ? sf.bicoD >= 1 : sf.bicoS >= 1) q.t += dt;                         // o relógio só anda com os dedos pra fora do bico
+      if (q.quer10 && !q.dez && sf.bicoS >= 1 && q.t > 0.35) { q.dez = true; q.t = 0; }
+      const sai = q.fim || giro || tec.freia || sf.noTubo || sf.costas || sf.batida || Math.abs(sf.th) > 0.75 || q.t > (q.dez ? 5 : 6);
+      if (sai && !q.conta) { q.conta = q.fim = true; contarBico(q); }
+      if (q.fim) { if (sf.bicoD > 0) sf.bicoD = Math.max(0, sf.bicoD - 3.4 * dt); else sf.bicoS = Math.max(0, sf.bicoS - (giro ? 1.7 : 1.05) * dt); if (sf.bicoS <= 0) sf.bico = null; }
+      else { sf.bicoS = Math.min(1, (sf.bicoS || 0) + 0.8 * dt); if (q.dez) sf.bicoD = Math.min(1, (sf.bicoD || 0) + 2.6 * dt); }
+    } else sf.bicoS = sf.bicoD = 0;
     // atrasou colado na espuma: a seção vai ficando oca em volta dele (uma vez por onda, só em onda que dá tubo; online a onda é de todos e não muda)
     if (tec.freia && !sf.noTubo && rel > 1 && rel < 15 && sf.tDrop > 0.5 && (onda.oca || 0) < 1 && onda.esc >= ESC_TUBO && !modoTreino && (onda.tipo.secoes.tubo || 0) >= 0.25 && !(NET && NET.conectado)) {
       onda.oca = Math.min(1, (onda.oca || 0) + dt / 1.1); const aS = (onda.bx - onda.xQuebra) * onda.dir, tb = SECOES.tubo;
@@ -7507,7 +7533,11 @@ function atualizarSurfista(dt) {
     for (let k = 0; k < 6 && Math.abs(rolPr) > 0.05; k++) { _nAux.copy(_vNF).applyAxisAngle(vF, -rolPr * DIR); if (_nAux.y >= 0.12) break; rolPr *= 0.85; }
     surfista.position.set(sf.x, sf.y + (sf.lift || 0), sf.z - 0.35 * (sf.lift || 0)).addScaledVector(_vNF, 0.012 + (0.07 + 0.22 * (sf.kTopo || 0)) * Math.abs(Math.sin(rolPr)) + 0.06 * (sf.kTopo || 0));   // deitada na borda: só o trilho de dentro entra na água (antes afundava a prancha inteira)      // e a borda de dentro afunda na água · na batida a prancha sai um pouco do lip
     // ASSENTO DA PRANCHA: planando, o bico anda um pouco levantado; peso na rabeta (cavada, freio, batida) levanta mais; bombando ou no drop ele abaixa
-    { const crv = Math.min(1, Math.abs(rolPr) / 0.6), pit = 0.035 + 0.075 * crv * (sf.v < 0.55 ? 1 : 0.5) + (tec.freia ? 0.1 : 0) - (tec.bomba ? 0.03 : 0) - (sf.tDrop < 0.6 ? 0.03 : 0);
+    { const crv = Math.min(1, Math.abs(rolPr) / 0.6), pit = 0.035 + 0.075 * crv * (sf.v < 0.55 ? 1 : 0.5) + (tec.freia ? 0.1 : 0) - (tec.bomba ? 0.03 : 0) - (sf.tDrop < 0.6 ? 0.03 : 0) + (sf.nivBico || 0);
+      if (sf.bicoS > 0.05) {                                      // andando no long: a rabeta fica presa na onda e o bico plana rente à água, nunca enterrado
+        _nb.set(FIS.L / 2, 0.11, 0).applyQuaternion(qPrW).add(surfista.position); const h = _nb.y - superficie(_nb.x, _nb.z - onda.z).y; face(sf.x, sf.v);
+        sf.nivBico = clamp((sf.nivBico || 0) + clamp(0.1 - h, -0.25, 0.25) * 5 * dt, -0.12, 0.34);
+      } else sf.nivBico = (sf.nivBico || 0) * Math.exp(-6 * dt);
       if (BB) { sf.pitBB = 0.05 + 0.05 * crv + (tec.freia && !sf.spin ? 0.14 : 0) - (tec.bomba ? 0.035 : 0) + (sf.spin ? 0.02 : 0); }
       sf.pitch = lerp(sf.pitch || 0, BB && !sf.batida ? sf.pitBB : sf.batida ? sf.batida.pit ?? pit : pit, 1 - Math.exp(-(sf.batida ? 20 : 7) * dt)); }
     // TREPIDAÇÃO: correndo, a prancha bate nas marolinhas da parede (mais rápido e mais vento = mais); no terral e no tubo a água é lisa
@@ -8903,6 +8933,7 @@ function surfarNPC(n, dt, jogadorNaOnda) {                  // devolve true quan
 }
 function pegarOnda(naBoa, longe) {                          // quem está no lugar certo rema nessa onda (a que vale ou uma das que vêm atrás)
   if (NET && VIVO.S) return;                               // bateria ao vivo: a onda é de quem está competindo
+  if (NET && NET.on && netNaOnda(netChave(onda)).length) return;      // já tem alguém da sala nela
   if (onda.npc || onda.quebrou && onda.tQ > 2 || onda.altMax / onda.esc * madura() < 0.55) return;
   const ref = onda.quebrou ? onda.bx : onda.xQuebra, C = npcs.filter(n => !n.remoto && (n.est === "sentado" || n.est === "voltando") && n.z - onda.z > 2 && n.z - onda.z < 17 && (n.x - ref) * onda.dir > 5 && (n.x - ref) * onda.dir < 60);
   if (!C.length) return;
@@ -9236,8 +9267,13 @@ function poseNPCModelo(n, dt) {                             // mesmas poses do W
     if (n.cima && !n.remoto) { const u = n.cima, px = A.peito.x, py = A.peito.y, pz = A.peito.z;      // as pernas seguem a prancha, o tronco busca a vertical
       A.pelvis.x += 0.12 * u.x; A.pelvis.z += 0.16 * u.z; A.peito.sub(A.pelvis).normalize(); A.peito.x += 0.75 * u.x; A.peito.z += 0.75 * u.z; A.peito.y = Math.max(A.peito.y, 0.25); A.peito.normalize().multiplyScalar(col).add(A.pelvis);
       const dx = (A.peito.x - px) * 0.85, dy = (A.peito.y - py) * 0.85, dz = (A.peito.z - pz) * 0.85; for (const h of [A.maoF, A.maoT]) { h.x += dx; h.y += dy; h.z += dz; } }
+    if (n.remoto && n.bk > 0.01) poseNoBico(A, n.bk, n.bd || 0, n.L, t);
     if (n.man === "aereo" && !n.remoto) { A.maoT.set(0.02, 0.16, 0.24); A.maoF.y += 0.35; }        // segura a borda no ar
     else if (n.man === "tubo" && !n.remoto) { A.maoF.set(0.62, 0.72, 0.3); A.maoT.set(-0.42, 0.62, -0.25); }
+  } else if (n.est === "caindo") {                            // trombou ou vacou: solto no ar, braços rodando
+    deit = 0; const a = t * 13; A.pelvis.set(0.05, 0.75, 0.1); A.peito.set(0.45 + 0.1 * Math.sin(a), 0.8, 0.25).normalize().multiplyScalar(col).add(A.pelvis); A.frente.set(0.5, -0.3, 0.8).normalize();
+    A.peF.set(0.4, 0.2 + 0.12 * Math.sin(a), -0.15); A.peT.set(-0.4, 0.3 - 0.12 * Math.sin(a), 0.2); A.maoF.set(0.65 + 0.15 * Math.cos(a), 1.25 + 0.2 * Math.sin(a), -0.25); A.maoT.set(-0.2, 1.3 - 0.2 * Math.sin(a), 0.55);
+    A.dirPeF.set(0.5, -0.4, 0.7).normalize(); A.dirPeT.set(-0.2, -0.5, 0.8).normalize(); A.olhar.set(0.8, -0.4, 0.3).normalize();
   } else if (n.est === "sentado") {
     deit = 0; const bal = Math.sin(t * 0.9) * 0.03, olha = n.falando > 0 ? 0.5 * Math.sin(t * 2.2) : 0.35 * Math.sin(t * 0.25);
     A.pelvis.set(-0.22, 0.13, 0);
@@ -9883,11 +9919,12 @@ NET = { on: false, conectado: false, canal: null, host: true, desde: Date.now(),
   sala: (() => { const s = (new URLSearchParams(location.search).get("sala") || "").toLowerCase(); return /^[a-z0-9-]{3,30}$/.test(s) ? s : null; })(),
   eu: { k: Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4), id: JOG.id, nome: JOG.nome },
   todos: [], entrou: false, vistas: new Set(), ondaN: 0, chaveOnda: "", chaveProx: "", tOnda: 0, ondaLocal: null, ondaPend: null, tPos: 0, ult: null, ativoEnv: null, duplicado: false };
+NET.eu.esc = !!NET.sala && sessionStorage.getItem("visurf3d-escolheu") !== NET.sala;      // entrou na sala agora: antes de cair na água, escolhe com quem vai surfar
 const netEsc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function netEnviar(ev, payload) { if (NET.conectado && NET.canal) NET.canal.send({ type: "broadcast", event: ev, payload }); }
 const netAtivo = () => !pausado && !configAberta && !telaAberta && !document.hidden && estado !== "menu";
 document.addEventListener("visibilitychange", () => netAvisar());   // aba escondida para de desenhar: outra pessoa assume as ondas
-function netPresenca() { return { k: NET.eu.k, id: NET.eu.id, nome: NET.eu.nome, desde: NET.desde, ativo: netAtivo(), bb: BB, pronto: !!NET.eu.pronto }; }
+function netPresenca() { return { k: NET.eu.k, id: NET.eu.id, nome: NET.eu.nome, desde: NET.desde, ativo: netAtivo(), bb: BB, pronto: !!NET.eu.pronto, ...(NET.eu.esc ? { esc: 1 } : {}) }; }
 
 async function conectarOnline() {
   if (!NET.sala) { atualizarPainelOnline(); return; }
@@ -9897,11 +9934,12 @@ async function conectarOnline() {
   const ch = sb.channel("visurf-" + NET.sala, { config: { broadcast: { self: false }, presence: { key: NET.eu.k } } });
   ch.on("presence", { event: "sync" }, netRecalcular)
     .on("presence", { event: "join" }, ({ newPresences }) => {
-      for (const p of newPresences) if (p.k !== NET.eu.k && !NET.remotos.has(p.k) && !netSobrou(p, [...NET.todos, ...(NET.eu.id === p.id ? [{ ...NET.eu, desde: NET.desde }] : [])])) chatSistema(`🌊 ${netEsc(p.nome)} entrou na água`);
+      for (const p of newPresences) if (!p.esc && p.k !== NET.eu.k && !NET.remotos.has(p.k) && !netSobrou(p, [...NET.todos, ...(NET.eu.id === p.id ? [{ ...NET.eu, desde: NET.desde }] : [])])) chatSistema(`🌊 ${netEsc(p.nome)} entrou na água`);
       NET.tOnda = 0; NET.tPos = Math.random() * 0.8;              // quem chegou recebe a onda atual na hora
     })
-    .on("presence", { event: "leave" }, ({ leftPresences }) => { for (const p of leftPresences) if (p.k !== NET.eu.k && !NET.todos.some(q => q.k !== p.k && q.id === p.id)) chatSistema(`👋 ${netEsc(p.nome)} saiu`); })
-    .on("broadcast", { event: "p" }, ({ payload }) => { const r = NET.remotos.get(payload.k); if (r) r.a = Object.assign(payload, { t: performance.now() }); })
+    .on("presence", { event: "leave" }, ({ leftPresences }) => { for (const p of leftPresences) if (!p.esc && p.k !== NET.eu.k && !NET.todos.some(q => q.k !== p.k && q.id === p.id)) chatSistema(`👋 ${netEsc(p.nome)} saiu`); })
+    .on("broadcast", { event: "p" }, ({ payload }) => { const r = payload && NET.remotos.get(payload.k); if (r && [payload.x, payload.y, payload.z].every(Number.isFinite)) r.a = netLimpar(Object.assign(payload, { t: performance.now() })); })
+    .on("broadcast", { event: "tr" }, ({ payload }) => trombadaRede(payload))
     .on("broadcast", { event: "o" }, ({ payload }) => { if (!NET.host) { NET.ultimaOnda = payload; aplicarOndaRede(payload, 0); } })
     .on("broadcast", { event: "c" }, ({ payload }) => receberChat(payload))
     .on("broadcast", { event: "b" }, ({ payload }) => vivoReceber(payload))
@@ -9920,15 +9958,21 @@ async function conectarOnline() {
 // UM SURFISTA POR PESSOA: fica com quem chegou primeiro; quem chegou depois escolhe outro antes de entrar na água
 const netAntes = (a, b) => (a.desde || 0) - (b.desde || 0) || (a.k < b.k ? -1 : 1);
 const netSobrou = (p, todos) => todos.some(q => q.k !== p.k && q.id === p.id && netAntes(q, p) < 0);
-let ocDesde = 0, ocVolta = null, ocLista = "";
+let ocDesde = 0, ocVolta = null, ocLista = "-"; const ocIni = performance.now();
+function entrarNaAgua() {                                  // escolheu o mesmo surfista que já estava carregado: entra sem recarregar a página
+  sessionStorage.setItem("visurf3d-escolheu", NET.sala); NET.eu.esc = false;
+  NET.desde = Math.max(Date.now(), ...NET.todos.map(p => (p.desde || 0) + 1));                             // vale a hora em que escolheu: quem pegou antes fica com ele
+  conferirPersonagem(); netAvisar(); if (NET.conectado) netRecalcular(); if (primeiraVez) boasVindas();
+}
 function conferirPersonagem() {
-  if (NET.conectado && NET.duplicado) ocDesde ||= performance.now(); else ocDesde = 0;
-  const mostra = ocDesde > 0 && performance.now() - ocDesde > 1500, tela = $("ocupado");            // espera um instante: quem recarrega a página ainda aparece na sala por um momento
+  if (NET.conectado && NET.duplicado && !NET.eu.esc) ocDesde ||= performance.now(); else ocDesde = 0;
+  const esc = NET.eu.esc, sabe = NET.entrou || performance.now() - ocIni > 7000;                       // sabe = já deu pra ver quem está na sala (se a internet demorar, escolhe assim mesmo)
+  const mostra = esc || ocDesde > 0 && performance.now() - ocDesde > 1500, tela = $("ocupado");            // espera um instante: quem recarrega a página ainda aparece na sala por um momento
   if (mostra) {
     if (telaAberta !== "ocupado") { ocVolta = telaAberta; abrirTela("ocupado"); ocLista = ""; }
-    const usados = new Set(NET.todos.map(p => p.id)), livres = [...document.querySelectorAll("#escolhaSurf button")].filter(b => b.dataset.surf !== JOG.id && !usados.has(b.dataset.surf)), chave = livres.map(b => b.dataset.surf + b.querySelector(".av").style.background.length).join();
-    if (chave !== ocLista) { ocLista = chave; $("ocTit").textContent = `${JOG.nome} já está na água`; $("ocTxt").textContent = livres.length ? "Na sala, cada pessoa joga com um surfista. Escolha um que está livre:" : "Todos os surfistas estão em uso nesta sala. Assim que alguém sair, dá pra entrar.";
-      $("ocLista").replaceChildren(...livres.map(b => { const c = b.cloneNode(true); c.classList.remove("ativo"); c.addEventListener("click", () => escolherSurfista(c.dataset.surf)); return c; })); }
+    const usados = new Set(NET.todos.map(p => p.id)), livres = [...document.querySelectorAll("#escolhaSurf button")].filter(b => sabe && (esc || b.dataset.surf !== JOG.id) && !usados.has(b.dataset.surf)), chave = `${esc}${sabe}|` + livres.map(b => b.dataset.surf + b.querySelector(".av").style.background.length).join();
+    if (chave !== ocLista) { ocLista = chave; $("ocTit").textContent = esc ? "Escolha seu surfista" : `${JOG.nome} já está na água`; $("ocTxt").textContent = !sabe ? "Vendo quem já está na sala..." : esc && livres.length ? "Cada pessoa da sala joga com um. Toque em quem você quer ser:" : livres.length ? "Na sala, cada pessoa joga com um surfista. Escolha um que está livre:" : "Todos os surfistas estão em uso nesta sala. Assim que alguém sair, dá pra entrar.";
+      $("ocLista").replaceChildren(...livres.map(b => { const c = b.cloneNode(true); c.classList.remove("ativo"); c.disabled = false; c.querySelector(".eu").textContent = ""; c.addEventListener("click", () => esc && c.dataset.surf === JOG.id ? entrarNaAgua() : escolherSurfista(c.dataset.surf)); return c; })); }
   } else if (!tela.hidden) { tela.hidden = true; if (telaAberta === "ocupado") telaAberta = ocVolta; ocVolta = null; }      // quem estava com ele saiu: segue o jogo
 }
 setInterval(conferirPersonagem, 300);
@@ -9941,7 +9985,9 @@ function netRecalcular() {
   const todos = [...porK.values()];
   if (!NET.entrou && todos.length) { NET.entrou = true;                       // relógio do computador atrasado não pode tomar o mar de quem já estava aqui
     const m = Math.max(0, ...todos.filter(p => p.k !== NET.eu.k).map(p => p.desde || 0)); if (NET.desde <= m) { NET.desde = m + 1; const eu = todos.find(p => p.k === NET.eu.k); if (eu) eu.desde = NET.desde; netAvisar(); } }
-  const sobrou = new Set(todos.filter(p => netSobrou(p, todos))); NET.duplicado = [...sobrou].some(p => p.k === NET.eu.k); NET.todos = todos.filter(p => !sobrou.has(p));   // quem ainda vai trocar de surfista não conta como gente na água
+  { const eu = todos.find(p => p.k === NET.eu.k); if (eu) { eu.desde = NET.desde; if (NET.eu.esc) eu.esc = 1; else delete eu.esc; } }
+  const naSala = todos.filter(p => !p.esc), sobrou = new Set(naSala.filter(p => netSobrou(p, naSala)));   // quem ainda está escolhendo não segura surfista nenhum
+  NET.duplicado = [...sobrou].some(p => p.k === NET.eu.k); NET.todos = naSala.filter(p => !sobrou.has(p));   // quem ainda vai trocar de surfista não conta como gente na água
   const vivos = NET.todos.filter(p => p.ativo !== false).sort((a, b) => a.desde - b.desde || (a.k < b.k ? -1 : 1));
   const eraHost = NET.host; const dono = vivos[0] || [...NET.todos].sort((a, b) => a.desde - b.desde || (a.k < b.k ? -1 : 1))[0]; NET.host = !dono || dono.k === NET.eu.k;
   if (NET.host && !eraHost) { NET.chaveOnda = ""; NET.ondaPend = null; }
@@ -10015,13 +10061,98 @@ function netMeuEst() {
   if (!surfista.visible) return "furando";
   if (estado === "surfando" || estado === "aereo" || estado === "saindo") return "surfando";
   if (estado === "remando") return sf.duck > 0 ? "furando" : sf.sentado ? "sentado" : "voltando";
+  if (estado === "caixote" && sf.voo) return "caindo";
   if (estado === "caixote" || estado === "tomando") return "furando";
   return "voltando";
 }
 const _qNet = new THREE.Quaternion(), _vNet = V3(), _fNet = V3();
+/* DOIS NA MESMA ONDA: cada computador tem a sua cópia da onda, então elas precisam andar iguais (posição, espuma, junção).
+   Vale a cópia de quem dropou primeiro; se droparam juntos, a de quem está mais fundo (mais perto da espuma), pra ninguém ser engolido do nada.
+   O surfista do outro é desenhado em cima da MINHA onda pelo lugar dele na parede (x, altura v), não por um ponto solto no espaço. */
+const _qMeu = new THREE.Quaternion(), JUNTO = { ch: "", ini: 0, b0: 0, nd: false, ult: 0, tromb: new Set(), v: 0, tv: 0 };
+const NUM_REDE = ["wz", "wb", "wB", "wd", "wt", "b0", "tq", "j", "v", "vv", "dy", "dz", "bk", "bd", "vx", "vy", "vz"];
+function netLimpar(a) { for (const c of NUM_REDE) if (a[c] !== undefined && !Number.isFinite(a[c])) delete a[c]; if (typeof a.w !== "string" || ![a.wz, a.wb, a.wB, a.wd, a.wt, a.b0, a.v, a.dy, a.dz].every(Number.isFinite)) delete a.w; return a; }
+const netFresco = (a, ms) => !!a && performance.now() - a.t < ms;
+const netNaOnda = ch => [...NET.remotos.values()].filter(r => netFresco(r.a, 1200) && r.a.w === ch);
+const euNaOnda = () => !modoTreino && ["pegando", "surfando", "aereo", "saindo"].includes(estado);
+function netAcharOnda(ch, f) {                            // roda f com essa onda valendo (a minha, uma que vem ou uma que já passou)
+  if (netChave(onda) === ch) { f(true); return true; }
+  const w = passadas.find(w => netChave(w.o) === ch) || fila.find(w => netChave(w.o) === ch); if (!w) return false;
+  comOnda(w, () => f(false)); return true;
+}
+function netMaisDono(p, q) {                              // p manda na onda em vez de q?
+  if (p.nd !== q.nd) return !p.nd;
+  if (Math.abs(p.wt - q.wt) < 2.5 && !onda.aFrame && Math.abs(p.b0 - q.b0) > 0.3) return p.b0 * onda.dir < q.b0 * onda.dir;
+  return Math.abs(p.wt - q.wt) > 0.25 ? p.wt > q.wt : p.k < q.k;
+}
+function netJuntarOndas(dt) {
+  const agora = performance.now(), parado = pausado || configAberta || !!telaAberta || emAula || agora - JUNTO.ult > 900; JUNTO.ult = agora;
+  if (!euNaOnda()) JUNTO.ch = ""; else if (JUNTO.ch !== netChave(onda)) Object.assign(JUNTO, { ch: netChave(onda), ini: agora, b0: onda.bx, nd: false });
+  if (parado && JUNTO.ch) JUNTO.nd = true;                 // parei no meio: a minha cópia atrasou, quem manda é o outro
+  if (modoTreino) return;
+  const grupos = new Map(); for (const r of NET.remotos.values()) if (netFresco(r.a, 1200) && r.a.w) { const g = grupos.get(r.a.w) || []; g.push(r); grupos.set(r.a.w, g); }
+  for (const [ch, L] of grupos) netAcharOnda(ch, atual => {
+    for (const n of npcs) if (!n.remoto && n.est === "surfando" && n.uid === onda.uid) n.sair = true;                 // o boneco do computador sai: a onda é da galera de verdade
+    const idade = a => (agora - a.t) / 1000, cand = L.map(r => ({ k: r.p.k, a: r.a, nd: !!r.a.nd, wt: r.a.wt + idade(r.a), b0: r.a.b0 }));
+    const eu = atual && JUNTO.ch === ch; if (eu) cand.push({ k: NET.eu.k, a: null, nd: JUNTO.nd, wt: (agora - JUNTO.ini) / 1000, b0: JUNTO.b0 });
+    const { a } = cand.reduce((m, c) => netMaisDono(c, m) ? c : m); if (!a || eu && estado !== "surfando" && estado !== "pegando") return;
+    const ex = Math.min(idade(a) + 0.05, 0.8), kz = 1 - Math.exp(-(eu ? 3 : 6) * dt), z = a.wz + onda.vel * ex;
+    onda.z = !eu && Math.abs(z - onda.z) > 8 ? z : lerp(onda.z, z, kz);
+    if (!a.q) return;
+    if (!onda.quebrou) { onda.quebrou = true; onda.tQ = a.tq || 0; onda.altura = onda.altMax; if (!eu && onda.aFrame) onda.dir = a.wd < 0 ? -1 : 1; onda.bx = a.wd === onda.dir ? a.wb : a.wB; onda.bxB = a.wd === onda.dir ? a.wB : a.wb; }
+    const igual = a.wd === onda.dir; if (!igual && !onda.aFrame) return;                                              // pico em A: cada um foi pra um lado, a minha frente é a de trás dele
+    const alvo = (igual ? a.wb : a.wB) + onda.dir * Math.abs(onda.peV || 0) * ex, alvoB = (igual ? a.wB : a.wb) - onda.dir * Math.abs(onda.peV || 0) * ex, kb = 1 - Math.exp(-(eu ? 2.2 : 6) * dt);
+    onda.bx = lerp(onda.bx, alvo, kb); if (onda.aFrame) onda.bxB = lerp(onda.bxB, alvoB, kb);
+    if (a.j !== undefined && !onda.aFrame) onda.bx2 = onda.bx2 === SEM_JUNCAO ? a.j : lerp(onda.bx2, a.j - 5.5 * ex * onda.dir, kb);
+  });
+}
+function netMinhaOnda(r2, r3) {                           // o que vai junto com a minha posição quando estou numa onda
+  if (!JUNTO.ch || modoTreino) return {};
+  const agora = performance.now(), v = clamp(sf.v, 0, 1), vv = agora - JUNTO.tv < 800 ? (v - JUNTO.v) / Math.max((agora - JUNTO.tv) / 1000, 0.02) : 0; JUNTO.v = v; JUNTO.tv = agora;
+  face(sf.x, v); const p = surfista.position;
+  return { w: JUNTO.ch, wz: r2(onda.z), wb: r2(onda.bx), wB: r2(onda.bxB), wd: onda.dir, q: onda.quebrou ? 1 : 0, tq: r2(onda.tQ || 0), wt: r2((agora - JUNTO.ini) / 1000), b0: r2(JUNTO.b0), v: r3(v), vv: r2(clamp(vv, -2, 2)), dy: r2(p.y - FA.y), dz: r2(p.z - onda.z - FA.dz),
+    ...(JUNTO.nd ? { nd: 1 } : {}), ...(onda.bx2 !== SEM_JUNCAO ? { j: r2(onda.bx2) } : {}), ...(estado === "surfando" ? { st: 1 } : {}), ...(estado === "surfando" && sf.bicoS > 0.01 ? { bk: r2(sf.bicoS), bd: r2(sf.bicoD || 0) } : {}) };
+}
+function remotoNaParede(n, a, dt) {                       // o outro surfista, na minha cópia da onda
+  return netAcharOnda(a.w, () => {
+    const ex = clamp((performance.now() - a.t) / 1000 + 0.05, 0, 0.45), novo = n.remoto.novo || n.wCh !== a.w || Math.abs((n.rx ?? 1e9) - a.x) > 14, k = novo ? 1 : 1 - Math.exp(-9 * dt), vv = a.vv || 0;
+    if (novo) { n.wCh = a.w; n.rx = a.x; n.rv = a.v; n.rdy = a.dy; n.rdz = a.dz; n.vYaw = 0; }
+    n.rx = lerp(n.rx + a.vx * dt, a.x + a.vx * ex, k); n.rv = clamp(lerp(n.rv + vv * dt, a.v + vv * Math.min(ex, 0.2), k), 0, 1); n.rdy = lerp(n.rdy, a.dy, k); n.rdz = lerp(n.rdz, a.dz, k);
+    face(n.rx, n.rv); n.g.position.set(n.rx, FA.y + n.rdy, onda.z + FA.dz + n.rdz);
+    n.x = n.rx; n.v = n.rv; n.th = Math.atan2(vv * FA.len, Math.max(Math.abs(a.vx), 0.5)); n.w = 0; n.man = "linha"; if (Math.abs(n.rdy) < 0.6) riscarFita(n);
+  });
+}
+/* TROMBADA: as duas pranchas são dois segmentos; se chegarem a menos de uma largura de prancha, os dois caem.
+   Quem perceber primeiro avisa o outro, então cair um só é impossível mesmo com a internet atrasada. */
+const RAIO_TROMB = 0.55, _tA = V3(), _tB = V3(), _tC = V3();
+function distPranchas(pa, qa, La, pb, qb, Lb) {
+  _tA.set(1, 0, 0).applyQuaternion(qa); _tB.set(1, 0, 0).applyQuaternion(qb); let m = 1e9;
+  for (let i = -4; i <= 4; i++) { const u = i / 4 * La * 0.44; _tC.copy(pa).addScaledVector(_tA, u).sub(pb); const s = clamp(_tC.dot(_tB), -Lb * 0.44, Lb * 0.44); m = Math.min(m, _tC.addScaledVector(_tB, -s).length()); }
+  return m;
+}
+function netTrombada() {
+  const agora = performance.now(); if (estado !== "surfando" || !JUNTO.ch || agora - JUNTO.ini < 1800 || pausado) return;
+  for (const r of netNaOnda(JUNTO.ch)) {
+    const n = r.n; if (!n || !r.a.st || r.a.e !== "surfando" || r.a.wt < 1.5 || !netFresco(r.a, 500) || n.wCh !== JUNTO.ch) continue;
+    if (surfista.position.distanceToSquared(n.g.position) > 25 || distPranchas(surfista.position, qPrW, FIS.L, n.g.position, n.g.quaternion, n.L) > RAIO_TROMB) continue;
+    const m = { a: NET.eu.k, b: r.p.k, w: JUNTO.ch }; for (const ms of [0, 250, 700]) setTimeout(() => netEnviar("tr", m), ms);      // repete: um aviso perdido não pode deixar o outro em pé
+    trombar(m, r.p.nome); return;
+  }
+}
+function trombar(m, nome) {
+  const id = [m.a, m.b].sort().join() + m.w; if (JUNTO.tromb.has(id)) return; JUNTO.tromb.add(id);
+  caixote(`Trombada com ${netEsc(nome)}!`); chatSistema(`Você e <b>${netEsc(nome)}</b> trombaram na mesma onda`);
+}
+function trombadaRede(m) {
+  if (!m || typeof m.w !== "string") return;
+  if (m.b === NET.eu.k) { const r = NET.remotos.get(m.a); if (r && netChave(onda) === m.w && (estado === "surfando" || estado === "aereo")) trombar(m, r.p.nome); return; }
+  const id = [m.a, m.b].sort().join() + m.w, a = NET.remotos.get(m.a), b = NET.remotos.get(m.b); if (!a || !b || JUNTO.tromb.has(id)) return;
+  JUNTO.tromb.add(id); chatSistema(`<b>${netEsc(a.p.nome)}</b> e <b>${netEsc(b.p.nome)}</b> trombaram na mesma onda`);
+}
 function atualizarNET(dt) {
   if (!NET.on) return;
-  vivoQuadro(); vivoPlateia(dt);
+  if (NET.eu.esc) { if (NET.conectado && NET.ativoEnv !== false) { NET.ativoEnv = false; netAvisar(); } return; }                // ainda escolhendo o surfista: não está na água
+  netJuntarOndas(dt); vivoQuadro(); vivoPlateia(dt); netTrombada();
   for (const r of NET.remotos.values()) atualizarTag(r);
   if (!NET.conectado) return;
   const ativo = netAtivo(); if (ativo !== NET.ativoEnv) { NET.ativoEnv = ativo; NET.canal.track(netPresenca()); }
@@ -10033,15 +10164,15 @@ function atualizarNET(dt) {
   }
   if (NET.ondaPend && estado === "remando" && !NET.host) { const p = NET.ondaPend; NET.ondaPend = null; aplicarOndaRede(p.m, (performance.now() - p.t) / 1000); }
   // minha posição: mais vezes quando estou surfando
-  const e = netMeuEst(), naOnda = e === "surfando" || estado === "pegando",          // cada aviso conta 1x por pessoa na sala (o servidor grátis aceita 100/s): quem está parado quase não fala
-    hz = naOnda ? clamp(32 / Math.max(NET.todos.length, 1), 2.5, 6) : vivoTV() ? 0.1 : e === "sentado" || Math.abs(sf.vAnda || 0) < 0.3 && e !== "furando" && !vivoRemando() ? 0.25 : NET.todos.length > 4 ? 1.2 : 2;
+  const e = netMeuEst(), naOnda = e === "surfando" || e === "caindo" || estado === "pegando", juntos = naOnda && NET.todos.length <= 3 && JUNTO.ch && netNaOnda(JUNTO.ch).length > 0,          // cada aviso conta 1x por pessoa na sala (o servidor grátis aceita 100/s): quem está parado quase não fala
+    hz = juntos ? 10 : naOnda ? clamp(32 / Math.max(NET.todos.length, 1), 2.5, 6) : vivoTV() ? 0.1 : e === "sentado" || Math.abs(sf.vAnda || 0) < 0.3 && e !== "furando" && !vivoRemando() ? 0.25 : NET.todos.length > 4 ? 1.2 : 2;
   if (e !== NET.eEnv) { NET.eEnv = e; NET.tPos = 0; } NET.tPos -= dt; if (NET.tPos > 0) return; NET.tPos = 1 / hz;
-  const p = surfista.position, q = surfista.quaternion, agora = performance.now(), u = NET.ult;
+  const p = surfista.position, q = _qMeu.copy(surfista.quaternion), agora = performance.now(), u = NET.ult; if (estado === "surfando") q.slerp(qPrW, sf.bicoS > 0.05 ? 1 : 0.6);   // lá do outro lado corpo e prancha são uma peça só: quem não pode ficar enterrada é a prancha
   let vx = 0, vy = 0, vz = 0;
   if (u && agora - u.t < 2000) { const s = (agora - u.t) / 1000; vx = (p.x - u.x) / s; vy = (p.y - u.y) / s; vz = (p.z - u.z) / s; }
   NET.ult = { x: p.x, y: p.y, z: p.z, t: agora };
   const r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
-  netEnviar("p", { k: NET.eu.k, x: r2(p.x), y: r2(p.y), z: r2(p.z), qx: r3(q.x), qy: r3(q.y), qz: r3(q.z), qw: r3(q.w), vx: r2(vx), vy: r2(vy), vz: r2(vz), e, ...(vivoRemando() ? { r: netChave(onda) } : VIVO.naOnda && naOnda ? { o: VIVO.onda, oz: r2(onda.z), ob: r2(onda.bx) } : {}) });
+  netEnviar("p", { k: NET.eu.k, x: r2(p.x), y: r2(p.y), z: r2(p.z), qx: r3(q.x), qy: r3(q.y), qz: r3(q.z), qw: r3(q.w), vx: r2(vx), vy: r2(vy), vz: r2(vz), e, ...(estado === "caixote" && !sf.voo || estado === "tomando" ? { u: 1 } : {}), ...netMinhaOnda(r2, r3), ...(vivoRemando() ? { r: netChave(onda) } : VIVO.naOnda && naOnda ? { o: VIVO.onda, oz: r2(onda.z), ob: r2(onda.bx) } : {}) });
 }
 // boneco de quem está jogando de verdade (chamado no lugar da IA do NPC)
 function atualizarRemoto(n, dt) {
@@ -10049,9 +10180,11 @@ function atualizarRemoto(n, dt) {
   if (!a || a.e === "fora") { n.g.visible = false; return; }
   const ex = Math.min((performance.now() - a.t) / 1000, a.e === "surfando" ? 0.6 : 1), k = n.remoto.novo ? 1 : 1 - Math.exp(-10 * dt);
   _vNet.set(a.x + a.vx * ex, a.y + a.vy * ex, a.z + a.vz * ex); _qNet.set(a.qx, a.qy, a.qz, a.qw).normalize();
-  n.est = a.e; n.baixo = a.e === "furando" ? 1 : 0;
-  if (a.e === "surfando") {
-    n.g.position.lerp(_vNet, k); n.g.quaternion.slerp(_qNet, k);
+  if (a.e === "caindo" && n.est === "surfando") for (let j = 0; j < 90; j++) emitir(n.g.position.x, n.g.position.y + 0.4, n.g.position.z, rnd(-3, 3), rnd(2, 7), rnd(-1, 4), 2);
+  n.est = a.e; n.baixo = a.e === "furando" ? 1 : 0; n.bk = lerp(n.bk || 0, a.bk || 0, 1 - Math.exp(-8 * dt)); n.bd = lerp(n.bd || 0, a.bd || 0, 1 - Math.exp(-8 * dt));
+  if (a.e === "caindo") { n.g.position.lerp(_vNet, k); n.g.quaternion.slerp(_qNet, k); }
+  else if (a.e === "surfando") {
+    if (!(a.w && remotoNaParede(n, a, dt))) { n.g.position.lerp(_vNet, k); n.wCh = ""; } n.g.quaternion.slerp(_qNet, k);
     n.tOnda = (n.tOnda || 0) + dt; n.agach = clamp(0.45 + 0.35 * Math.sin(n.tOnda * 1.6 + n.fase), 0, 1);
   } else {                                                    // remando/sentado: em cima da MINHA água, pra não afundar nem flutuar
     n.x = lerp(n.x, _vNet.x, k); n.z = lerp(n.z, _vNet.z, k);
@@ -10061,7 +10194,7 @@ function atualizarRemoto(n, dt) {
     posicionarNaAgua(n, sent ? n.bb ? -0.05 : -0.1 : a.e === "furando" ? -0.75 : 0, sent ? n.bb ? 0.12 : 0.22 : a.e === "furando" ? -0.4 : 0);
   }
   n.x = n.g.position.x; n.z = n.g.position.z; n.remoto.novo = false;
-  n.g.visible = camera.position.distanceToSquared(n.g.position) < 320 * 320;
+  n.g.visible = !a.u && camera.position.distanceToSquared(n.g.position) < 320 * 320;     // u = caiu e está debaixo d'água: some até voltar à tona (nada de braço solto saindo da parede)
   if (n.g.visible) { if (n.rig) poseNPCModelo(n, dt); else montarCorpoNPC(n, dt); }
 }
 const _tagV = V3();
@@ -10629,7 +10762,7 @@ function loop() {
   lerControle();
   if (telaAberta === "bv" && !pausado && !emAula) { passo(dt); onda.z = Math.min(onda.z, -92); }   // boas-vindas: o mar fica vivo atrás do cartão, sem a série chegar
   cameraMenu(dt);
-  if (!pausado && !emAula && !configAberta && !telaAberta) passo(performance.now() < lentaAte ? dt * 0.35 : dt);   // câmera lenta na manobra perfeita
+  if (!pausado && !emAula && !configAberta && !telaAberta) passo(performance.now() < lentaAte && !(NET.on && netNaOnda(netChave(onda)).length) ? dt * 0.35 : dt);   // câmera lenta na manobra perfeita
   atualizarNET(dt);
   composer.render();
 }
@@ -10653,9 +10786,10 @@ window.__abriu = true; $("carregando").hidden = true;
 const primeiraVez = !localStorage.getItem("visurf3d-visitou") && !melhor;
 comecar(false);                                                     // sem menu: já começa no mar (só na primeiríssima visita aparece o cartão de boas-vindas)
 atualizarPlacar(); hudCarreira(true);
-if (primeiraVez) { for (let i = 0; i < 90; i++) passo(1 / 60); abrirTela("bv"); }   // a câmera já se posiciona: o mar aparece atrás do cartão
+function boasVindas() { for (let i = 0; i < 90; i++) passo(1 / 60); abrirTela("bv"); localStorage.setItem("visurf3d-visitou", "1"); }   // a câmera já se posiciona: o mar aparece atrás do cartão
+if (NET.eu.esc) { for (let i = 0; i < 30; i++) passo(1 / 60); conferirPersonagem(); }
+else if (primeiraVez) boasVindas();
 else setTimeout(() => toast(TOQUE ? "O menu fica no canto de cima" : "Aperte Esc para abrir o menu", "#bfe9ff"), 1800);
-localStorage.setItem("visurf3d-visitou", "1");
 if (TOQUE && innerHeight > innerWidth) setTimeout(() => toast("📱 Deitado fica muito melhor", "#ffcc4d"), 5200);
 loop();
 

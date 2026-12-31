@@ -6,7 +6,7 @@ const clamp = (x, a, b) => x < a ? a : x > b ? b : x, passa = (a, b, x) => { con
 export const MANOBRAS = {
   cavada: { dif: 1.6, fam: "base" }, saida: { dif: 0.5, fam: "saida" }, topturn: { dif: 3.6, fam: "topo" }, snap: { dif: 5.4, fam: "topo" }, batida: { dif: 5.9, fam: "topo" }, reentry: { dif: 6.7, fam: "topo" },
   tailslide: { dif: 7.4, fam: "rabeta" }, volta360: { dif: 8.1, fam: "rabeta" }, rasgada: { dif: 5.2, fam: "borda" }, carve: { dif: 6.2, fam: "borda" }, layback: { dif: 6.8, fam: "borda" },
-  cutback: { dif: 4.6, fam: "cutback" }, roundhouse: { dif: 6.6, fam: "cutback" }, rebatida: { dif: 4, fam: "cutback" }, floater: { dif: 5, fam: "floater" }, bico: { dif: 5.2, fam: "bico" },
+  cutback: { dif: 4.6, fam: "cutback" }, roundhouse: { dif: 6.6, fam: "cutback" }, rebatida: { dif: 4, fam: "cutback" }, floater: { dif: 5, fam: "floater" }, bico: { dif: 5.6, fam: "bico" }, hangten: { dif: 7.6, fam: "bico" },
   tubo: { dif: 9.4, fam: "tubo" }, giro: { dif: 5, fam: "giro" }, rolo: { dif: 6.6, fam: "rolo" }, ars: { dif: 8.8, fam: "rolo" }, aereo: { dif: 6, fam: "aereo" },
 };
 /* aéreos: a dificuldade sai do que ele FEZ no ar */

@@ -132,8 +132,8 @@
   .jogar .simples { display: flex; padding: 13px 18px; font-size: 1rem; }
   .linhaSem { display: flex; gap: 10px; } .linhaSem input { flex: 1; min-width: 0; font: inherit; font-weight: 650; color: var(--espuma); background: rgba(243,246,242,.07); border: 1px solid rgba(243,246,242,.22); border-radius: 6px; padding: 10px 14px; user-select: text; } .linhaSem input:focus-visible { outline: 2px solid var(--espuma); outline-offset: 2px; } .linhaSem .btn { width: auto; margin: 0; }
   .mDica { margin: 10px 0 0; color: var(--nevoa); font-size: .9rem; line-height: 1.5; font-weight: 450; } .mDica b { color: var(--espuma); font-weight: 650; } .mDica:empty { display: none; }
-  .galera { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; } .galera button { position: relative; aspect-ratio: 4 / 5; border: 0; border-radius: 6px; padding: 0; overflow: hidden; background: #28444c; color: #fff; font-weight: 750; font-size: .95rem; cursor: pointer; text-align: left; } .galera .av { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.2rem; font-weight: 850; transition: transform .35s; } .galera button:hover .av { transform: scale(1.06); }
-  .galera button:disabled { cursor: not-allowed; } .galera button:disabled .av { filter: grayscale(1) brightness(.5); transform: none !important; } #ocupado { z-index: 8; background: #08161bd9; } #ocupado .cartao { width: min(640px, 94vw); } #ocLista { margin-bottom: 20px; }
+  .galera { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; } .galera button { position: relative; aspect-ratio: 4 / 5; border: 0; border-radius: 6px; padding: 0; overflow: hidden; background: #28444c; color: #fff; font-weight: 750; font-size: .95rem; cursor: pointer; text-align: left; } .galera .av { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.2rem; font-weight: 850; transition: transform .35s; } .galera button:hover .av { transform: scale(1.06); }
+  .galera .bn { position: absolute; z-index: 1; right: 0; bottom: 0; width: 47%; pointer-events: none; filter: drop-shadow(0 2px 7px #000a); transform-origin: 100% 100%; transition: transform .25s; } .galera button:hover .bn { transform: scale(1.14); } @media (max-width: 520px) { .galera { grid-template-columns: repeat(3, 1fr); gap: 7px; } .galera button { font-size: .84rem; } } .galera button:disabled { cursor: not-allowed; } .galera button:disabled .bn { filter: grayscale(1) brightness(.5); } .galera button:disabled .av { filter: grayscale(1) brightness(.5); transform: none !important; } #ocupado { z-index: 8; background: #08161bd9; } #ocupado .cartao { width: min(860px, 94vw); } #ocLista { margin-bottom: 20px; }
   .galera button::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 48%, #08161bd9); border-radius: 6px; } .galera .no, .galera .eu { position: absolute; z-index: 1; left: 9px; } .galera .no { bottom: 7px; } .galera .eu { top: 8px; font-size: .74rem; font-weight: 750; background: var(--espuma); color: var(--tinta); border-radius: 3px; padding: 1px 6px; } .galera .eu:empty { display: none; } .galera button.ativo { box-shadow: 0 0 0 3px var(--espuma); } .galera button.ativo .eu { background: var(--verm); color: #fff; }
   .ceus button { position: relative; height: 78px; padding: 0 !important; overflow: hidden; background: linear-gradient(var(--c1, #3b6a78), var(--c2, #9cc) 58%, var(--c3, #164) 59%, var(--c4, #0a333a)) !important; color: #fff !important; text-align: left; } .ceus button span { position: absolute; left: 9px; bottom: 7px; right: 6px; font-size: .86rem; font-weight: 700; line-height: 1.1; text-shadow: 0 1px 3px #000b, 0 0 8px #0008; } .ceus button:hover { filter: brightness(1.12); } .ceus button.ativo, .aguas button.ativo { box-shadow: 0 0 0 3px var(--espuma); }
   .ceus button[data-h="chuva"]::before, .ceus button[data-h="solChuva"]::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(104deg, transparent 0 7px, #fff5 7px 8px); mask: linear-gradient(#000, transparent 75%); } .ceus button .sol { position: absolute; width: 15px; height: 15px; border-radius: 50%; background: #fff6dd; box-shadow: 0 0 14px 5px #ffe3ad99; right: 18px; }
@@ -415,6 +415,7 @@ import * as THREE from "three";
 THREE.Cache.enabled = true;   // cada textura/modelo é baixado UMA vez (antes o cabelo baixava 6x)
 // GAMEPLAY EM MÓDULOS (regras puras, sem Three.js): entrada, bomba, equilíbrio, manobras, julgamento e escolinha
 import { criarEntrada } from "./jogo/entrada.js?v=1";
+import { lerRosto, cortarCabeca, balancar, porBone, porChapeu, porBrincos, porCorrente, porEscuros, porRabo, porCachos, porCabelao, porBarba } from "./jogo/rostos.js?v=3";
 import { novaBomba, atualizarBomba, horaDaBomba } from "./jogo/bomba.js?v=1";
 import { novoPrumo, atualizarPrumo, baque, firmar, motivo, avaliarPouso } from "./jogo/equilibrio.js?v=1";
 import { TOPO, qualTopo, engateDaRabeta, popDoAereo, velGiro, VARIAL_T } from "./jogo/manobras.js?v=1";
@@ -5048,7 +5049,8 @@ document.title = txtJog(document.title);
       const tentar = i => { if (i >= exts.length || p.semFoto) return; const im = new Image();
         im.onload = () => { av.style.background = `center / auto 132% no-repeat url("${im.src}")`; av.textContent = ""; };
         im.onerror = () => tentar(i + 1); im.src = `fotos/${p.id}.${exts[i]}`; };
-      tentar(0); }
+      if (p.semFoto) tentar(0); else { const g = new Image(); g.onload = () => { av.style.background = `center / cover no-repeat url("${g.src}")`; av.textContent = ""; }; g.onerror = () => tentar(0); g.src = `fotos/g/${p.id}.webp?v=2`;      // foto grande e nítida; se faltar, usa a miniatura
+        const bn = new Image(); bn.className = "bn"; bn.alt = ""; bn.onerror = () => bn.remove(); bn.src = `fotos/g/${p.id}_b.webp?v=3`; av.after(bn); } }
     b.addEventListener("click", () => { if (p !== JOG && !b.disabled) escolherSurfista(p.id); });
     document.getElementById("escolhaSurf").appendChild(b);
   }
@@ -5217,6 +5219,7 @@ function vestirCabelos(L, cenas, O, pai, corpo, clonar) {
 }
 function numeroCostas(O, malha, L) {
   // nome e número nas costas (como camisa de time): um adesivo preso no osso do meio da coluna
+  if (L.faixaTricolor && L.rb) return;                      // a camisa de time já traz nome e número pintados no pano
   const osso = O.spine_02 || O.spine_03; if (!osso || !O.pelvis || !O.neck_01) return;
   const yP = O.pelvis.getWorldPosition(V3()).y, yN = O.neck_01.getWorldPosition(V3()).y, yPe = yP + 0.6 * (yN - yP);
   const pos = malha.geometry.attributes.position, v = V3();
@@ -5239,6 +5242,27 @@ function numeroCostas(O, malha, L) {
   pl.position.set(0, yPe + 0.036, zCostas - 0.012); pl.rotation.y = Math.PI; pl.frustumCulled = false; pl.renderOrder = 2;
   const preso = new THREE.Group(); preso.matrixAutoUpdate = false;
   preso.matrix.copy(osso.matrixWorld).invert(); preso.add(pl); osso.add(preso);
+}
+/* ===== CAMISA DE TIME: escudo próprio na frente, nome e número atrás, pintados no pano (54 cm de lado cada metade) ===== */
+let _txCamisa = {};
+function texCamisa(L) {
+  if (_txCamisa[L.id]) return _txCamisa[L.id];
+  const cv = document.createElement("canvas"); cv.width = 2048; cv.height = 1024; const c = cv.getContext("2d"), m = 1024 / 0.54, VM = "#c8101e", PT = "#0c0c0e", BR = "#f6f6f3";
+  c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+  c.save(); c.translate(512, 0.29 * m); c.scale(m / 1000, m / 1000);                                      // origem na altura do peito, em milímetros; y pra baixo
+  const forma = e => { c.beginPath(); c.moveTo(-41 - e, -75 - e); c.quadraticCurveTo(0, -87 - e, 41 + e, -75 - e); c.lineTo(41 + e, -22); c.bezierCurveTo(41 + e, 8, 20 + e / 2, 26 + e / 2, 0, 38 + e * 1.3); c.bezierCurveTo(-20 - e / 2, 26 + e / 2, -41 - e, 8, -41 - e, -22); c.closePath(); };
+  forma(9); c.fillStyle = BR; c.fill(); forma(5.5); c.fillStyle = PT; c.fill(); forma(2); c.fillStyle = BR; c.fill();
+  c.save(); forma(0); c.clip(); c.fillStyle = BR; c.fillRect(-60, -100, 120, 160); c.fillStyle = PT; c.fillRect(-60, -100, 120, 58);
+  c.fillStyle = VM; c.beginPath(); c.moveTo(-60, -12); c.bezierCurveTo(-30, -44, -8, -34, 4, -18); c.bezierCurveTo(-8, -20, -14, -8, 0, -2); c.bezierCurveTo(16, 4, 34, -8, 60, -14); c.lineTo(60, 12); c.bezierCurveTo(30, 20, -20, 4, -60, 12); c.fill();      // a onda
+  c.fillStyle = PT; c.beginPath(); c.moveTo(-60, 17); c.bezierCurveTo(-20, 8, 20, 25, 60, 16); c.lineTo(60, 60); c.lineTo(-60, 60); c.fill(); c.restore();
+  c.fillStyle = BR; c.font = "900 25px Archivo Variable, Arial Black, Arial, sans-serif"; c.fillText("VITÃO", 0, -58, 68);
+  c.restore();
+  c.save(); c.translate(1536, 0.29 * m); c.scale(m / 1000, m / 1000);                                      // costas
+  c.fillStyle = BR; c.fillRect(-118, -86, 236, 262);
+  c.fillStyle = PT; c.font = "900 46px Archivo Variable, Arial Black, Arial, sans-serif"; c.fillText(L.nomeCamisa || "", 0, -112, 210);
+  c.font = "900 215px Archivo Variable, Arial Black, Arial, sans-serif"; c.lineWidth = 15; c.strokeStyle = VM; c.strokeText(String(L.numero), 0, 26, 225); c.lineWidth = 6; c.strokeStyle = BR; c.strokeText(String(L.numero), 0, 26, 225); c.fillText(String(L.numero), 0, 26, 225);
+  c.restore();
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; document.fonts?.load("900 40px 'Archivo Variable'").catch(() => {}); return _txCamisa[L.id] = tx;
 }
 /* ===== PAPAI NOEL: barba comprida, bigode e o gorro, que balança com peso próprio ===== */
 const GORROS = [];
@@ -5384,6 +5408,15 @@ Object.assign(LOOK_RB, {      // meninas: coque = usa o coque do próprio modelo
   karina:   { pele: [0.9, 0.8, 0.71], porte: 0, vol: 0.2, malha: "Hair_Long", rosto: { nariz: 1.04, maxilar: -0.002, queixo: 1.02, boca: 1.06 } },
   marcella: { pele: [0.78, 0.65, 0.56], porte: 0.05, vol: 0.2, malha: "Hair_Long", rosto: { nariz: 1.07, boca: 1.14, bochecha: 0.002, sobr: -0.001 } },
 });
+// ROSTO PRÓPRIO: quem está aqui usa a cabeça em modelos/rocketbox/rostos/<id>. pele = tom do rosto; o corpo acerta o tom dele por essa cor
+const CARAS = {
+  will: { pele: [0.8, 0.76, 0.74], barba: 0.55, corBarba: 0x1c130d, porte: 0.15 }, victor: { pele: [0.99, 0.92, 0.87], barba: 0, porte: 0.95, corrente: true },
+  gnovaes: { pele: [0.92, 0.88, 0.86], barba: 0.4, cavan: 0.4, bigode: 0.4, corBarba: 0x17100c, chapeu: {}, porte: 0 }, gian: { pele: [1, 0.96, 0.94], barba: 0, barbao: { cor: 0x261a11, comp: 0.025 }, porte: 0.35, forte: 1.35, pescoco: 0.2, zona: "john", escuros: true, rabo: 0x1d140e }, matheus: { pele: [1, 0.96, 0.95], barba: 0.18, cavan: 0.5, bigode: 0.35, corBarba: 0x8a6238, porte: 0.1 },
+  breno: { pele: [1, 0.96, 0.94], barba: 0, porte: -0.2 }, paulo: { pele: [1.05, 1, 0.98], barba: 0.25, corBarba: 0x1c120b, bone: {}, porte: 0 }, enzo: { pele: [0.95, 0.9, 0.87], barba: 0.1, corBarba: 0x1c120b, porte: -0.55, zona: "xadrez" },
+  marcelo: { pele: [1, 0.96, 0.94], barba: 0, porte: 0.75 }, michel: { pele: [1, 0.96, 0.94], barba: 0, porte: 1.35, cachinhos: 0x17100b }, vanessa: { pele: [0.97, 0.94, 0.92] }, amanda: { pele: [1, 0.96, 0.94], brinco: 0.012, cabelao: { cor: 0x9a7a52, raiz: 0x4a3422, pontas: 0xc9aa7c, risca: 0.022, comp: 0.27, onda: 0.007, seed: 11 } }, karina: { pele: [1, 0.96, 0.94], brinco: 0.012, cabelao: { cor: 0x8a5e36, raiz: 0x553720, pontas: 0xb98a55, risca: -0.02, comp: 0.31, onda: 0.012, seed: 23 } }, marcella: { pele: [1, 0.96, 0.94], cabelao: { cor: 0x1d140e, raiz: 0x120c08, pontas: 0x2a1d14, risca: 0.018, comp: 0.27, onda: 0.005, seed: 5 } }, carla: { pele: [1, 0.96, 0.94], brinco: 0.01, cabelao: { cor: 0xb08c5c, raiz: 0x6e5236, pontas: 0xd9be92, risca: 0.01, comp: 0.13, onda: 0.012, aberto: 60, ate: 74, n: [4, 2, 0], seed: 31 } }, monique: { pele: [1, 0.97, 0.95], zona: "neoprene" },
+};
+{ const g = id => GALERA.find(p => p.id === id); g("enzo").top = "nada"; Object.assign(g("gian"), { barriga: 0.12, baixo: "longa", manga: "longa", corTop: 0x0e0f11, corManga: 0x0e0f11, corBaixo: 0x0e0f11 }); Object.assign(g("monique"), { baixo: "longa", manga: "longa", corTop: 0x101215, corBaixo: 0x101215 }); g("carla").corTop = g("carla").corBaixo = 0x9c3a1c; }      // roupa de cada foto
+for (const id in CARAS) LOOK_RB[id] = { porte: LOOK_RB[id].porte, maio: LOOK_RB[id].maio, vol: 0, ...CARAS[id], cara: true };
 const _basesRB = {};
 function baseRB(tipo) {                                        // carrega uma vez só; jogador e galera da água usam o mesmo corpo
   return _basesRB[tipo] ??= (async () => {
@@ -5451,16 +5484,29 @@ function cabeloMalhaRB(cena, O, corpo, L) {                 // cabelo comprido: 
     CABELOS.push({ malha, u: uBal, ponta: V3((bG.min.x + bG.max.x) / 2, yFim, (bG.min.z + bG.max.z) / 2), d: V3(), v: V3(), ant: V3(), vel: V3(), f: Math.random() * 6, ok: false }); });
 }
 async function montarRB(L0) {                               // uma pessoa pronta: { raiz, O, C, B }
-  const R = await baseRB(L0.tipo), T = R.T, K = LOOK_RB[L0.id] || {}, L = { ...L0, magro: 0, rb: true, look: K, yCab: T.yCab };
+  const R = await baseRB(L0.tipo), T = R.T, K0 = LOOK_RB[L0.id] || {}, F = K0.cara ? await lerRosto(L0.id).catch(e => (console.warn("Rosto próprio não carregou, uso o padrão:", e), null)) : null, K = F ? { ...K0, pele: K0.pele.map((p, i) => p * F.h.nova[i] / F.h.velha[i]) } : K0, L = { ...L0, magro: 0, rb: true, look: K, yCab: T.yCab };
   const cenaCab = K.malha ? await R.cabelo(K.malha) : null;
   const raiz = R.SU.clone(T.cena), O = {}; let corpo = null; raiz.traverse(o => { if (o.isBone) O[o.name] = o; if (o.isMesh) { o.frustumCulled = false; corpo = o; } }); raiz.updateMatrixWorld(true);
   corpo.material = new THREE.MeshPhysicalMaterial({ map: R.pele, normalMap: R.relevo, roughnessMap: R.rug, roughness: 1, metalness: 0, specularIntensity: 0.6 });
   { const ol = O.Bip01_LEye || O.Bip01_LEyeNub; if (ol && (K.olho || K.liso)) { const p = ol.getWorldPosition(V3()); L.olhoP = [Math.abs(p.x), p.y, p.z - 0.02];
     const b = corpo.geometry.attributes.aBind, uvT = corpo.geometry.attributes.uv; let m = 1e9; for (let i = 0; i < b.count; i++) { if (b.getZ(i) < p.z - 0.03) continue; const d = Math.hypot(b.getX(i) - 0.02, b.getY(i) - p.y - 0.045); if (d < m) { m = d; L.testaUV = [uvT.getX(i), uvT.getY(i)]; } } } }   // um pontinho da testa: é a cor da pele que vai pra cabeça raspada
+  if (F) { L.pescoco = K0.pele.map((p, i) => p * F.h.nova[i] * [0.97, 0.9, 0.84][i]); corpo.geometry = cortarCabeca(corpo.geometry, F.h); }
+  if (F) { L.cz = F.h.cz; L.yOsso = O.Head.getWorldPosition(V3()).y; }
   vestirNPC(corpo.material, T.M, L);
+  let topoCab = corpo;                                       // em quem o boné, o chapéu e o brinco se apoiam
+  if (F) {                                                   // a cabeça da pessoa, presa nos mesmos ossos do corpo
+    const sk = new THREE.Skeleton(F.h.nomes.map(n => O[n])), I4 = new THREE.Matrix4(), uBal = { value: V3() }, poe = (g, m) => { const o = new THREE.SkinnedMesh(g, m); o.frustumCulled = false; o.castShadow = corpo.castShadow; o.receiveShadow = corpo.receiveShadow; raiz.add(o); o.bind(sk, I4); return o; };
+    const mR = new THREE.MeshPhysicalMaterial({ map: F.pele, normalMap: F.relevo, roughness: 0.62, metalness: 0, specularIntensity: 0.5 }); vestirNPC(mR, { ...T.M, wToL: new THREE.Matrix3() }, { ...L, cara: true, look: { ...K0, porte: K0.porte } }); balancar(mR, uBal); if (L.tipo === "f") mR.normalScale.setScalar(0.3);
+    topoCab = poe(F.rosto, mR);
+    if (F.fios) poe(F.fios, balancar(new THREE.MeshStandardMaterial({ map: F.mechas, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.72, envMapIntensity: 0.5 }), uBal, "mechas-rosto"));
+    if (F.comprido) { const preso = new THREE.Group(), g = new THREE.Object3D(); preso.matrixAutoUpdate = false; preso.matrix.copy(O.Head.matrixWorld).invert(); preso.add(g); O.Head.add(preso); CABELOS.push({ malha: g, u: uBal, ponta: V3(0, F.y0, F.h.cz - 0.06), d: V3(), v: V3(), ant: V3(), vel: V3(), f: Math.random() * 6, ok: false }); }
+    if (K.bone) porBone(O.Head, topoCab, K.bone); if (K.chapeu) porChapeu(O.Head, topoCab, K.chapeu); if (K.brinco) porBrincos(O.Head, topoCab, K.brinco); if (K.corrente) porCorrente(O.spine_03, corpo); if (K.barbao) porBarba(O.Head, topoCab, F.pele.image, K.barbao); if (K.cachinhos) porCachos(O.Head, topoCab, K.cachinhos); if (K.escuros) porEscuros(O.Head, topoCab);
+    const solto = K.rabo ? porRabo(O.Head, topoCab, K.rabo) : K.cabelao ? porCabelao(O.Head, topoCab, corpo, K.cabelao) : null;
+    if (solto) CABELOS.push({ ...solto, d: V3(), v: V3(), ant: V3(), vel: V3(), f: Math.random() * 6, ok: false });
+  }
   if (cenaCab) cabeloMalhaRB(cenaCab, O, corpo, L);
   if (K.cachos) cachosWill(O.Head, corpo, !!K.pontas, K.pontas ? null : L.corCab, K.volCachos ?? 1, true, !!K.cachosTopo);
-  if (L.oculos) oculosNPC(O.Head, corpo, L.oculos);
+  if (L.oculos) oculosNPC(O.Head, topoCab, L.oculos);
   if (L.numero) numeroCostas(O, corpo, L);
   if (L.noel) vestirNoel(O.Head, corpo);
   const nad = vestirNadadeiras(O, L.id === "marcelo" ? 0x17181b : 0x20242c, L.id === "marcelo");
@@ -9078,8 +9124,8 @@ function vestirNPC(mat, M, L) {
       float ax = abs(vB.x);
       float braco = smoothstep(uSX * 0.9, uSX * 1.02, ax) * step(uAY - 0.16, vB.y);
       float tronco = 1.0 - braco;
-      float yGo = uYG + 0.03 + 0.075 * smoothstep(0.045, 0.12, ax);                // a gola sobe nos ombros: lycra cobre o trapézio
-      float lycra = uLycra * (tronco * smoothstep(uYC - 0.012, uYC + 0.004, vB.y) * (1.0 - smoothstep(yGo - 0.008, yGo, vB.y) * (1.0 - smoothstep(uSX * 0.8, uSX * 0.92, ax)))
+      float yGo = uYG + 0.03 + 0.075 * smoothstep(0.045, 0.12, ax) - uFaixa * step(uZT, vB.z) * 0.8 * max(0.0, 0.05 - ax);                // a gola sobe nos ombros: lycra cobre o trapézio
+      float lycra = uLycra * (tronco * smoothstep(uYC - 0.012, uYC + 0.004, vB.y) * (1.0 - smoothstep(yGo - mix(0.008, 0.001, uFaixa), yGo, vB.y) * (1.0 - smoothstep(uSX * 0.8, uSX * 0.92, ax)))
                                  + braco * (1.0 - smoothstep(uManga - 0.01, uManga, ax)));      // soma (e não o maior): sem fresta de pele na costura do ombro
       float biq = uBiq * tronco * smoothstep(uYPe - 0.075, uYPe - 0.065, vB.y) * (1.0 - smoothstep(uYPe + 0.045, uYPe + 0.055, vB.y));
       biq = max(biq, uBiq * tronco * step(abs(ax - 0.07), 0.012) * step(uYPe, vB.y) * step(vB.y, uYG + 0.03) * step(0.0, vB.z));   // alcinhas
@@ -9087,25 +9133,37 @@ function vestirNPC(mat, M, L) {
       float pelo = uPelo * max(max(braco * smoothstep(uManga - 0.052, uManga - 0.046, ax) * (1.0 - smoothstep(uManga - 0.004, uManga + 0.002, ax)),      // manga
                                    tronco * smoothstep(uYB - 0.006, uYB, vB.y) * (1.0 - smoothstep(uYB + 0.044, uYB + 0.05, vB.y))),                         // barra da bermuda
                                tronco * lycra * smoothstep(yGo - 0.05, yGo - 0.044, vB.y) * (1.0 - smoothstep(uSX * 0.62, uSX * 0.72, ax)));`;
-  const rb = !!L.rb, fem = rb && L.tipo === "f"; u.uBx = { value: 1 };
+  const time = L.faixaTricolor && L.rb && !L.cara; if (time) u.uCamisa = { value: texCamisa(L) };
+  const rb = !!L.rb, cara = !!L.cara, fem = rb && L.tipo === "f" && !cara, emenda = !!L.pescoco; u.uBx = { value: 1 }; if (emenda) u.uPesc = { value: new THREE.Vector3(...L.pescoco) };
+  if (cara && L.tipo === "f") { u.uBiq.value = 0; if (L.look.maio) { u.uLycra.value = 1; u.uManga.value = M.sx * 0.85; } }
   if (fem) { u.uSemCoq = { value: L.look.coque ? 0 : 1 }; u.uBiq.value = 0; if (L.look.maio) { u.uLycra.value = 1; u.uManga.value = M.sx * 0.85; } else if (L.top === "biquini") u.uBx.value = 0; }   // biquíni: usa o da própria foto, na cor de cada uma
   if (rb) Object.assign(u, { uCorCab: { value: new THREE.Color(L.corCab) }, uCorBarba: { value: new THREE.Color(L.corBarba ?? L.corCab) }, uYH: { value: L.yCab }, uBarba: { value: L.look.barba ?? (L.barba ? 1 : 0) }, uVolCab: { value: L.look.vol ?? 1 },
-    uPele: { value: new THREE.Vector3(...(L.look.pele || [0.93, 0.93, 0.93])) }, uPorte: { value: L.look.porte ?? 0 }, uXM: { value: M.xMao }, uFios: { value: new THREE.Vector4(L.look.bigode ?? 0, L.look.cavan ?? 0, L.look.raspado ?? 0, L.look.barbaLonga ?? 0) } });
-  if (rb) { u.uLiso = { value: L.testaUV ? L.look.liso || 0 : 0 }; u.uCareca = { value: L.testaUV ? L.look.careca || 0 : 0 }; u.uTesta = { value: new THREE.Vector2(...(L.testaUV || [0, 0])) }; u.uCorBig = { value: new THREE.Color(L.look.corBigode ?? L.look.corBarba ?? L.corBarba ?? L.corCab) }; u.uOlho = { value: new THREE.Color(L.look.olho ?? 0) }; u.uOlhoP = { value: new THREE.Vector4(...(L.look.olho && L.olhoP ? [...L.olhoP, 1] : [0, 0, 0, 0])) }; }
+    uPele: { value: new THREE.Vector3(...(L.look.pele || [0.93, 0.93, 0.93])) }, uPorte: { value: L.look.porte ?? 0 }, uForte: { value: L.look.forte ?? 0 }, uPescF: { value: new THREE.Vector3(L.look.pescoco ?? 0, L.cz ?? 0, L.yOsso ?? 0) }, uXM: { value: M.xMao }, uFios: { value: new THREE.Vector4(L.look.bigode ?? 0, L.look.cavan ?? 0, L.look.raspado ?? 0, L.look.barbaLonga ?? 0) } });
+  if (rb) { u.uZona = { value: { xadrez: 1, neoprene: 2, john: 3 }[L.look.zona] || 0 }; if (L.baixo === "longa") u.uYB.value = L.look.zona === "john" ? M.yJoe + 0.085 : 0.1; } if (rb) { u.uLiso = { value: L.testaUV ? L.look.liso || 0 : 0 }; u.uCareca = { value: L.testaUV ? L.look.careca || 0 : 0 }; u.uTesta = { value: new THREE.Vector2(...(L.testaUV || [0, 0])) }; u.uCorBig = { value: new THREE.Color(L.look.corBigode ?? L.look.corBarba ?? L.corBarba ?? L.corCab) }; u.uOlho = { value: new THREE.Color(L.look.olho ?? 0) }; u.uOlhoP = { value: new THREE.Vector4(...(L.look.olho && L.olhoP ? [...L.olhoP, 1] : [0, 0, 0, 0])) }; }
   if (rb) { u.uCorBarba.value.set(L.look.corBarba ?? L.corBarba ?? L.corCab); u.uTom.value = 1; }
   mat.onBeforeCompile = sh => {
     luzRica(sh, "gente"); Object.assign(sh.uniforms, u);
-    const decl = (rb ? "uniform float uCareca; uniform float uLiso; uniform vec2 uTesta; uniform vec3 uCorBig; uniform vec3 uOlho; uniform vec4 uOlhoP; uniform vec3 uCorCab; uniform vec3 uCorBarba; uniform float uYH; uniform float uBarba; uniform float uVolCab; uniform vec3 uPele; uniform float uPorte; uniform float uXM; uniform vec4 uFios; varying float vCab;\n" : "") + (fem ? "uniform float uSemCoq;\n" : "") + "uniform float uBx; uniform float uPelo; uniform float uVento; uniform vec3 uCorTop; uniform vec3 uCorManga; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado; uniform float uT11; uniform float uMagro; uniform float uBarriga; uniform float uSuave; uniform float uFaixa; uniform float uZT; uniform float uYBr; uniform float uZBr; uniform mat3 uWtoL; uniform float uYP; uniform float uYN;";
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBind; attribute vec3 aSuave; attribute vec3 aNS; varying vec3 vB;\n" + (rb ? "attribute float aCab;\n" : "") + (fem ? "attribute vec3 aCoqD;\n" : "") + decl + GLSL_TECIDO)
+    const decl = (time ? "uniform sampler2D uCamisa;\n" : "") + (rb ? "uniform float uZona;\n" : "") + (emenda ? "varying float vCorte; uniform vec3 uPesc;\n" : "") + (rb ? "uniform float uCareca; uniform float uLiso; uniform vec2 uTesta; uniform vec3 uCorBig; uniform vec3 uOlho; uniform vec4 uOlhoP; uniform vec3 uCorCab; uniform vec3 uCorBarba; uniform float uYH; uniform float uBarba; uniform float uVolCab; uniform vec3 uPele; uniform float uPorte; uniform float uForte; uniform vec3 uPescF; uniform float uXM; uniform vec4 uFios; varying float vCab;\n" : "") + (fem ? "uniform float uSemCoq;\n" : "") + "uniform float uBx; uniform float uPelo; uniform float uVento; uniform vec3 uCorTop; uniform vec3 uCorManga; uniform vec3 uCorB; uniform vec3 uCorB2; uniform float uTom; uniform float uLycra; uniform float uBiq; uniform float uBerm; uniform float uYC; uniform float uYG; uniform float uYB; uniform float uYPe; uniform float uSX; uniform float uAY; uniform float uManga; uniform float uMolhado; uniform float uT11; uniform float uMagro; uniform float uBarriga; uniform float uSuave; uniform float uFaixa; uniform float uZT; uniform float uYBr; uniform float uZBr; uniform mat3 uWtoL; uniform float uYP; uniform float uYN;";
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBind; attribute vec3 aSuave; attribute vec3 aNS; varying vec3 vB;\n" + (rb ? "attribute float aCab;\n" : "") + (emenda ? "attribute float aCorte;\n" : "") + (fem ? "attribute vec3 aCoqD;\n" : "") + decl + GLSL_TECIDO)
       .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
         objectNormal = normalize(mix(objectNormal, uWtoL * aNS, uSuave));`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
         transformed += uWtoL * (aSuave * uSuave);
-        vB = aBind; { ${regioes} float solto = lycra * tronco * (1.0 - smoothstep(uYC + 0.02, uYC + 0.2, vB.y)) * 0.9 + baixo * uBerm * (1.0 - smoothstep(uYB, uYB + 0.22, vB.y)) + lycra * braco * smoothstep(uManga - 0.08, uManga, ax) * 0.2;
+        vB = aBind; ${emenda ? "vCorte = aCorte;" : ""} { ${regioes} ${cara ? "lycra *= step(aCab, 0.3); baixo = 0.0;" : ""} float solto = lycra * tronco * (1.0 - smoothstep(uYC + 0.02, uYC + 0.2, vB.y)) * 0.9 + baixo * uBerm * (1.0 - smoothstep(uYB, uYB + 0.22, vB.y)) + lycra * braco * smoothstep(uManga - 0.08, uManga, ax) * 0.2;
           float bate = nT3(vB * 11.0 + vec3(uVento * 5.0, uVento * 3.1, -uVento * 4.0));         // o vento bate na barra da camiseta, na manga e na bermuda
           transformed += normal * (baixo * uBerm * 0.012 + baixo * 0.002 + lycra * 0.004 + biq * 0.003 + solto * (0.004 + 0.016 * bate) + pelo * (0.012 + 0.012 * nT3(vB * 90.0))); }
         ${rb ? `vCab = aCab; ${fem ? "transformed += aCoqD * uSemCoq;" : ""} { float yq = vB.y - uYH; transformed += normal * aCab * uVolCab * (0.003 + 0.013 * smoothstep(0.1, 0.19, yq) + 0.009 * smoothstep(0.08, 0.16, yq) * (nT3(vB * 55.0) - 0.4));
           transformed += normal * uPorte * 0.012 * (1.0 - smoothstep(uYN - 0.03, uYN + 0.03, vB.y)) * (1.0 - smoothstep(uXM - 0.1, uXM - 0.02, abs(vB.x))) * smoothstep(0.1, 0.25, vB.y);      // porte: mais fino ou mais forte
+          if (uForte > 0.0) {                                 // físico forte: ombro, costas e peito largos, cintura no lugar
+            float aF = abs(vB.x), sF = sign(vB.x), yF = vB.y - uYPe, alt = smoothstep(-0.16, -0.02, yF) * (1.0 - smoothstep(uYN - 0.07, uYN - 0.02, vB.y)), tF = 1.0 - smoothstep(uSX * 0.95, uSX * 1.25, aF);
+            vec3 dF = vec3(sF * 0.026 * smoothstep(0.05, uSX * 0.95, aF) * (1.0 - smoothstep(uSX * 1.15, uSX * 2.1, aF)) * smoothstep(-0.2, 0.0, yF) * (1.0 - smoothstep(uYN - 0.03, uYN + 0.01, vB.y)), 0.0, 0.0);
+            dF.z += (vB.z > uZT ? 0.022 * exp(-pow((yF - 0.01) / 0.075, 2.0)) * (1.0 - 0.35 * exp(-pow(aF / 0.022, 2.0))) : -0.020 * exp(-pow((yF - 0.04) / 0.11, 2.0))) * smoothstep(0.0, 0.035, abs(vB.z - uZT)) * tF;
+            dF.x += sF * 0.016 * exp(-pow((yF + 0.03) / 0.085, 2.0)) * smoothstep(0.06, 0.14, aF) * tF;                                        // dorsal: tronco em V
+            dF.x -= vB.x * 0.07 * exp(-pow((yF + 0.24) / 0.07, 2.0)) * tF;
+            transformed += uWtoL * (dF * uForte);
+            transformed += normal * uForte * 0.011 * smoothstep(uSX * 0.85, uSX * 1.15, aF) * (1.0 - smoothstep(uSX * 1.9, uSX * 2.7, aF)) * step(uAY - 0.18, vB.y);  // deltoide e braço
+          }
+          if (uPescF.x > 0.0) { float yP = vB.y - uPescF.z, pF = smoothstep(-0.125, -0.085, yP) * (1.0 - smoothstep(-0.05, -0.012, yP + 0.03 * smoothstep(0.0, 0.05, vB.z - uPescF.y))) * (1.0 - smoothstep(0.085, 0.12, abs(vB.x))); transformed += uWtoL * (vec3(-vB.x, 0.0, (uPescF.y - vB.z) * 0.6) * uPescF.x * pF); }
           vec3 qB = vB - vec3(0.0, uYH, 0.0); transformed += normal * uFios.w * 0.012 * smoothstep(0.03, 0.0, qB.y) * smoothstep(0.03, 0.08, qB.z) * smoothstep(-0.03, -0.01, qB.y); }` : ""}   // cabelo com volume em cima
         {   // corpo de gente normal: tira o volume de super-herói do peito, costas, ombros e braços
           float axm = abs(vB.x);
@@ -9122,18 +9180,20 @@ function vestirNPC(mat, M, L) {
         }`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vB;\n" + decl + GLSL_TECIDO)
       .replace("#include <map_fragment>", `#include <map_fragment>
-        ${regioes}
+        ${regioes} ${cara ? "lycra *= 1.0 - smoothstep(0.1, 0.5, vCab); baixo = 0.0;" : ""}
         float molPele = uMolhado, molPano = uMolhado, filete = 0.0;
         if (uT11 > 0.5) { float altoM = clamp(vB.y / (uYG + 0.2), 0.0, 1.0); molPele = aguaEm(vB, uMolhado, altoM, 0.0); molPano = aguaEm(vB + 5.0, uMolhado, altoM, 0.45); filete = fiosAgua(vB, uVento * 0.12) * molPele * (1.0 - smoothstep(0.004, 0.016, length(fwidth(vB)))); }
         diffuseColor.rgb *= ${rb ? "uPele * vec3(0.97, 0.9, 0.84)" : "uTom * vec3(0.97, 0.9, 0.84)"} * (1.0 - 0.1 * uT11 * molPele);
+        ${emenda ? `diffuseColor.rgb = mix(diffuseColor.rgb, uPesc * (1.0 - 0.1 * uT11 * molPele) * (0.94 + 0.12 * nT3(vB * 70.0)), ${cara ? "0.92 * (1.0 - vCab) * (1.0 - smoothstep(0.002, 0.045, vCorte))" : "0.92 * smoothstep(-0.05, 0.0, vCorte)"});` : ""}
         ${rb ? `{ // CABELO e BARBA do dono do corpo
           vec3 q = vB - vec3(0.0, uYH, 0.0); float axq = abs(q.x);
           float fio = nT3(vec3(vB.x * 900.0, vB.y * 260.0, vB.z * 420.0)), tufo = nT3(vB * vec3(130.0, 60.0, 110.0));
           ${fem ? `{ vec3 c0 = texture2D(map, vMapUv).rgb; float l0 = dot(c0, vec3(0.3, 0.55, 0.15));
-            if (vMapUv.x < 0.5) { float bk = smoothstep(0.015, 0.07, c0.b - c0.g), flor = smoothstep(0.12, 0.45, c0.g); diffuseColor.rgb = mix(diffuseColor.rgb, mix(uCorTop * 0.85, uCorTop * 0.5 + 0.42, flor * 0.8) * (1.0 - 0.22 * molPele), bk); }
+            if (vMapUv.x < 0.5) { float bk = smoothstep(0.015, 0.07, c0.b - c0.g), flor = smoothstep(0.12, 0.45, c0.g); float deLy = uLycra * step(vB.y, uYC + 0.012); vec3 cBk = mix(uCorTop, uCorB, deLy);      // com lycra, a parte de baixo é da cor do short
+              diffuseColor.rgb = mix(diffuseColor.rgb, mix(cBk * 0.85, cBk * 0.5 + 0.42, flor * 0.8 * (1.0 - deLy)) * (1.0 - 0.22 * molPele), bk); }
             else if (c0.b > c0.r * 1.04) diffuseColor.rgb = l0 * vec3(1.15, 0.62, 0.32);                       // olhos castanhos
             diffuseColor.rgb = mix(diffuseColor.rgb, uCorCab * clamp(l0 / 0.2, 0.22, 2.3) * (1.0 - 0.25 * molPele), vCab); }
-          if (false)` : ""} diffuseColor.rgb = mix(diffuseColor.rgb, uCorCab * (0.55 + 0.7 * fio + 0.5 * tufo), vCab * 0.82 * (1.0 - uFios.z) * (1.0 - uCareca));
+          if (false)` : ""} diffuseColor.rgb = mix(diffuseColor.rgb, uCorCab * (0.55 + 0.7 * fio + 0.5 * tufo), vCab * ${cara ? "0.0" : "0.82"} * (1.0 - uFios.z) * (1.0 - uCareca));
           if (uCareca > 0.0) { vec3 pT = textureLod(map, uTesta, 3.0).rgb * uPele * vec3(0.92, 0.81, 0.74); float lim = mix(0.03, uOlhoP.y - uYH + 0.052, smoothstep(-0.02, 0.06, q.z) * (1.0 - smoothstep(0.054, 0.066, axq))); lim = max(lim, mix(0.03, 0.112, smoothstep(0.0, 0.03, q.z)));     // cabeça raspada: pele da testa no lugar do cabelo da foto, com a sombra do fio por baixo
             float couro = smoothstep(lim, lim + 0.012, q.y), esc = 1.0 - smoothstep(0.62, 0.9, dot(diffuseColor.rgb, vec3(0.33)) / max(dot(pT, vec3(0.33)), 0.001)), cR = max(smoothstep(0.0, 0.2, vCab), couro * max(esc, smoothstep(0.02, 0.05, q.y - lim)));
             diffuseColor.rgb = mix(diffuseColor.rgb, pT * mix(vec3(1.0), vec3(0.80, 0.82, 0.86), 0.75 * smoothstep(0.1, 0.9, vCab)) * (0.95 + 0.07 * tufo - 0.05 * fio), uCareca * cR); }
@@ -9150,16 +9210,23 @@ function vestirNPC(mat, M, L) {
         vec3 corB = mix(uCorB, uCorB2, uBerm * step(0.72, fract(vB.y * 8.0 + vB.x * 1.5)));     // bermuda com listras
         diffuseColor.rgb = mix(diffuseColor.rgb, corB * (1.0 - mix(0.35, 0.45, uT11) * molPano), baixo);
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(uCorTop, uCorManga, braco) * 0.8 * (1.0 - mix(0.22, 0.34, uT11) * molPano), max(lycra, biq));
+        ${rb && !cara ? `if (uZona > 2.5) {                       // short john: costuras chapadas, barra colada e uma ondinha branca na coxa
+          float pano = max(lycra, baixo), lat = tronco * smoothstep(0.0022, 0.0010, abs(vB.z - uZT + 0.012)) * step(0.075, ax), cin = tronco * smoothstep(0.0020, 0.0009, abs(vB.y - uYP - 0.115 - ax * 0.25)), rag = smoothstep(0.0022, 0.0010, abs(ax - uSX * 0.86 + (uAY - vB.y) * 0.35)) * step(uYPe - 0.03, vB.y), bar = baixo * smoothstep(0.0018, 0.0008, abs(vB.y - uYB - 0.016)), pun = lycra * braco * smoothstep(0.0018, 0.0008, abs(ax - uManga + 0.018));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.075, 0.08, 0.09), pano * clamp(max(max(lat, cin), max(max(rag, bar), pun)), 0.0, 1.0) * 0.8);
+          vec2 qo = vec2(vB.z - uZT, vB.y - uYB - 0.055); float on = smoothstep(0.0035, 0.0022, abs(qo.y - 0.007 * sin(qo.x * 150.0))) * step(abs(qo.x), 0.032) + smoothstep(0.0028, 0.0016, abs(qo.y + 0.011 - 0.006 * sin(qo.x * 150.0))) * step(abs(qo.x), 0.021); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78), baixo * step(0.0, vB.x) * step(0.1, ax) * min(on, 1.0)); }
+        else if (uZona > 1.5) { float om = max(lycra * smoothstep(uYPe + 0.035, uYPe + 0.04, vB.y) * (1.0 - smoothstep(uManga * 0.52, uManga * 0.52 + 0.006, ax)), baixo * smoothstep(uYP - 0.22, uYP - 0.216, vB.y) * step(vB.y, uYP - 0.05) * step(0.13, ax)), pn = baixo * step(vB.y, uYP - 0.42) * step(0.0, vB.x) * step(0.105, ax); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.02, 0.36, 0.33) * (1.0 - 0.3 * molPano), om); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.03, 0.04) * (1.0 - 0.3 * molPano), pn); }
+        else if (uZona > 0.5) { float ld = baixo * smoothstep(0.128, 0.131, ax) * smoothstep(-0.05, -0.045, vB.z - uZT) * smoothstep(0.05, 0.045, vB.z - uZT); vec2 qx = floor(vec2(vB.z, vB.y) / 0.026); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.025), vec3(0.74), mod(qx.x + qx.y, 2.0)) * (1.0 - 0.25 * molPano), ld); }`  : ""}
         if (pelo > 0.01) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.89, 0.86) * (0.62 + 0.4 * nT3(vB * 150.0) + 0.12 * nT3(vB * 420.0)), pelo);   // pelo branco felpudo
         {   // camisa de time tricolor: faixa horizontal vermelha, branca e preta no peito
           // na frente: vermelho em cima, filete branco, preto embaixo (como a camisa de verdade); atrás fica branca pro número
           float fy = vB.y - uYPe;
-          float fx = uFaixa * lycra * tronco * step(-0.035, fy) * step(fy, 0.075);
-          vec3 cF = fy > 0.025 ? vec3(0.80, 0.04, 0.07) : fy > 0.008 ? vec3(0.95) : vec3(0.03);
+          float fx = uFaixa * lycra * tronco * step(-0.04, fy) * step(fy, 0.075);
+          vec3 cF = fy > 0.0215 ? vec3(0.62, 0.012, 0.022) : fy > 0.0135 ? vec3(0.8) : vec3(0.012);
           // gola vermelha
-          float gola = uFaixa * lycra * tronco * smoothstep(yGo - 0.022, yGo - 0.012, vB.y) * (1.0 - smoothstep(0.075, 0.09, abs(vB.x)));
+          float gola = uFaixa * lycra * tronco * smoothstep(yGo - 0.0135, yGo - 0.0125, vB.y) * (1.0 - smoothstep(0.088, 0.09, abs(vB.x)));
           diffuseColor.rgb = mix(diffuseColor.rgb, cF * (1.0 - 0.3 * molPano), fx);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.04, 0.07) * (1.0 - 0.3 * molPano), gola);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.012, 0.022) * (1.0 - 0.3 * molPano), gola);
+          ${time ? `{ bool fr = vB.z > uZT; vec2 uvC = vec2(fr ? 0.25 + vB.x / 1.08 : 0.75 - vB.x / 1.08, (vB.y - uYPe + 0.25) / 0.54); vec4 est = texture2D(uCamisa, uvC); diffuseColor.rgb = mix(diffuseColor.rgb, est.rgb * 0.85 * (1.0 - 0.3 * molPano), est.a * lycra * tronco * step(abs(vB.x), 0.2) * step(abs(uvC.y - 0.5), 0.49)); }` : ""}
         }   // manga pode ter outra cor (camiseta de competição por cima)
         { float yC1 = abs(vB.y - uYB - 0.014), cost = tronco * uBerm * (1.0 - smoothstep(0.0010, 0.0022, yC1)) * baixo; cost = max(cost, lycra * braco * (1.0 - smoothstep(0.0010, 0.0022, abs(ax - uManga + 0.016))));       // costura da barra e da manga
           float dt = 1.0 - smoothstep(0.0012, 0.005, length(fwidth(vB))); cost *= dt * step(0.35, fract((vB.x + vB.y + vB.z) * 190.0)); diffuseColor.rgb *= 1.0 - 0.4 * cost;
@@ -9185,7 +9252,7 @@ function vestirNPC(mat, M, L) {
   };
   const mg = L.magro ?? (L.tipo === "m" ? 1 : 0.4);
   if (mat.normalMap && !L.rb) mat.normalScale.multiplyScalar(0.3);    // o relevo de músculo (gomos, peitoral) some: pele e roupa lisas, de gente normal
-  mat.customProgramCacheKey = () => fem ? "npc-roupa-rbf5" : rb ? "npc-roupa-rb7" : "npc-roupa-3";
+  mat.customProgramCacheKey = () => (fem ? "npc-roupa-rbf8" : rb ? "npc-roupa-rb9" : "npc-roupa-3") + (time ? "-time" : "") + (cara ? "-cara" : "") + (emenda ? "-em" : "");
   mat.needsUpdate = true;
 }
 async function carregarNPCs() {

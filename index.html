@@ -186,10 +186,12 @@
 <script>
   /* se algo impedir o jogo de abrir (sem internet, aparelho sem 3D), avisa em vez de ficar carregando pra sempre */
   (function () { var $c = function (t, botao) { var e = document.getElementById("carregando"); if (window.__abriu || !e) return; e.querySelector("#carregaTxt").textContent = t; if (botao) { e.querySelector(".trilho").innerHTML = ""; e.querySelector(".trilho").style.display = "none"; if (!e.querySelector("button")) { var b = document.createElement("button"); b.className = "btn"; b.textContent = "↻ Tentar de novo"; b.onclick = function () { location.reload(); }; e.appendChild(b); } } };
-    try { if (!document.createElement("canvas").getContext("webgl2")) $c("Este navegador está sem 3D (WebGL 2). Atualize o navegador ou ligue a aceleração de hardware.", true); } catch (e) {}
+    var SEM3D = "O navegador está com o 3D desligado. Isso acontece quando a placa de vídeo trava. Feche o navegador por completo e abra de novo; no computador, dá pra digitar " + (/Edg\//.test(navigator.userAgent) ? "edge" : "chrome") + "://restart na barra de endereço. Se continuar, ligue a aceleração gráfica em Configurações, Sistema.";
+    try { if (!document.createElement("canvas").getContext("webgl2")) $c(SEM3D, true); } catch (e) {}
     if (location.protocol === "file:") { $c("O jogo não abre direto pelo arquivo da pasta. Jogue pelo site:"); var a = document.createElement("a"), c = document.getElementById("carregando"); a.className = "btn"; a.href = "https://victorgomesmaciel.github.io/visurf/"; a.textContent = "Abrir o ViSurf"; c.querySelector(".trilho").style.display = "none"; c.appendChild(a); return; }   // aberto com dois cliques: o navegador bloqueia os módulos (jogo/, ondas.js)
     addEventListener("error", function (e) { if (window.__abriu || !((e.target && e.target.tagName === "SCRIPT") || e.message)) return; if (e.target && e.target.src && e.target.src.indexOf(location.origin) !== 0) return;   // coisa de fora (QR do PIX) não impede o jogo de abrir
       var m = e.message ? e.message + " (linha " + e.lineno + ")" : "";
+      if (/WebGL context/i.test(m)) { $c(SEM3D, true); return; }                                                        // o navegador desligou o 3D: diz como religar
       $c("Não deu pra abrir o jogo. Tente de novo.", true);
       if (m) $c("Não deu pra abrir o jogo. Mande um print desta tela pro Vitão. Erro: " + m, true);                    // erro do próprio jogo: mostra qual foi
       else fetch("vendor/three/build/three.module.js", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { $c("Os arquivos do jogo não chegaram inteiros. Confira a internet e tente de novo.", true); }); }, true);
@@ -10546,7 +10548,9 @@ $("btnFoto").addEventListener("click", tirarFoto);
 $("btnFotoP").addEventListener("pointerdown", e => e.stopPropagation()); $("btnFotoP").addEventListener("click", tirarFoto);
 if (document.fullscreenEnabled) { const b = $("btnCheia"); b.hidden = false;
   b.addEventListener("click", async () => { try { if (document.fullscreenElement) return await document.exitFullscreen(); await document.documentElement.requestFullscreen(); if (TOQUE && screen.orientation?.lock) await screen.orientation.lock("landscape"); } catch { /* nem todo aparelho deixa travar deitado */ } }); }
-renderer.domElement.addEventListener("webglcontextlost", e => { e.preventDefault(); pausar(true); toast("A placa de vídeo reiniciou: recarregue a página 🔄", "#ff8080"); });
+renderer.domElement.addEventListener("webglcontextlost", e => { e.preventDefault(); pausar(true); if ($("sem3d")) return;
+  const d = document.createElement("div"); d.id = "sem3d"; d.style.cssText = "position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:#08161be8;color:#fff;font-size:1.15rem;line-height:1.45";
+  const p = document.createElement("div"), b = document.createElement("button"); p.style.maxWidth = "34em"; p.textContent = "A placa de vídeo travou e o navegador desligou o 3D. Recarregue o jogo. Se não abrir, feche o navegador por completo e abra de novo."; b.className = "btn"; b.textContent = "Recarregar o jogo"; b.onclick = () => location.reload(); d.append(p, b); document.body.append(d); });
 
 /* =================== conquistas com som, vibração e controle de videogame =================== */
 function tocar(notas, passo = 0.1, vol = 0.14, tipo = "triangle") {   // sininho de conquista (gerado na hora)

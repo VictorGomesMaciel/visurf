@@ -133,6 +133,7 @@
   .linhaSem { display: flex; gap: 10px; } .linhaSem input { flex: 1; min-width: 0; font: inherit; font-weight: 650; color: var(--espuma); background: rgba(243,246,242,.07); border: 1px solid rgba(243,246,242,.22); border-radius: 6px; padding: 10px 14px; user-select: text; } .linhaSem input:focus-visible { outline: 2px solid var(--espuma); outline-offset: 2px; } .linhaSem .btn { width: auto; margin: 0; }
   .mDica { margin: 10px 0 0; color: var(--nevoa); font-size: .9rem; line-height: 1.5; font-weight: 450; } .mDica b { color: var(--espuma); font-weight: 650; } .mDica:empty { display: none; }
   .galera { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; } .galera button { position: relative; aspect-ratio: 4 / 5; border: 0; border-radius: 6px; padding: 0; overflow: hidden; background: #28444c; color: #fff; font-weight: 750; font-size: .95rem; cursor: pointer; text-align: left; } .galera .av { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.2rem; font-weight: 850; transition: transform .35s; } .galera button:hover .av { transform: scale(1.06); }
+  .galera button:disabled { cursor: not-allowed; } .galera button:disabled .av { filter: grayscale(1) brightness(.5); transform: none !important; } #ocupado { z-index: 8; background: #08161bd9; } #ocupado .cartao { width: min(640px, 94vw); } #ocLista { margin-bottom: 20px; }
   .galera button::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 48%, #08161bd9); border-radius: 6px; } .galera .no, .galera .eu { position: absolute; z-index: 1; left: 9px; } .galera .no { bottom: 7px; } .galera .eu { top: 8px; font-size: .74rem; font-weight: 750; background: var(--espuma); color: var(--tinta); border-radius: 3px; padding: 1px 6px; } .galera .eu:empty { display: none; } .galera button.ativo { box-shadow: 0 0 0 3px var(--espuma); } .galera button.ativo .eu { background: var(--verm); color: #fff; }
   .ceus button { position: relative; height: 78px; padding: 0 !important; overflow: hidden; background: linear-gradient(var(--c1, #3b6a78), var(--c2, #9cc) 58%, var(--c3, #164) 59%, var(--c4, #0a333a)) !important; color: #fff !important; text-align: left; } .ceus button span { position: absolute; left: 9px; bottom: 7px; right: 6px; font-size: .86rem; font-weight: 700; line-height: 1.1; text-shadow: 0 1px 3px #000b, 0 0 8px #0008; } .ceus button:hover { filter: brightness(1.12); } .ceus button.ativo, .aguas button.ativo { box-shadow: 0 0 0 3px var(--espuma); }
   .ceus button[data-h="chuva"]::before, .ceus button[data-h="solChuva"]::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(104deg, transparent 0 7px, #fff5 7px 8px); mask: linear-gradient(#000, transparent 75%); } .ceus button .sol { position: absolute; width: 15px; height: 15px; border-radius: 50%; background: #fff6dd; box-shadow: 0 0 14px 5px #ffe3ad99; right: 18px; }
@@ -378,6 +379,10 @@
     <div><b>Surfe</b><span>As setas apontam a prancha e <kbd>X</kbd> faz a manobra</span></div>
   </div>
   <div class="acoes"><button class="btn ouro" id="bvTreino">Me ensina</button><button class="btn" id="bvMar">Direto pro mar</button></div>
+</div></div>
+<div class="tela" id="ocupado" hidden><div class="cartao">
+  <h2 id="ocTit"></h2><p id="ocTxt"></p><div id="ocLista" class="galera"></div>
+  <div class="acoes"><button class="btn" id="ocSair">Sair da sala e jogar sozinho</button></div>
 </div></div>
 <div class="tela" id="resBat" hidden><div class="cartao">
   <span class="etiqueta">Fim da bateria</span><h2 id="resTit"></h2><div class="podio" id="podio"></div>
@@ -5030,7 +5035,7 @@ document.title = txtJog(document.title);
         im.onload = () => { av.style.background = `center / auto 132% no-repeat url("${im.src}")`; av.textContent = ""; };
         im.onerror = () => tentar(i + 1); im.src = `fotos/${p.id}.${exts[i]}`; };
       tentar(0); }
-    b.addEventListener("click", () => { if (p !== JOG) escolherSurfista(p.id); });
+    b.addEventListener("click", () => { if (p !== JOG && !b.disabled) escolherSurfista(p.id); });
     document.getElementById("escolhaSurf").appendChild(b);
   }
   // abas do menu
@@ -6227,6 +6232,7 @@ setTimeout(() => { $("btnSom").onclick = () => ligarSom(!SOM.ligado); ligarSom(S
 resumoPrancha();
 
 function acao() {
+  if (telaAberta === "ocupado") return;
   if (telaAberta) { $(telaAberta).querySelector(".btn").click(); return; }
   if (emAula) { fecharAula(); return; }
   if (configAberta) { fecharConfig(); return; }
@@ -6424,6 +6430,7 @@ function pausar(v) { if (estado === "menu" || configAberta || telaAberta) return
 
 const MAPA = { ArrowLeft: "sobe", KeyA: "sobe", ArrowRight: "desce", KeyD: "desce", ArrowUp: "bomba", KeyW: "bomba", ArrowDown: "freia", KeyS: "freia" };
 addEventListener("keydown", e => {
+  if (telaAberta === "ocupado") return;                                         // escolhendo surfista livre: só o clique (ou Tab + Enter) vale
   if (oficinaAberta) { if (e.code === "Escape") fecharOficina(); return; }      // digitando o logo: o teclado é da Oficina
   if ((e.code === "Enter" || e.code === "NumpadEnter") && NET && NET.on && !configAberta && !emAula) { e.preventDefault(); abrirChat(); return; }
   if (e.code === "Space") { e.preventDefault(); if (!e.repeat) acao(); return; }
@@ -9890,10 +9897,10 @@ async function conectarOnline() {
   const ch = sb.channel("visurf-" + NET.sala, { config: { broadcast: { self: false }, presence: { key: NET.eu.k } } });
   ch.on("presence", { event: "sync" }, netRecalcular)
     .on("presence", { event: "join" }, ({ newPresences }) => {
-      for (const p of newPresences) if (p.k !== NET.eu.k && !NET.remotos.has(p.k)) chatSistema(`🌊 ${netEsc(p.nome)} entrou na água`);
+      for (const p of newPresences) if (p.k !== NET.eu.k && !NET.remotos.has(p.k) && !netSobrou(p, [...NET.todos, ...(NET.eu.id === p.id ? [{ ...NET.eu, desde: NET.desde }] : [])])) chatSistema(`🌊 ${netEsc(p.nome)} entrou na água`);
       NET.tOnda = 0; NET.tPos = Math.random() * 0.8;              // quem chegou recebe a onda atual na hora
     })
-    .on("presence", { event: "leave" }, ({ leftPresences }) => { for (const p of leftPresences) if (p.k !== NET.eu.k) chatSistema(`👋 ${netEsc(p.nome)} saiu`); })
+    .on("presence", { event: "leave" }, ({ leftPresences }) => { for (const p of leftPresences) if (p.k !== NET.eu.k && !NET.todos.some(q => q.k !== p.k && q.id === p.id)) chatSistema(`👋 ${netEsc(p.nome)} saiu`); })
     .on("broadcast", { event: "p" }, ({ payload }) => { const r = NET.remotos.get(payload.k); if (r) r.a = Object.assign(payload, { t: performance.now() }); })
     .on("broadcast", { event: "o" }, ({ payload }) => { if (!NET.host) { NET.ultimaOnda = payload; aplicarOndaRede(payload, 0); } })
     .on("broadcast", { event: "c" }, ({ payload }) => receberChat(payload))
@@ -9910,17 +9917,35 @@ async function conectarOnline() {
   NET.canal = ch;
 }
 
+// UM SURFISTA POR PESSOA: fica com quem chegou primeiro; quem chegou depois escolhe outro antes de entrar na água
+const netAntes = (a, b) => (a.desde || 0) - (b.desde || 0) || (a.k < b.k ? -1 : 1);
+const netSobrou = (p, todos) => todos.some(q => q.k !== p.k && q.id === p.id && netAntes(q, p) < 0);
+let ocDesde = 0, ocVolta = null, ocLista = "";
+function conferirPersonagem() {
+  if (NET.conectado && NET.duplicado) ocDesde ||= performance.now(); else ocDesde = 0;
+  const mostra = ocDesde > 0 && performance.now() - ocDesde > 1500, tela = $("ocupado");            // espera um instante: quem recarrega a página ainda aparece na sala por um momento
+  if (mostra) {
+    if (telaAberta !== "ocupado") { ocVolta = telaAberta; abrirTela("ocupado"); ocLista = ""; }
+    const usados = new Set(NET.todos.map(p => p.id)), livres = [...document.querySelectorAll("#escolhaSurf button")].filter(b => b.dataset.surf !== JOG.id && !usados.has(b.dataset.surf)), chave = livres.map(b => b.dataset.surf + b.querySelector(".av").style.background.length).join();
+    if (chave !== ocLista) { ocLista = chave; $("ocTit").textContent = `${JOG.nome} já está na água`; $("ocTxt").textContent = livres.length ? "Na sala, cada pessoa joga com um surfista. Escolha um que está livre:" : "Todos os surfistas estão em uso nesta sala. Assim que alguém sair, dá pra entrar.";
+      $("ocLista").replaceChildren(...livres.map(b => { const c = b.cloneNode(true); c.classList.remove("ativo"); c.addEventListener("click", () => escolherSurfista(c.dataset.surf)); return c; })); }
+  } else if (!tela.hidden) { tela.hidden = true; if (telaAberta === "ocupado") telaAberta = ocVolta; ocVolta = null; }      // quem estava com ele saiu: segue o jogo
+}
+setInterval(conferirPersonagem, 300);
+$("ocSair").addEventListener("click", () => { location.search = ""; });
+
 // quem está na sala, quem é o dono do mar e qual boneco é de quem
 function netRecalcular() {
   const st = NET.canal.presenceState(), porK = new Map();
   for (const k in st) for (const p of st[k]) if (p && p.k) porK.set(p.k, p);
-  const todos = NET.todos = [...porK.values()];
+  const todos = [...porK.values()];
   if (!NET.entrou && todos.length) { NET.entrou = true;                       // relógio do computador atrasado não pode tomar o mar de quem já estava aqui
     const m = Math.max(0, ...todos.filter(p => p.k !== NET.eu.k).map(p => p.desde || 0)); if (NET.desde <= m) { NET.desde = m + 1; const eu = todos.find(p => p.k === NET.eu.k); if (eu) eu.desde = NET.desde; netAvisar(); } }
-  const vivos = todos.filter(p => p.ativo !== false).sort((a, b) => a.desde - b.desde || (a.k < b.k ? -1 : 1));
-  const eraHost = NET.host; const dono = vivos[0] || [...todos].sort((a, b) => a.desde - b.desde || (a.k < b.k ? -1 : 1))[0]; NET.host = !dono || dono.k === NET.eu.k;
+  const sobrou = new Set(todos.filter(p => netSobrou(p, todos))); NET.duplicado = [...sobrou].some(p => p.k === NET.eu.k); NET.todos = todos.filter(p => !sobrou.has(p));   // quem ainda vai trocar de surfista não conta como gente na água
+  const vivos = NET.todos.filter(p => p.ativo !== false).sort((a, b) => a.desde - b.desde || (a.k < b.k ? -1 : 1));
+  const eraHost = NET.host; const dono = vivos[0] || [...NET.todos].sort((a, b) => a.desde - b.desde || (a.k < b.k ? -1 : 1))[0]; NET.host = !dono || dono.k === NET.eu.k;
   if (NET.host && !eraHost) { NET.chaveOnda = ""; NET.ondaPend = null; }
-  const outros = todos.filter(p => p.k !== NET.eu.k), vistos = new Set(outros.map(p => p.k));
+  const outros = NET.todos.filter(p => p.k !== NET.eu.k), vistos = new Set(outros.map(p => p.k));
   for (const p of outros) { let r = NET.remotos.get(p.k); if (!r) { r = { p, a: null, novo: true, n: null, tag: null }; NET.remotos.set(p.k, r); } r.p = p; }
   for (const [k, r] of NET.remotos) if (!vistos.has(k)) { if (r.tag) r.tag.remove(); NET.remotos.delete(k); }
   const antes = new Map(npcs.map(n => [n, n.remoto])); npcs.forEach(n => n.remoto = null);
@@ -9931,9 +9956,6 @@ function netRecalcular() {
   });
   for (let i = npcs.length - 1; i >= 0; i--) { const n = npcs[i]; if (!n.convidado || n.remoto) continue; scene.remove(n.g); npcs.splice(i, 1); for (let k = GORROS.length - 1; k >= 0; k--) { let o = GORROS[k].preso; while (o && o !== n.g) o = o.parent; if (o) GORROS.splice(k, 1); } }
   npcs.forEach(n => { if (!n.remoto && antes.get(n)) { n.est = "voltando"; n.g.visible = true; if (n.modal) n.modal(!!n.look.bodyboard); } });
-  const dup = outros.find(p => p.id === NET.eu.id && (p.desde < NET.desde || (p.desde === NET.desde && p.k < NET.eu.k)));
-  if (dup && !NET.duplicado) { chatSistema(`⚠️ Já tem alguém como <b>${netEsc(NET.eu.nome)}</b> na sala. Troque de surfista no ⚙️ pra galera te ver!`); toast(`Já tem um ${NET.eu.nome} na sala!`, "#ffcc4d"); }
-  NET.duplicado = !!dup;
   atualizarPainelOnline();
 }
 
@@ -10311,9 +10333,9 @@ function atualizarPainelOnline() {
   bt.querySelector("span").textContent = "Copiar link da sala"; sai.hidden = false;
   vivoBotoes();
   const nomes = [`${netEsc(NET.eu.nome)} (você)${NET.host && NET.conectado ? ", sorteia as ondas" : ""}`].concat([...NET.remotos.values()].map(r => netEsc(r.p.nome) + (r.p.k === undefined ? "" : "")));
-  lista.innerHTML = `Na água: <b>${nomes.join(", ")}</b><br>Enter abre o chat.` + (NET.duplicado ? `<br><b style="color:#ffcc4d">⚠️ Já tem alguém como ${netEsc(NET.eu.nome)}: troque de surfista aqui em cima.</b>` : "");
+  lista.innerHTML = `Na água: <b>${nomes.join(", ")}</b><br>Enter abre o chat.` + (NET.duplicado ? `<br><b style="color:#ffcc4d">⚠️ Já tem alguém como ${netEsc(NET.eu.nome)}: escolha outro surfista.</b>` : "");
   const ocupados = new Set([...NET.remotos.values()].map(r => r.p.id));
-  document.querySelectorAll("#escolhaSurf button").forEach(b => { const eu = b.querySelector(".eu"); if (b.dataset.surf !== JOG.id) eu.textContent = ocupados.has(b.dataset.surf) ? "na sala" : ""; });
+  document.querySelectorAll("#escolhaSurf button").forEach(b => { const eu = b.querySelector(".eu"), tem = b.dataset.surf !== JOG.id && ocupados.has(b.dataset.surf); if (b.dataset.surf !== JOG.id) eu.textContent = tem ? "em uso" : ""; b.disabled = tem; });
 }
 $("btnSala").addEventListener("click", () => {
   if (!NET.sala) { const c = "panela-" + Math.random().toString(36).slice(2, 7); location.search = "?sala=" + c; return; }

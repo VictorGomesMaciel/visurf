@@ -268,6 +268,8 @@
       <div id="escolhaSurf" class="galera"></div>
       <div class="sec">Modalidade <small>cada um guarda a sua</small></div>
       <div class="horarios" id="modalidades"><button data-mod="surf">Surf<small>em pé</small></button><button data-mod="bodyboard">Bodyboard<small>deitado, com nadadeira</small></button></div>
+      <div id="secBase"><div class="sec">Base <small>qual pé vai na frente</small></div>
+      <div class="horarios" id="bases"><button data-base="regular">Regular<small>pé esquerdo na frente</small></button><button data-base="goofy">Goofy<small>pé direito na frente</small></button></div><p class="mDica" id="dicaBase"></p></div>
       <div class="sec">Prancha <small id="resumoPrancha"></small></div>
       <div class="jogar"><button id="btnOficina" class="simples"><svg class="ic" aria-hidden="true"><use href="#i-oficina"/></svg><span>Abrir a oficina de pranchas</span></button></div>
     </section>
@@ -4582,11 +4584,11 @@ function olharDaOnda(t) {
     else if (f === "batida" || f === "rasgada") { x = sf.x + D * 3.5; v = 0.2; }                                                     // em cima: onde vai cair
     else if (f === "cutback") { if (sf.cutVolta || sf.rebate) { x = sf.x + D * 7; v = 0.6; } else { x = Math.max(onda.bx * D, sf.x * D - 9) * D; v = 0.45; } }   // cutback: a espuma, depois o ombro
     face(x, clamp(v, 0.05, 0.98)); _oA.set(x, FA.y + 0.2, onda.z + FA.dz); face(sf.x, sf.v);
-    _oB.copy(P.peito).setY(P.peito.y + 0.25).applyQuaternion(surfista.quaternion).add(surfista.position); _oA.sub(_oB).normalize();
+    _oB.copy(P.peito).setY(P.peito.y + 0.25).applyQuaternion(surfista.quaternion); _oB.z *= LADO; _oA.sub(_oB.add(surfista.position)).normalize();
     if (OLHO.on <= 0) { OLHO.cab.copy(P.olhar).applyQuaternion(surfista.quaternion); OLHO.olho.copy(OLHO.cab); }
     OLHO.alvo.copy(_oA); OLHO.on = Math.min(1, OLHO.on + 3 * dt);
   }
-  OLHO.olho.lerp(OLHO.alvo, 1 - Math.exp(-26 * dt)).normalize(); OLHO.cab.lerp(OLHO.olho, 1 - Math.exp(-9 * dt)).normalize();        // olho rápido, cabeça depois
+  _oA.copy(OLHO.alvo).z *= LADO; OLHO.olho.lerp(_oA, 1 - Math.exp(-26 * dt)).normalize(); OLHO.cab.lerp(OLHO.olho, 1 - Math.exp(-9 * dt)).normalize();        // olho rápido, cabeça depois
   _oq.copy(surfista.quaternion).invert(); _oA.copy(OLHO.cab).applyQuaternion(_oq);
   _oB.copy(P.frente).applyAxisAngle(_yEq, P.torcao || 0); const an = _oA.angleTo(_oB), MAX = 1.3;                                      // pescoço tem limite: ~75° pra cada lado do peito
   if (an > MAX) _oA.lerp(_oB, 1 - MAX / an).normalize();
@@ -4620,11 +4622,11 @@ function calcularPose(t) {
   }
   if (kBm > 0.01) { const s = kBm * (1 - d) * (1 - tb);                     // bombeando: os braços sobem com a extensão e descem com a compressão
     sMaoF.y += s * lerp(-0.1, 0.2, exB); sMaoF.x += s * lerp(0.05, -0.14, exB); sMaoT.y += s * lerp(-0.08, 0.28, exB); sMaoT.x += s * lerp(-0.08, 0.1, exB); }
-  if (fd > 0.01) { sMaoF.y -= 0.16 * fd; sMaoF.x += 0.06 * fd; if (onda.dir < 0) sMaoT.lerp(_aux3.set(-0.34, 0.2, 0.5), 0.7 * fd); else sMaoT.lerp(_aux3.set(-0.72, 0.36, -0.3), 0.7 * fd); }   // mão de trás quase na água
+  if (fd > 0.01) { sMaoF.y -= 0.16 * fd; sMaoF.x += 0.06 * fd; if (PDIR() < 0) sMaoT.lerp(_aux3.set(-0.34, 0.2, 0.5), 0.7 * fd); else sMaoT.lerp(_aux3.set(-0.72, 0.36, -0.3), 0.7 * fd); }   // mão de trás quase na água
   sMaoT.lerp(V3(-0.02, 0.14, 0.27), pose.grab); sMaoF.lerp(V3(0.55, 1.15, 0.45), pose.grab);
   if (tb > 0.01) sMaoF.lerp(V3(0.78, 0.62, 0.42), tb * 0.75);           // no tubo: braço da frente aponta a saída, baixo   // grab: segura a borda da prancha no ar
   // CAVADA: a mão de trás desce e toca a água do lado da onda ("cotovelo na água")
-  if (pose.mao > 0.01) { const pm = pose.mao * 0.8; sMaoT.lerp(onda.dir < 0 ? V3(-0.08, 0.07, 0.5) : V3(-0.66, 0.24, -0.36), pm); sMaoF.lerp(V3(0.62, 0.95, onda.dir < 0 ? 0.1 : 0.5), pm * 0.6); }   // só uma "raspadinha" (antes ele ficava de mão no deck)
+  if (pose.mao > 0.01) { const pm = pose.mao * 0.8; sMaoT.lerp(PDIR() < 0 ? V3(-0.08, 0.07, 0.5) : V3(-0.66, 0.24, -0.36), pm); sMaoF.lerp(V3(0.62, 0.95, PDIR() < 0 ? 0.1 : 0.5), pm * 0.6); }   // só uma "raspadinha" (antes ele ficava de mão no deck)
   // deitado remando (cabeça para +x, de bruços): peito levemente erguido, pernas esticadas e juntas,
   // cabeça olhando pra FRENTE (pro bico da prancha) e braçada que entra lá na frente, puxa por baixo d'água e volta por cima
   // obs.: deitado de bruços, o ombro "F" fica do lado -z e o "T" do lado +z
@@ -4682,7 +4684,7 @@ function calcularPose(t) {
   }
   const ly = estado === "surfando" ? sf.layS || 0 : 0;
   if (ly > 0.01 && d < 0.5) {                                              // LAYBACK: o quadril cai pra dentro da curva, o tronco deita sobre a água e a mão de trás desliza na parede
-    const s = onda.dir;
+    const s = PDIR();
     P.pelvis.lerp(_aux3.set(-0.08, 0.56, 0.25 * s), ly); _aux3.set(-0.2, 0.58, 0.78 * s).normalize().multiplyScalar(COMP.coluna).add(P.pelvis); P.peito.lerp(_aux3, ly);
     P.maoT.lerp(_aux3.set(-0.5, 0.3, 1.02 * s), ly); P.maoF.lerp(_aux3.set(0.45, 1.12, 0.35 * s), ly);
   }
@@ -4912,7 +4914,14 @@ const espiralBB = (() => { const pts = []; for (let i = 0; i <= 260; i++) { cons
 if (BB) surfista.add(espiralBB);
 const _espA = V3(), _espB = V3();
 function braceleteBB(out) { return out.lerpVectors(WILL.ossos.upperarm_r.getWorldPosition(_espA), WILL.ossos.lowerarm_r.getWorldPosition(_espB), 0.66); }
+const _qReal = new THREE.Quaternion(), rigJog = { g: surfista };
 function aplicarPose(t) {
+  rigJog.O = WILL.ossos; rigJog.B = WILL.bindQ; soltarEspelho(rigJog); if (LADO > 0 || !WILL.ok) return poseRegular(t);
+  _qReal.copy(surfista.quaternion); virarQ(surfista.quaternion); virarQ(qRelPr);
+  poseRegular(t); virarQ(qRelPr); espelharRig(rigJog, _qReal);
+  const lp = surfista.userData.leash.geometry.attributes.position, tz = posM(WILL.ossos.foot_l); lp.setXYZ(0, tz.x, tz.y, tz.z); lp.setXYZ(1, (tz.x + FIS.rabetaX) / 2, 0.02, (tz.z + 0.05) / 2); lp.needsUpdate = true;
+}
+function poseRegular(t) {
   sf.bambo = Math.max(0, (sf.bambo || 0) * Math.exp(-1.9 * clamp(t - TR.t, 0, 0.05)) - 0.0008);
   if (BB) { calcularPoseBB(t); if (WILL.ok) { poseModelo(); return; } }
   else calcularPose(t); if (!BB && estado === "surfando" && pose.deitado < 0.3 && !(pose.voa > 0.1)) pernasVivas(); if (!BB) { olharDaOnda(t); inerciaCorpo(t); pesoNaTroca(t); }
@@ -5008,6 +5017,28 @@ const GALERA = [
     top: "lycra", manga: "curta", pelo: true, noel: true, corTop: 0xd0101c, corBaixo: 0xa80d16, corBaixo2: 0xa80d16, baixo: "bermuda", forma: "pranchinha", corPr: 0xfbf8f1,
     prancha: { forma: "pranchinha", pes: 6.2, quilhas: "tri", estampa: "faixas", cor1: "#fbfaf6", cor2: "#c8141e", corLogo: "#c8141e", logo: "HO HO HO!", img: null } },
 ];
+/* ===== BASE: regular (pé esquerdo na frente) ou goofy (pé direito). Cada um guarda a sua =====
+   A pose inteira é calculada como regular, dentro de um "mundo espelhado", e no fim o esqueleto é espelhado osso por osso:
+   troca esquerda e direita sem espelhar rosto, camisa nem número. PDIR() = lado da onda visto pelo corpo (-1 = de frente pra onda) */
+const chBase = id => "visurf3d-base-p-" + id, ehGoofy = id => localStorage.getItem(chBase(id)) === "goofy";
+let LADO = 1; const PDIR = () => onda.dir * LADO;
+const _yMeia = new THREE.Quaternion(0, 1, 0, 0), _esA = new THREE.Quaternion(), _esB = new THREE.Quaternion(), _esV = V3(), virarQ = q => { q.set(-q.x, -q.y, q.z, q.w); return q; };
+function listaEspelho(R) {
+  const L = [], usa = n => R.B[n] && (/_(l|r)$/.test(n) || /^(pelvis|spine_\d+|neck_\d+|Head|Bip01_[LR]Eye)$/.test(n)), tem = b => usa(b.name) || b.children.some(c => c.isBone && tem(c));
+  const outro = n => /_l$/.test(n) ? n.slice(0, -1) + "r" : /_r$/.test(n) ? n.slice(0, -1) + "l" : n === "Bip01_LEye" ? "Bip01_REye" : n === "Bip01_REye" ? "Bip01_LEye" : n;
+  (function desce(b, pai) { const i = L.length; L.push({ b, pai, usa: usa(b.name), q: new THREE.Quaternion(), novo: new THREE.Quaternion(), solto: new THREE.Quaternion(), inv: R.B[b.name] && R.B[b.name].clone().invert(), bind: R.B[b.name] });
+    for (const c of b.children) if (c.isBone && tem(c)) desce(c, i); })(R.O.pelvis, -1);
+  for (const e of L) e.par = L.find(x => x.b.name === outro(e.b.name)) || e; return L;
+}
+function soltarEspelho(R) { if (!R.g.userData.espOn) return; R.g.userData.espOn = false; for (const e of R.g.userData.esp) e.b.quaternion.copy(e.solto); }   // volta pra pose regular antes de calcular a próxima
+function espelharRig(R, qG) {                                // chamado com o grupo ainda no "mundo espelhado"; qG = a rotação de verdade
+  const U = R.g.userData; if (U.espDe !== R.O) { U.espDe = R.O; U.esp = listaEspelho(R); } const L = U.esp, pai = R.O.pelvis.parent;
+  R.g.worldToLocal(R.O.pelvis.getWorldPosition(_esV)); R.g.getWorldQuaternion(_esA).invert(); pai.getWorldQuaternion(_esB).premultiply(_esA);   // _esB: do grupo até o pai da bacia (não muda)
+  for (const e of L) { e.solto.copy(e.b.quaternion); e.q.copy(e.pai < 0 ? _esB : L[e.pai].q).multiply(e.b.quaternion); }
+  for (const e of L) { const p = e.par, cima = e.pai < 0 ? _esB : L[e.pai].novo;
+    if (e.usa) { virarQ(e.novo.copy(p.q).multiply(p.inv)).multiply(_yMeia).multiply(e.bind); e.b.quaternion.copy(_esA.copy(cima).invert()).multiply(e.novo); } else e.novo.copy(cima).multiply(e.b.quaternion); }
+  R.g.quaternion.copy(qG); R.g.updateMatrixWorld(true); _esV.z *= -1; R.g.localToWorld(_esV); R.O.pelvis.position.copy(pai.worldToLocal(_esV)); R.O.pelvis.updateMatrixWorld(true); U.espOn = true;
+}
 const JOG = GALERA.find(p => p.id === localStorage.getItem("visurf3d-surfista") && (EPOCA.natal || !p.noel)) || GALERA[0];   // o Noel só surfa no Natal
 if (BB && JOG.baixo === "biquini") Object.assign(JOG, { top: "lycra", manga: JOG.top === "lycra" ? JOG.manga : "curta", corTop: JOG.top === "lycra" ? JOG.corTop : 0x16181c, baixo: "bermuda", corBaixo: 0x16181c, corBaixo2: 0x16181c });   // deitado na espuma: lycra e bermuda por causa do atrito
 // cada um da galera tem a SUA prancha guardada (trocar de personagem troca a prancha);
@@ -5024,6 +5055,10 @@ const NPCS_GALERA = GALERA.filter(p => p !== JOG && !p.especial);          // na
 document.querySelectorAll("#modalidades button").forEach(b => { const eu = (b.dataset.mod === "bodyboard") === BB; b.classList.toggle("ativo", eu);
   b.addEventListener("click", () => { if (eu) return; localStorage.setItem(MOD_CH, b.dataset.mod); location.reload(); }); });
 if (BB) { const m = document.querySelector("#medidorAr svg"); m.querySelectorAll("path")[1].remove(); m.querySelectorAll("text")[1].remove(); m.querySelector("text").textContent = "volta inteira"; }
+function mostrarBase() { document.getElementById("secBase").hidden = BB; document.querySelectorAll("#bases button").forEach(b => b.classList.toggle("ativo", (b.dataset.base === "goofy") === (LADO < 0)));
+  document.getElementById("dicaBase").textContent = LADO < 0 ? "De frente pra onda na esquerda, de costas na direita." : "De frente pra onda na direita, de costas na esquerda."; }
+LADO = !BB && ehGoofy(JOG.id) ? -1 : 1; mostrarBase();
+document.querySelectorAll("#bases button").forEach(b => b.addEventListener("click", () => { localStorage.setItem(chBase(JOG.id), b.dataset.base); LADO = b.dataset.base === "goofy" ? -1 : 1; mostrarBase(); netAvisar(); }));
 function escolherSurfista(id) { localStorage.setItem("visurf3d-surfista", id); if (NET && NET.sala) sessionStorage.setItem("visurf3d-escolheu", NET.sala); location.reload(); }
 // textos do jogo falam do "Will": troca pelo nome (e pelo gênero) de quem está jogando
 const TXT_BB = [["pra ele ficar de pé e <b>dropar</b> (descer a onda)", "pra ele <b>dropar</b> (descer a onda), deitado mesmo"], ["para ele ficar de pé e <b>dropar</b> (descer a onda)", "para ele <b>dropar</b> (descer a onda), deitado mesmo"], ["pra ficar de pé", "pra dropar"], ["pra levantar", "pra dropar"], ["a prancha pivota na rabeta", "a prancha gira no quadril"], ["solta a rabeta", "solta a borda"]];
@@ -6393,7 +6428,7 @@ function atualizarSaida(dt) {
   const upC = _nAux.set(0, 1, 0).lerp(vN, 0.35).normalize().clone();
   surfista.position.set(sf.x, sf.y, sf.z).addScaledVector(vN, 0.06);
   orientarPrancha(vF.clone(), vN.clone(), inc, dt, 12); orientar(vF, upC, inc * 0.6, dt, 8); encaixarPrancha();
-  const ws = onda.dir < 0 ? 1 : -1; KP.on = Math.min(1, KP.on + 4 * dt); atualizarKP(dt, SAI.tipo === "crista" && !SAI.ar ? "subida" : "base", 0.8, ws);
+  const ws = PDIR() < 0 ? 1 : -1; KP.on = Math.min(1, KP.on + 4 * dt); atualizarKP(dt, SAI.tipo === "crista" && !SAI.ar ? "subida" : "base", 0.8, ws);
   eq.ent = { inc, lead: 0, tau: 0, ergue: 0, mu: SAI.tipo === "espuma" ? 0.16 : 0.05, espuma: SAI.tipo === "espuma" };
   pose.molaV += ((alvoMola - pose.mola) * 95 - pose.molaV * 10) * dt; pose.mola = clamp(pose.mola + pose.molaV * dt, -0.1, 1.1); pose.agacha = pose.mola;
   pose.inclina = lerp(pose.inclina, 0, 1 - Math.exp(-6 * dt)); pose.bomba = lerp(pose.bomba, 0, 1 - Math.exp(-8 * dt)); pose.mao = lerp(pose.mao, 0, 1 - Math.exp(-8 * dt)); pose.tubo = lerp(pose.tubo || 0, 0, 1 - Math.exp(-6 * dt));
@@ -6789,8 +6824,8 @@ function proximaOnda() {
     const w = fila.shift(); largarOnda(w); Object.assign(onda, w.o, { tVida: w.t }); textoOnda(); atualizarProxima();   // é a MESMA onda que vinha atrás, no mesmo lugar
   }
   const tit = !onda.total ? "🌊 Lá vem onda" : onda.nova ? `🌊 Série nova · ${onda.total} ondas` : maiorDaSerie(onda) ? "👑 A maior da série" : onda.n === onda.total ? "Última da série" : `Onda ${onda.n} de ${onda.total}`;
-  const lado = onda.aFrame ? "⬅ abre pros 2 lados ➡" : onda.dir > 0 ? "quebra pra\u00a0➡" : "quebra pra\u00a0⬅";
-  msg(`${tit}<small>${onda.tam ? onda.tam.nome + " · " : ""}${onda.tipo.nome} · ${onda.tipo.fixas ? "" : Math.round(onda.T) + " s · "}${lado}</small>`, 4.5);
+  const lado = onda.aFrame ? "⬅ abre pros 2 lados ➡" : onda.dir > 0 ? "quebra pra\u00a0➡" : "quebra pra\u00a0⬅", jeito = BB || onda.aFrame ? "" : PDIR() < 0 ? " · de frente pra onda" : " · de costas pra onda";
+  msg(`${tit}<small>${onda.tam ? onda.tam.nome + " · " : ""}${onda.tipo.nome} · ${onda.tipo.fixas ? "" : Math.round(onda.T) + " s · "}${lado}${jeito}</small>`, 4.5);
 }
 const DUCK_T = 1.25;
 function joelhinho() {
@@ -6976,7 +7011,7 @@ function rasgada() {
     if (tempo - r.t < 1.8 && r.phi > 0.6 && sf.sp > 0.6 * vt) {
       const valor = 0.8 + 0.6 * Math.min(sf.sp / vt, 1.3) + 0.5 * clamp((r.phi - 0.6) / 0.4, 0, 1) + (r.crava ? 0.35 : 0);
       const lay = r.lay > 6; sf.quer = "";
-      if (manobra(lay ? onda.dir < 0 ? "Layback!" : "Rasgada com a mão na água!" : r.crava ? "Rasgada cravada!" : "Rasgada!", valor + (lay ? 0.45 : 0), "#ffd27d", lay ? "layback" : "rasgada", [[nota01(sf.sp / vt, 0.6, 1.15), "entre mais rápido na curva"], [nota01(r.phi, 0.55, 1), "segure a seta até a borda entrar"], [nota01(r.v0 ?? 0.6, 0.4, 0.78), "comece mais alto na parede"]], { sub: lay ? "layback" : r.crava ? "carve" : "rasgada" })) {
+      if (manobra(lay ? PDIR() < 0 ? "Layback!" : "Rasgada com a mão na água!" : r.crava ? "Rasgada cravada!" : "Rasgada!", valor + (lay ? 0.45 : 0), "#ffd27d", lay ? "layback" : "rasgada", [[nota01(sf.sp / vt, 0.6, 1.15), "entre mais rápido na curva"], [nota01(r.phi, 0.55, 1), "segure a seta até a borda entrar"], [nota01(r.v0 ?? 0.6, 0.4, 0.78), "comece mais alto na parede"]], { sub: lay ? "layback" : r.crava ? "carve" : "rasgada" })) {
         splash(0.7, 0.2, 0.5);
       }
     }
@@ -7326,7 +7361,7 @@ function atualizarSurfista(dt) {
     }
     // CAVADA (vídeo "cotovelo na água"): comprime bem e a mão de trás toca a água do lado da onda
     pose.mao = lerp(pose.mao, (drive && sf.sp > 0.85 * vTrimOnda() && sf.w > 0.8) || (tec.freia && (sf.noTubo || sf.v < 0.8)) ? 1 : 0, 1 - Math.exp(-8 * dt));   // cavada ou freando: a mão de trás arrasta na parede
-    if (pose.mao > 0.6 && Math.random() < 0.7) { const m = surfista.localToWorld(V3(-0.2, 0.05, onda.dir < 0 ? 0.5 : -0.34)); emitir(m.x, m.y, m.z, -vF.x * 2, rnd(0.8, 2), rnd(-0.5, 0.5), 0.6); }
+    if (pose.mao > 0.6 && Math.random() < 0.7) { const m = surfista.localToWorld(V3(-0.2, 0.05, (PDIR() < 0 ? 0.5 : -0.34) * LADO)); emitir(m.x, m.y, m.z, -vF.x * 2, rnd(0.8, 2), rnd(-0.5, 0.5), 0.6); }
     // CUTBACK DE VERDADE: lá no ombro, longe da espuma, você continua a curva pra baixo e a prancha dá a volta até apontar pra espuma
     // (na direita: ← vai até a espuma, → traz de volta · na esquerda, o contrário). Subindo ninguém passa da vertical: ali é batida.
     if (!sf.costas && !sf.rebate && !sf.batida && !sf.spin) {
@@ -7619,7 +7654,7 @@ function atualizarSurfista(dt) {
     let ergue = 0;
     { _nAux.copy(vN).applyAxisAngle(vF, -rolPr * DIR * 0.8); const y0 = _nAux.y;
       if (y0 < 0.72) { const yP = _nAux.clone().applyAxisAngle(vF, 0.3).y, s = yP > y0 ? 1 : -1; ergue = s * Math.min(0.75, (0.72 - y0) * 1.3); } }
-    eq.ent = { inc: -rolPr * DIR * 0.75, lead, tau: 0.55 * lead, ergue, mu: (tec.freia ? 0.2 : 0) - (tec.bomba ? lerp(0.12, lerp(0.14, -0.1, pose.ext || 0), sf.bmbK || 0) : 0) - (sf.noTubo ? 0.06 : 0) + 0.1 * Math.min(1, Math.abs(sf.bordaIn)) * (sf.v < 0.5 ? 1 : -0.6), espuma: (sf.x - onda.bx) * onda.dir < 3 || sf.v < -0.05 };
+    eq.ent = { inc: -rolPr * DIR * 0.75 * LADO, lead: lead * LADO, tau: 0.55 * lead * LADO, ergue: ergue * LADO, mu: (tec.freia ? 0.2 : 0) - (tec.bomba ? lerp(0.12, lerp(0.14, -0.1, pose.ext || 0), sf.bmbK || 0) : 0) - (sf.noTubo ? 0.06 : 0) + 0.1 * Math.min(1, Math.abs(sf.bordaIn)) * (sf.v < 0.5 ? 1 : -0.6), espuma: (sf.x - onda.bx) * onda.dir < 3 || sf.v < -0.05 };
     // EFEITO MOLA: a força da curva dobra os joelhos; ao soltar, ele estende com um pequeno rebote.
     // Na bomba: comprime e estende no ritmo, empurrando a prancha.
     const curvaG = Math.abs(giroAnim) * clamp(sf.sp / 11, 0.3, 1.3);
@@ -7629,7 +7664,7 @@ function atualizarSurfista(dt) {
       sf.estica = sf.v < 0.65 && sf.sp > 3 ? clamp(-sf.comp * 3, 0, 1) : 0; }
     const sobLip = onda.quebrou && FA.c > 0.85 && (sf.x - onda.bx) * onda.dir < ZONA_TUBO + 4;
     { // FASE DA MANOBRA → pose-chave
-      const ws = onda.dir < 0 ? 1 : -1, wr = (sf.w || 0) * (Math.cos(sf.th) >= 0 ? 1 : -1);   // wr > 0: o bico está subindo
+      const ws = PDIR() < 0 ? 1 : -1, wr = (sf.w || 0) * (Math.cos(sf.th) >= 0 ? 1 : -1);   // wr > 0: o bico está subindo
       const bmb = (sf.bmbK || 0) > 0.3, virandoBaixo = !bmb && wr < -0.4 && sf.v > 0.6;
       if (sf.batida || virandoBaixo) KP.tSaida = 0.55; else KP.tSaida = Math.max(0, KP.tSaida - dt);
       let fase = "base", k = 0;
@@ -7659,7 +7694,7 @@ function atualizarSurfista(dt) {
         }
       } else sf.manTipo = null;
       KP.on = Math.min(1, KP.on + 4 * dt);
-      KP.agAlvo = atualizarKP(dt, fase, k, ws, lin);
+      if (lin) lin.dentro *= LADO; KP.agAlvo = atualizarKP(dt, fase, k, ws, lin);
     }
     let alvoMola = sf.noTubo ? (tec.bomba ? 0.92 : 1.02) + 0.2 * (sf.aperto || 0) : tec.freia ? 0.95 : sobLip ? 0.85 : KP.agAlvo + (curvaG * 0.18 + pose.mao * 0.15 + (sf.comp || 0)) * (1 - 0.85 * KP.kT);   // curva forte: desce o quadril (agacha fundo)   // no tubo: agachado fundo · debaixo do lip já vai abaixando   // base mais baixa: postura de atleta
     // LEQUE NA BORDA: na curva forte a borda de fora da rabeta corta a água e joga uma cortina de spray
@@ -7695,7 +7730,7 @@ function atualizarSurfista(dt) {
     pose.molaV += ((alvoMola - pose.mola) * lerp(95, 230, Math.max(KP.kT, kB)) - pose.molaV * lerp(8.5, 21, Math.max(KP.kT, kB))) * dt;
     pose.mola = clamp(pose.mola + pose.molaV * dt, -0.18, 1.1);
     pose.agacha = pose.mola;
-    pose.inclina = lerp(pose.inclina, -giroAnim * DIR, 1 - Math.exp(-6 * dt));
+    pose.inclina = lerp(pose.inclina, -giroAnim * DIR * LADO, 1 - Math.exp(-6 * dt));
     pose.bomba = lerp(pose.bomba, tec.bomba ? 1 : 0, 1 - Math.exp(-8 * dt));
     if (Math.abs(giroAnim) > 0.3 && sf.sp > 0.8 * vTrimOnda())
       for (let k = 0; k < 4; k++) emitir(sf.x - vF.x * 0.9, sf.y + 0.1, sf.z - vF.z * 0.9, -vF.x * 2, 2 + Math.random() * 3, 1.5, 1.2);
@@ -8719,7 +8754,7 @@ const solta = { on: false, v: V3(), w: V3(), p0: V3(), q0: new THREE.Quaternion(
 const _an = V3(), _tl = V3(), _tw = V3(), _alvoP = V3(), _qa = new THREE.Quaternion(), _qb2 = new THREE.Quaternion(), _ea = new THREE.Euler(), _pv = V3();
 function tornozeloMundo(out) {
   if (BB && WILL.ok && WILL.ossos.upperarm_r) return braceleteBB(out);
-  if (WILL.ok && WILL.ossos.foot_r) return WILL.ossos.foot_r.getWorldPosition(out);
+  if (WILL.ok && WILL.ossos.foot_r) return WILL.ossos[LADO < 0 ? "foot_l" : "foot_r"].getWorldPosition(out);
   return surfista.userData.corpo.tornozeloT.getWorldPosition(out);
 }
 function rabetaMundo(pg, out) { if (BB) return pg.localToWorld(out.copy(PLUG)); return pg.localToWorld(out.set(FIS.rabetaX, 0.04, 0.05).sub(solta.p0)); }
@@ -9291,7 +9326,7 @@ async function carregarNPCs() {
       const c = { ...PRANCHA_PADRAO, forma: L.forma, pes: FORMAS[L.forma].padrao, estampa: ["faixas", "degrade", "ondas", "faixas", "xadrez"][k % 5], cor1: inv ? cor : cl, cor2: inv ? cl : cor, corLogo: "#20242c", logo: "", img: null, leve: true };
       pr.geometry.dispose(); pr.geometry = geoPranchaCfg(c); pr.material = acabamentoPrancha(pr.material.clone(), c, c.pes * 0.3048, FORMAS[c.forma].W); pr.material.map = texturaPrancha(c); pr.material.vertexColors = temBordaPrancha(c); pr.material.color.set(0xffffff); pr.material.needsUpdate = true; n.L = FORMAS[L.forma].padrao * 0.3048; }
     };
-    n.bb = undefined; n.modal(!!L.bodyboard);
+    n.bb = undefined; n.modal(!!L.bodyboard); n.goofy = ehGoofy(L.id);
   };
   npcs.forEach((n, i) => MOD_NPC.vestir(n, NPCS_GALERA[i], rb && rb[NPCS_GALERA[i].id]));
   MOD_NPC.ok = true;
@@ -9316,7 +9351,7 @@ function poseNPCbb(n, dt) {                                 // quem está na ág
   for (const k of ["poloF", "poloT", "dedF", "dedT"]) (Q[k] ??= V3()).copy(_alvoN[k]); for (const k of ["flex", "lat", "torcao"]) Q[k] = lerp(Q[k] || 0, _alvoN[k], f);
   n.deit = 1; Q.base = 0; Q.vida = 0; poseRig(n.rig, Q, 1);
 }
-function poseNPCModelo(n, dt) {                             // mesmas poses do Will, montadas pro estado do NPC
+function poseNPCModelo(n, dt) { soltarEspelho(n.rig);                             // mesmas poses do Will, montadas pro estado do NPC
   if (n.bb && n.est !== "furando") return poseNPCbb(n, dt); if (n.bb) n.P.poloF = n.P.poloT = n.P.dedF = n.P.dedT = undefined;
   const A = _alvoN, t = tempo + n.fase, col = COMP.coluna;
   let deit = 1; n.P.base = lerp(n.P.base || 0, n.est === "surfando" ? 1 : 0, 1 - Math.exp(-6 * dt));
@@ -9328,11 +9363,11 @@ function poseNPCModelo(n, dt) {                             // mesmas poses do W
     A.peF.set(0.335, 0.05, 0.02); A.peT.set(-0.355, 0.05, 0.02);
     A.maoF.set(0.7 - ag * 0.12, 0.86 - ag * 0.22 + vida, 0.36 + ag * 0.1); A.maoT.set(-0.5 + ag * 0.22, 0.8 - ag * 0.4 - vida, 0.34 + ag * 0.16);
     A.dirPeF.set(0.35, 0, 1).normalize(); A.dirPeT.set(0.15, 0, 1).normalize(); A.olhar.set(0.85, -0.05 - ag * 0.1, 0.45).normalize();
-    const c = n.remoto ? 0 : n.cv || 0, m = Math.abs(c);          // na curva: quadril pra dentro, tronco e olhar na frente da prancha, mão de dentro perto da água e a outra equilibrando
+    const lb = n.goofy && !n.bb ? -1 : 1, c = n.remoto ? 0 : (n.cv || 0) * lb, m = Math.abs(c);          // na curva: quadril pra dentro, tronco e olhar na frente da prancha, mão de dentro perto da água e a outra equilibrando
     if (m > 0.02) { A.pelvis.z += 0.13 * c; A.pelvis.y -= 0.07 * m; A.peito.z += 0.3 * c; A.peito.y -= 0.05 * m; A.frente.set(0.12 - 0.6 * c, -0.05, 1).normalize(); A.olhar.set(0.85 - 0.45 * m, -0.05, 0.45 + 0.75 * c).normalize();
       if (c > 0) { A.maoF.z += 0.32 * c; A.maoF.y -= 0.34 * c; A.maoT.y += 0.3 * c; A.maoT.x -= 0.1 * c; } else { A.maoT.z -= 0.62 * m; A.maoT.y -= 0.2 * m; A.maoF.y += 0.28 * m; A.maoF.z -= 0.2 * m; } }
     if (n.cima && !n.remoto) { const u = n.cima, px = A.peito.x, py = A.peito.y, pz = A.peito.z;      // as pernas seguem a prancha, o tronco busca a vertical
-      A.pelvis.x += 0.12 * u.x; A.pelvis.z += 0.16 * u.z; A.peito.sub(A.pelvis).normalize(); A.peito.x += 0.75 * u.x; A.peito.z += 0.75 * u.z; A.peito.y = Math.max(A.peito.y, 0.25); A.peito.normalize().multiplyScalar(col).add(A.pelvis);
+      A.pelvis.x += 0.12 * u.x; A.pelvis.z += 0.16 * u.z * lb; A.peito.sub(A.pelvis).normalize(); A.peito.x += 0.75 * u.x; A.peito.z += 0.75 * u.z * lb; A.peito.y = Math.max(A.peito.y, 0.25); A.peito.normalize().multiplyScalar(col).add(A.pelvis);
       const dx = (A.peito.x - px) * 0.85, dy = (A.peito.y - py) * 0.85, dz = (A.peito.z - pz) * 0.85; for (const h of [A.maoF, A.maoT]) { h.x += dx; h.y += dy; h.z += dz; } }
     if (n.remoto && n.bk > 0.01) poseNoBico(A, n.bk, n.bd || 0, n.L, t);
     if (n.man === "aereo" && !n.remoto) { A.maoT.set(0.02, 0.16, 0.24); A.maoF.y += 0.35; }        // segura a borda no ar
@@ -9365,7 +9400,8 @@ function poseNPCModelo(n, dt) {                             // mesmas poses do W
   for (const k of PONTOS_BB) n.P[k].lerp(A[k], f);
   n.P.frente.normalize(); n.P.olhar.normalize(); n.P.dirPeF.normalize(); n.P.dirPeT.normalize();
   n.deit = lerp(n.deit, deit, f);
-  poseRig(n.rig, n.P, n.deit);
+  if (!n.goofy || n.bb) { poseRig(n.rig, n.P, n.deit); return; }
+  _qReal.copy(n.g.quaternion); virarQ(n.g.quaternion); poseRig(n.rig, n.P, n.deit); espelharRig(n.rig, _qReal);
 }
 
 /* ---- balões: papo no lineup, xingamento na rabeada e torcida ---- */
@@ -9991,7 +10027,7 @@ const netEsc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&l
 function netEnviar(ev, payload) { if (NET.conectado && NET.canal) NET.canal.send({ type: "broadcast", event: ev, payload }); }
 const netAtivo = () => !pausado && !configAberta && !telaAberta && !document.hidden && estado !== "menu";
 document.addEventListener("visibilitychange", () => netAvisar());   // aba escondida para de desenhar: outra pessoa assume as ondas
-function netPresenca() { return { k: NET.eu.k, id: NET.eu.id, nome: NET.eu.nome, desde: NET.desde, ativo: netAtivo(), bb: BB, pronto: !!NET.eu.pronto, ...(NET.eu.esc ? { esc: 1 } : {}) }; }
+function netPresenca() { return { k: NET.eu.k, id: NET.eu.id, nome: NET.eu.nome, desde: NET.desde, ativo: netAtivo(), bb: BB, ...(LADO < 0 ? { gf: 1 } : {}), pronto: !!NET.eu.pronto, ...(NET.eu.esc ? { esc: 1 } : {}) }; }
 
 async function conectarOnline() {
   if (!NET.sala) { atualizarPainelOnline(); return; }
@@ -10064,11 +10100,11 @@ function netRecalcular() {
   const antes = new Map(npcs.map(n => [n, n.remoto])); npcs.forEach(n => n.remoto = null);
   [...NET.remotos.values()].sort((a, b) => a.p.desde - b.p.desde).forEach(r => {
     const n = npcs.find(n => n.id === r.p.id && !n.remoto); r.n = n || null;
-    if (n) { n.remoto = r; if (antes.get(n) !== r) r.novo = true; if (n.modal) n.modal(!!r.p.bb); }
+    if (n) { n.remoto = r; if (antes.get(n) !== r) r.novo = true; if (n.modal) n.modal(!!r.p.bb); n.goofy = !!r.p.gf; }
     else if (GALERA.find(p => p.id === r.p.id)?.especial && !npcs.some(n => n.id === r.p.id)) chamarConvidado(r.p.id).catch(e => console.warn("Convidado não carregou:", e));
   });
   for (let i = npcs.length - 1; i >= 0; i--) { const n = npcs[i]; if (!n.convidado || n.remoto) continue; scene.remove(n.g); npcs.splice(i, 1); for (let k = GORROS.length - 1; k >= 0; k--) { let o = GORROS[k].preso; while (o && o !== n.g) o = o.parent; if (o) GORROS.splice(k, 1); } }
-  npcs.forEach(n => { if (!n.remoto && antes.get(n)) { n.est = "voltando"; n.g.visible = true; if (n.modal) n.modal(!!n.look.bodyboard); } });
+  npcs.forEach(n => { if (!n.remoto && antes.get(n)) { n.est = "voltando"; n.g.visible = true; if (n.modal) n.modal(!!n.look.bodyboard); n.goofy = ehGoofy(n.id); } });
   atualizarPainelOnline();
 }
 

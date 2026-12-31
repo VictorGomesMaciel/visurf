@@ -193,7 +193,7 @@
       $c("Não deu pra abrir o jogo. Tente de novo.", true);
       if (m) $c("Não deu pra abrir o jogo. Mande um print desta tela pro Vitão. Erro: " + m, true);                    // erro do próprio jogo: mostra qual foi
       else fetch("vendor/three/build/three.module.js", { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { $c("Os arquivos do jogo não chegaram inteiros. Confira a internet e tente de novo.", true); }); }, true);
-    setTimeout(function () { $c("A internet está lenta, mas o mar já vem... 🌊"); }, 15000); })();
+    setTimeout(function () { if (!document.querySelector("#carregando button")) $c("A internet está lenta, mas o mar já vem... 🌊"); }, 15000); })();
 </script>
 <div id="tuboFx"></div><div id="lavada"></div>
 <div class="hud">
@@ -284,7 +284,7 @@
     <section data-pag="mar" hidden>
       <h2>Mar</h2>
       <div class="sec">Tempo</div>
-      <div class="horarios grade3 ceus"><button data-h="tarde"><span>Sol</span></button><button data-h="dourado"><span>Fim de tarde</span></button><button data-h="entardecer"><span>Pôr do sol</span></button><button data-h="roxo"><span>Pôr do sol roxo</span></button><button data-h="amanhecer"><span>Amanhecer</span></button><button data-h="nublado"><span>Nublado</span></button><button data-h="chuva"><span>Chuva</span></button><button data-h="solChuva"><span>Sol com chuva</span></button><button data-h="aleatorio"><span>Sortear</span></button></div>
+      <div class="horarios grade3 ceus"><button data-h="virada" id="btnVirada" style="grid-column:1/-1" hidden><span>Noite da virada</span></button><button data-h="tarde"><span>Sol</span></button><button data-h="dourado"><span>Fim de tarde</span></button><button data-h="entardecer"><span>Pôr do sol</span></button><button data-h="roxo"><span>Pôr do sol roxo</span></button><button data-h="amanhecer"><span>Amanhecer</span></button><button data-h="nublado"><span>Nublado</span></button><button data-h="chuva"><span>Chuva</span></button><button data-h="solChuva"><span>Sol com chuva</span></button><button data-h="aleatorio"><span>Sortear</span></button></div>
       <div class="sec">Tamanho das ondas</div>
       <div class="horarios mares grade4"><button data-mar="pequeno"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V43.75C40 43.1 52 35 78 35 c12.6 0 16.6 3.9 13.95 7.15 C88 40.2 80 42.8 84 45.05 96 46 110 46 120 46V48z"/></svg>Pequenas<small>0,5 a 1 m</small></button><button data-mar="medio"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V40.5C40 39.2 52 22 78 22 c15.2 0 19.2 7.8 15.9 14.3 C88 32.4 80 37.6 84 43.1 96 46 110 46 120 46V48z"/></svg>Médias<small>1,5 a 2,5 m</small></button><button data-mar="grande"><svg viewBox="0 0 120 48" preserveAspectRatio="none"><path d="M0 48V36C40 33.8 52 4 78 4 c18.8 0 22.8 13.2 18.6 24.200000000000003 C88 21.6 80 30.4 84 40.4 96 46 110 46 120 46V48z"/></svg>Ondonas<small>3 a 5 m</small></button><button data-mar="aleatorio">Sortear<small>cada série</small></button></div>
       <div class="sec">Tipo de onda</div>
@@ -548,7 +548,12 @@ function ligarTecnica(k, v) {
 /* =================== céu, sol, luz e horário =================== */
 const SOL = V3();
 // CLIMAS: cada um muda céu, neblina, luz, cor do mar, nuvens (quantidade e "teto"), chuva, arco-íris, vento e brilho do sol
+// ÉPOCA DO ANO: o Natal (1 a 26 de dezembro) e a virada (27 de dezembro a 6 de janeiro) entram e saem sozinhos
+const EPOCA = (() => { const d = new Date(), m = d.getMonth() + 1, x = d.getDate(), y = d.getFullYear(); return { natal: m === 12 && x <= 26, ano: m === 12 && x > 26 || m === 1 && x <= 6, novo: m === 12 ? y + 1 : y }; })();
 const HORARIOS = {
+  virada: { nome: "Noite da virada", elev: 33, azim: 214, turb: 2, ray: 1, mie: 0.002, exp: 0.78, fog: 0x141d36, fogD: 0.0005, sol: 0xbfd0ff, solI: 1.5, hemiC: 0x8fa4dc, hemiS: 0x4a4038, hemiI: 1.05,
+    ceuH: 0x2a3560, ceuZ: 0x0a1230, solCor: 0xc4d4ff, fundo: 0x062430, raso: 0x135560, sss: 0x3f9fa8, noite: 1, env: 0.8, nuvem: 0x3a4468, quente: 0,
+    nuvens: 0.3, teto: 0, chuva: 0, arco: 0, vento: 0.15, brilho: 0.38, sat: 1.12, roxo: 1, virada: 1 },
   tarde: { nome: "☀️ Sol", foto: 1, elev: 26, azim: 205, turb: 2.2, ray: 3.0, mie: 0.0025, exp: 0.62, fog: 0xb4cee2, fogD: 0.0005, sol: 0xffe2bd, solI: 2.2, hemiC: 0xd6e9ff, hemiS: 0x6f6146, hemiI: 0.75,
     ceuH: 0xc9dbe6, ceuZ: 0x6f9fd0, solCor: 0xfff1d2, fundo: 0x0c4a4c, raso: 0x2aa491, sss: 0x63f2cf, noite: 0, env: 0.8, nuvem: 0xffffff, quente: 0,
     nuvens: 0.35, teto: 0, chuva: 0, arco: 0, vento: 0.25, brilho: 1, sat: 1.12 },
@@ -575,14 +580,14 @@ const HORARIOS = {
     nuvens: 0.45, teto: 0, chuva: 0, arco: 0, vento: 0.12, brilho: 1, sat: 1.1 },
 };
 /* O MAR DE HOJE: fundo, swell, vento e maré escolhidos no menu. A física de cada onda (ondas.js) sai daqui */
-const TERRAL = { tarde: 0.6, dourado: 0.6, entardecer: 0.5, roxo: 0.5, amanhecer: 1, nublado: 0.1, solChuva: -0.3, chuva: -0.7 };   // o vento de cada tempo: 1 = terral liso · negativo = maral
+const TERRAL = { virada: 0.7, tarde: 0.6, dourado: 0.6, entardecer: 0.5, roxo: 0.5, amanhecer: 1, nublado: 0.1, solChuva: -0.3, chuva: -0.7 };   // o vento de cada tempo: 1 = terral liso · negativo = maral
 const terral = () => VENTOS[MAR.vento] ? VENTOS[MAR.vento].t : TERRAL[horario] ?? 0.5;
 const VENTOS = { clima: null, terral: { t: 1, v: 0.3 }, liso: { t: 0.2, v: 0.04 }, maral: { t: -0.9, v: 0.75 } };   // t: 1 = terral · -1 = maral   v: força
 const guardado = (k, L, pad) => { const v = localStorage.getItem(k); return Object.hasOwn(L, v) ? v : pad; };
 const MAR = { pico: guardado("visurf3d-pico", OCEANO.PICOS, "santos"), swell: guardado("visurf3d-swell", { ...OCEANO.SWELLS, aleatorio: 1 }, "medio"), vento: guardado("visurf3d-vento", VENTOS, "clima"), mare: guardado("visurf3d-mare", OCEANO.MARES, "meia"),
   get P() { return OCEANO.PICOS[this.pico]; }, get h() { return OCEANO.MARES[this.mare]; } };
 let marBase = 1; let horario = "tarde", climaAtual = HORARIOS.tarde, escolhaClima = "aleatorio";
-const sortearClima = (rnd01 = Math.random) => { const r = rnd01(); if (r < 0.22) return "dourado"; if (r < 0.42) return "roxo"; const k = Object.keys(HORARIOS); return k[Math.floor(rnd01() * k.length)]; };   // o fim de tarde dourado sai mais vezes
+const sortearClima = (rnd01 = Math.random) => { if (EPOCA.ano && rnd01() < 0.5) return "virada"; const r = rnd01(); if (r < 0.22) return "dourado"; if (r < 0.42) return "roxo"; const k = Object.keys(HORARIOS).filter(n => n !== "virada"); return k[Math.floor(rnd01() * k.length)]; };   // o fim de tarde dourado sai mais vezes
 const ceuCena = new Sky(); ceuCena.scale.setScalar(30000); scene.add(ceuCena);
 ceuCena.material.uniforms.uFoto = { value: 1 }; ceuCena.material.uniforms.uPoente = { value: 0 }; ceuCena.material.uniforms.uPoeC = { value: new THREE.Color() }; ceuCena.material.uniforms.uTeto = { value: 1e5 }; ceuCena.material.uniforms.uAzul = { value: 0 };
 ceuCena.material.fragmentShader = "uniform float uFoto; uniform float uAzul; uniform float uTeto; uniform float uPoente; uniform vec3 uPoeC;\n" + ceuCena.material.fragmentShader.replace(/gl_FragColor\s*=\s*vec4\(\s*([a-zA-Z]+)\s*,\s*1\.0\s*\)\s*;/, (m, v) => `{ vec3 cS = ${v}; float lS = dot(cS, vec3(0.3, 0.55, 0.15)), hS = clamp(normalize(vWorldPosition - cameraPosition).y * 2.2, 0.0, 1.0);
@@ -596,14 +601,24 @@ ceuEnv.material.fragmentShader = ceuEnv.material.fragmentShader.replace(/gl_Frag
 const cenaCeu = new THREE.Scene(); cenaCeu.add(ceuEnv);
 // PÔR DO SOL ROXO DE SANTOS: laranja no horizonte, faixa clarinha, riscos de nuvem cor-de-rosa e violeta fechando em cima
 const matRoxo = new THREE.ShaderMaterial({
-  uniforms: { uSol: { value: new THREE.Vector3() } }, side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { uSol: { value: new THREE.Vector3() }, uVirada: { value: 0 } }, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
-  fragmentShader: `varying vec3 vD; uniform vec3 uSol;
+  fragmentShader: `varying vec3 vD; uniform vec3 uSol; uniform float uVirada;
     float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float ru(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
     float fb(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * ru(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; } return s; }
     void main(){
-      vec3 d = normalize(vD); float y = max(d.y, 0.0), s = max(dot(normalize(d.xz + 1e-5), normalize(uSol.xz)), -1.0) * 0.5 + 0.5;
+      vec3 d = normalize(vD);
+      if (uVirada > 0.5) {                                   // NOITE DA VIRADA: azul profundo, clarão da cidade no horizonte, estrelas e lua
+        float yn = max(d.y, 0.0); vec3 cn = mix(vec3(0.05, 0.075, 0.17), vec3(0.008, 0.014, 0.05), smoothstep(0.0, 0.55, yn));
+        cn += vec3(0.2, 0.11, 0.05) * exp(-yn * 11.0) * smoothstep(-0.25, 0.7, d.z);
+        vec3 a = d * 130.0, i = floor(a), fr = fract(a) - 0.5; float h = fract(sin(dot(i, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+        cn += vec3(0.85, 0.92, 1.0) * step(0.982, h) * smoothstep(0.3, 0.04, length(fr)) * smoothstep(0.04, 0.3, yn) * (0.3 + 60.0 * (h - 0.982));
+        vec2 qn = d.xz / (yn + 0.2); float nn = smoothstep(0.5, 0.85, fb(qn * vec2(1.1, 2.4) + 3.0)) * smoothstep(0.03, 0.2, yn); cn = mix(cn, vec3(0.06, 0.075, 0.14), nn * 0.6);
+        float lu = max(dot(d, normalize(uSol)), 0.0); cn += vec3(0.4, 0.5, 0.75) * (pow(lu, 40.0) * 0.1 + pow(lu, 700.0) * 0.35);
+        vec3 e1 = normalize(cross(normalize(uSol), vec3(0.0, 1.0, 0.0))); float mancha = fb(vec2(dot(d, e1), d.y) * 130.0); cn = mix(cn, vec3(0.95, 0.96, 1.0) * (1.9 - 1.0 * mancha), smoothstep(0.99955, 0.99965, lu));
+        gl_FragColor = vec4(cn, 1.0); return; }
+      float y = max(d.y, 0.0), s = max(dot(normalize(d.xz + 1e-5), normalize(uSol.xz)), -1.0) * 0.5 + 0.5;
       vec3 hor = mix(vec3(0.78, 0.36, 0.42), vec3(1.0, 0.42, 0.13), smoothstep(0.35, 1.0, s));
       vec3 c = mix(hor, mix(vec3(0.8, 0.42, 0.56), vec3(0.95, 0.62, 0.45), s), smoothstep(0.0, 0.09, y));
       c = mix(c, vec3(0.62, 0.34, 0.68), smoothstep(0.07, 0.24, y));
@@ -740,6 +755,7 @@ const luzSol = new THREE.DirectionalLight(0xffe2bd, 2.6); scene.add(luzSol); sce
 const luzHemi = new THREE.HemisphereLight(0xd6e9ff, 0x6f6146, 0.8); scene.add(luzHemi);
 const U_NOITE = { value: 0 };                         // acende janelas, navios e postes no pôr do sol
 const U_COPA = { value: 0 };                          // vento nas copas das árvores
+const U_FOGO_P = { value: [V3(0, 1, 0), V3(0, 1, 0), V3(0, 1, 0)] }, U_FOGO_C = { value: [V3(), V3(), V3()] };   // os três últimos fogos da virada: onde estouraram e a cor (a água reflete)
 const materiaisAgua = [], nuvens = [], aoMudarHorario = [];
 /* 17) LUZ DO CENÁRIO E DA PELE: a luz que faltava. gente = o mar iluminado devolve luz por baixo, e o sol por trás acende o contorno (e avermelha a pele fina);
    predio = o céu alcança menos o pé do prédio e a rua estreita, então a fachada ganha volume; copa = a folha deixa passar o sol */
@@ -790,7 +806,7 @@ function aplicarHorario(nome) {
     const u = s.material.uniforms;
     u.turbidity.value = h.turb; u.rayleigh.value = h.ray; u.mieCoefficient.value = h.mie; u.mieDirectionalG.value = h.mieG ?? 0.87; u.sunPosition.value.copy(SOL);
   }
-  matRoxo.uniforms.uSol.value.copy(SOL); ceuRoxo.visible = ceuRoxoEnv.visible = !!h.roxo; ceuCena.visible = ceuEnv.visible = !h.roxo;
+  matRoxo.uniforms.uSol.value.copy(SOL); matRoxo.uniforms.uVirada.value = h.virada || 0; ceuRoxo.visible = ceuRoxoEnv.visible = !!h.roxo; ceuCena.visible = ceuEnv.visible = !h.roxo;
   const pedeVol = TEC.on[15] && !h.roxo && h.teto < 0.5, vol = pedeVol && NUVENS.tem(nome); if (pedeVol && !vol) NUVENS.pedir(nome, h); else NUVENS.largar();   // voltou pro clima de antes no meio da conta: larga, senão a nuvem de um clima entra no céu do outro
   matNuvem.uniforms.uVol.value = vol ? 1 : 0; ceuCena.material.uniforms.uAzul.value = vol && h.foto ? 1 : 0;
   const comCeuFoto = !vol && !!h.foto && !!matFoto.uniforms.uT.value; ceuFoto.visible = comCeuFoto; if (comCeuFoto) { ceuCena.visible = false; matFoto.uniforms.uSol.value.copy(SOL); matFoto.uniforms.uH.value.set(h.ceuH); }
@@ -812,7 +828,7 @@ function aplicarHorario(nome) {
   for (const n of nuvens) { n.material.color.set(h.nuvem); n.visible = !comCeuFoto && !comNuvemFoto && n.userData.ordem < h.nuvens; n.material.opacity = n.userData.op * (0.55 + 0.45 * h.nuvens); }
   U_NOITE.value = h.noite; grade.uniforms.uQuente.value = h.quente; grade.uniforms.uSat.value = h.sat;
   { const k = clamp((h.exp - 0.45) / 0.17, 0, 1) * (1 - 0.6 * h.noite); grade.uniforms.uCurva.value = 0.38 * k; ceuCena.material.uniforms.uFoto.value = k; }   // tempo escuro já é escuro: a curva só entra com sol
-  { const poente = h.quente > 0.5 || h.roxo, fechado = h.teto > 0.8; grade.uniforms.uTom12.value.set(fechado ? 0.35 : poente ? 0.7 : 1, fechado ? 0.35 : 1, fechado ? 0.7 : h.noite > 0.5 ? 0.6 : 1); }
+  { const poente = h.quente > 0.5 || h.roxo && !h.virada, fechado = h.teto > 0.8; grade.uniforms.uTom12.value.set(fechado ? 0.35 : poente ? 0.7 : 1, fechado ? 0.35 : 1, fechado ? 0.7 : h.noite > 0.5 ? 0.6 : 1); }
   bloom.strength = h.noite ? 0.55 : 0.32; bloom.threshold = h.noite ? 0.75 : 0.9;
   aoMudarHorario.forEach(f => f(h));
   document.querySelectorAll(".horarios button[data-h]").forEach(b => b.classList.toggle("ativo", b.dataset.h === escolhaClima));
@@ -1158,7 +1174,7 @@ const FRAG_AGUA = `
   ${GLSL_ONDAS}
   ${GLSL_RENDA}
   uniform float uChuva; uniform float uVento; uniform float uBrilho; uniform float uClaro;
-  uniform vec3 uFundo; uniform vec3 uRaso; uniform vec3 uSSS; uniform vec3 uCeuZ; uniform vec3 uCeuH; uniform vec3 uSolCor;
+  uniform vec3 uFundo; uniform vec3 uRaso; uniform vec3 uSSS; uniform vec3 uCeuZ; uniform vec3 uCeuH; uniform vec3 uSolCor; uniform vec3 uFogoP[3]; uniform vec3 uFogoC[3];
   varying vec3 vWPos; varying vec3 vWN; varying vec3 vDados; varying vec2 vUv; varying float vAlt;
   ${OCEANO.GLSL_FUNDO}
   #include <fog_pars_fragment>
@@ -1251,6 +1267,7 @@ const FRAG_AGUA = `
     vec3 Rs = reflect(-V, normalize(mix(N, vec3(0.0, 1.0, 0.0), 0.65))); float ry = max(Rs.y, 0.0);   // pro reflexo da onda vale a água "alisada": sem retalhos
     R.y = (R.y < 0.0 ? -R.y * 0.25 : R.y) + 1.1 * sg * (1.0 - R.y * R.y); R = normalize(R);           // raio que desce bate em outra ondinha: vale o céu baixo
     vec3 refl = ceu(R, 0.6 + 9.0 * sg) + uSolCor * pow(max(dot(R, L), 0.0), 6.0) * 0.08 * uBrilho;   // halo do sol espalhado na água
+    for (int i = 0; i < 3; i++) { if (uFogoC[i].x + uFogoC[i].y + uFogoC[i].z > 0.003) { vec3 Lf = normalize(uFogoP[i] - vWPos); float c0 = max(dot(normalize(vec3(R.x, R.y * 0.75, R.z)), normalize(vec3(Lf.x, Lf.y * 0.75, Lf.z))), 0.0); refl += uFogoC[i] * (pow(c0, 26.0) * 0.55 + pow(c0, 5.0) * 0.06); } }   // fogos da virada
     if (uT5 > 0.5) {                                         // 5) prédios, morros e navios espelhados (premultiplicado: onde não tem nada continua o céu)
       vec3 rc = R; if (R.z > 0.02 && vWPos.z < 150.0) rc = vWPos + R * ((262.0 - vWPos.z) / R.z) - uCenC;
       vec4 ct = textureLod(uCenT, vec3(-rc.x, rc.y, rc.z), 0.8 + 11.0 * sg); refl = refl * (1.0 - ct.a) + ct.rgb * 0.92;
@@ -1469,7 +1486,7 @@ function materialAgua(ehOnda) {
       uTempo: { value: 0 }, uSol: { value: V3(0, 1, 0) }, uNormal: { value: null }, uManchas: { value: null }, uEspuma: { value: null }, uCampo: { value: null },
       uChuva: { value: 0 }, uVento: { value: 0.25 }, uBrilho: { value: 1 }, uMarAmp: U_MAR_AMP, uClaro: { value: 0 },
       uFundo: { value: new THREE.Color() }, uRaso: { value: new THREE.Color() }, uSSS: { value: new THREE.Color() },
-      uCeuT: { value: null }, uCeuK: { value: 1 }, uCeuZ: { value: new THREE.Color() }, uCeuH: { value: new THREE.Color() }, uSolCor: { value: new THREE.Color() },
+      uCeuT: { value: null }, uCeuK: { value: 1 }, uCeuZ: { value: new THREE.Color() }, uCeuH: { value: new THREE.Color() }, uSolCor: { value: new THREE.Color() }, uFogoP: U_FOGO_P, uFogoC: U_FOGO_C,
     }]),
     vertexShader: VERT_AGUA, fragmentShader: FRAG_AGUA, fog: true, transparent: cristal,
     side: ehOnda ? THREE.DoubleSide : THREE.FrontSide, defines: ehOnda ? { ONDA: "" } : {},
@@ -3049,7 +3066,7 @@ const barcos = [];
 const areiaY = z => (z - 160) * 0.025;
 let tVida = 0;                                            // relógio próprio da praia (o do jogo é criado depois)
 const PELES = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524, 0xffdbac, 0xd9a07a];
-const ROUPAS = [0xe63946, 0x1d3557, 0xf1c40f, 0x2a9d8f, 0xffffff, 0x111111, 0xff7f50, 0x8e44ad, 0x3a86ff, 0xff006e];
+const ROUPAS = EPOCA.ano ? [0xffffff, 0xffffff, 0xf7f4ea, 0xffffff, 0xf4f1e6, 0xeef2f6, 0xf0dca0, 0xcfe3f2] : [0xe63946, 0x1d3557, 0xf1c40f, 0x2a9d8f, 0xffffff, 0x111111, 0xff7f50, 0x8e44ad, 0x3a86ff, 0xff006e];
 const xPraia = () => rnd() < 0.45 ? rnd(-230, 100) : rnd(-760, 105);                 // mais movimento perto do pico
 const pessoas = [], RODAS = [];
 // quem está em pé fica em rodinhas de conversa ou olhando o mar; quem senta fica virado pra água
@@ -3262,7 +3279,7 @@ const GENTE = (() => {
   const L = [], volta = new THREE.CatmullRomCurve3([[171.5, 236], [171.5, 175], [171.5, 118], [180, 103], [185.4, 85], [178, 67], [160, 59.6], [142, 67], [134.6, 85], [140, 103], [148.5, 118], [148.5, 175], [148.5, 236], [160, 242]].map(([x, z]) => V3(x, 0, z)), true, "centripetal");
   const compr = volta.getLength(), cor = a => a[Math.floor(rnd(0, a.length))];
   const VEL = { corre: [2.7, 3.8], anda: [1.1, 1.5], skate: [3.2, 5], bike: [4.2, 6.2] };
-  const novo = (modo, onde) => { const v = VEL[modo]; L.push({ modo, onde, v: rnd(v[0], v[1]), dir: rnd() < 0.5 ? 1 : -1, s: rnd(0, onde === "volta" ? compr : 900), fase: rnd(0, 6.28), lado: rnd(-1, 1), esc: rnd(0.92, 1.06), pele: cor(PELES), camisa: cor(ROUPAS), calca: cor([0x15181c, 0x24344d, 0x3b3f45, 0x5c6b4a, 0x8a2f3a, 0x1f1f1f]), cabelo: cor([0x15100c, 0x2b1b10, 0x4a2f1a, 0x0c0c0c, 0x7a5a34]), veic: cor([0xd62828, 0x1d6fb8, 0x111111, 0xf2c14e, 0x2a9d8f, 0xf4f4f4]) }); };
+  const novo = (modo, onde) => { const v = VEL[modo]; L.push({ modo, onde, v: rnd(v[0], v[1]), dir: rnd() < 0.5 ? 1 : -1, s: rnd(0, onde === "volta" ? compr : 900), fase: rnd(0, 6.28), lado: rnd(-1, 1), esc: rnd(0.92, 1.06), pele: cor(PELES), camisa: cor(ROUPAS), calca: cor(EPOCA.ano ? [0xf4f2ea, 0xffffff, 0xe9e4d6, 0xc9b28a, 0x8fb0cc] : [0x15181c, 0x24344d, 0x3b3f45, 0x5c6b4a, 0x8a2f3a, 0x1f1f1f]), cabelo: cor([0x15100c, 0x2b1b10, 0x4a2f1a, 0x0c0c0c, 0x7a5a34]), veic: cor([0xd62828, 0x1d6fb8, 0x111111, 0xf2c14e, 0x2a9d8f, 0xf4f4f4]) }); };
   for (let i = 0; i < 9; i++) novo("corre", "volta"); for (let i = 0; i < 8; i++) novo("anda", "volta"); for (let i = 0; i < 7; i++) novo("skate", "volta"); for (let i = 0; i < 6; i++) novo("bike", "volta");
   for (let i = 0; i < 12; i++) novo("corre", "calcadao"); for (let i = 0; i < 12; i++) novo("anda", "calcadao"); for (let i = 0; i < 5; i++) novo("skate", "calcadao"); for (let i = 0; i < 14; i++) novo("bike", "ciclovia");
   const N = L.length, B = L.filter(p => p.modo === "bike"), K = L.filter(p => p.modo === "skate"); B.forEach((p, i) => p.iv = i); K.forEach((p, i) => p.iv = i);
@@ -3342,9 +3359,9 @@ const GENTE = (() => {
   return { L, atualizar };
 })();
 /* NATAL: o Papai Noel cruza o céu da praia de trenó, com oito renas galopando, sininhos e um rastro de brilho.
-   Só aparece na época (de 1º de dezembro a 6 de janeiro). */
+   Só aparece na época (de 1º a 26 de dezembro). */
 const NATAL = (() => {
-  const hoje = new Date(), epoca = hoje.getMonth() === 11 || (hoje.getMonth() === 0 && hoje.getDate() <= 6);
+  const epoca = EPOCA.natal; if (!epoca) return { epoca, atualizar() {} };          // fora do Natal não monta nada
   // junta várias peças coloridas numa geometria só (leve pra placa de vídeo)
   const junta = pecas => {
     const pos = [], nor = [], col = [], c = new THREE.Color();
@@ -3422,8 +3439,83 @@ const NATAL = (() => {
   }
   N.atualizar = atualizar; return N;
 })();
+/* O RÉVEILLON: fogos na orla e em balsas no mar, "FELIZ <ano>" aceso na areia e contagem regressiva na meia-noite de verdade.
+   Só aparece na época (de 27 de dezembro a 6 de janeiro). */
+const REVEILLON = (() => {
+  if (!EPOCA.ano) return { ativa: false, atualizar() {} };
+  $("btnVirada").hidden = false;
+  const N = { ativa: true, t: 0, prox: 1.5, avisou: false, final: 0, antes: null, relogio: () => Date.now(), soltar, L: [] };
+  const NP = matchMedia("(pointer: coarse)").matches ? 110 : 200, RAS = 7, NF = 12;
+  const g = new THREE.BufferGeometry(); { const p = [], x = [];
+    for (let i = 0; i < NP; i++) { const z = 1 - 2 * (i + 0.5) / NP, a = i * 2.39996, q = Math.sqrt(1 - z * z), v = rnd(0.9, 1.04), al = rnd(); for (let k = 0; k < RAS; k++) { p.push(Math.cos(a) * q * v, z * v, Math.sin(a) * q * v); x.push(k / RAS, al, i % 2); } }
+    g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("aX", new THREE.Float32BufferAttribute(x, 3)); }
+  // tipo: 0 = peônia (bola) · 1 = chorão dourado · 2 = anel · 3 = duas cores, uma bola dentro da outra · 4 = foguete subindo
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    uniforms: { uO: { value: V3() }, uT: { value: 0 }, uR: { value: 30 }, uTipo: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uVida: { value: 2.4 }, uGira: { value: new THREE.Matrix3() }, uForca: { value: 1 }, uEsc: { value: 600 } },
+    vertexShader: `attribute vec3 aX; uniform vec3 uO, uA, uB; uniform float uT, uR, uTipo, uVida, uForca, uEsc; uniform mat3 uGira; varying vec3 vC;
+      void main(){ vec3 p; float b;
+        if (uTipo > 3.5) { float l = aX.y; p = uO + vec3(position.x * l * 0.7, -l * 13.0, position.z * l * 0.7); b = (1.0 - l) * step(aX.x, 0.2) * 0.3; vC = vec3(1.0, 0.72, 0.36) * b * 1.6; }
+        else {
+          float cho = step(0.5, uTipo) * step(uTipo, 1.5), t = max(uT - aX.x * mix(0.26, 0.75, cho), 0.0), vida = uVida * (0.72 + 0.28 * aX.y), f = uT / vida; vec3 d = position; float dentro = 0.0;
+          if (uTipo > 1.5 && uTipo < 2.5) d = uGira * normalize(vec3(d.x, d.y * 0.06, d.z)); if (uTipo > 2.5) { dentro = aX.z; d *= mix(1.0, 0.5, dentro); }
+          p = uO + d * uR * (1.0 - exp(-2.1 * t)); p.y -= mix(2.6, 5.2, cho) * t * t * 0.5;
+          b = (1.0 - smoothstep(0.5, 1.0, f)) * pow(1.0 - aX.x, 1.6) * mix(1.0, 0.45 + 0.55 * sin(uT * 38.0 + aX.y * 90.0), smoothstep(0.45, 0.8, f));
+          vC = mix(vec3(1.0, 0.96, 0.88) * 1.6, mix(uA, uB, uTipo > 2.5 ? dentro : aX.z * 0.35), smoothstep(0.0, 0.16, f)) * b * 2.6; }
+        vec4 mv = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = b < 0.004 ? 0.0 : clamp(uEsc * (0.95 - 0.5 * aX.x) / max(-mv.z, 1.0), 1.4, 16.0); vC *= uForca; if (b < 0.004) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }`,
+    fragmentShader: `varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(1.0, 0.0, d); gl_FragColor = vec4(vC * a * a, a); }` });
+  for (let i = 0; i < NF; i++) { const m = new THREE.Points(g, mat.clone()); m.frustumCulled = false; m.visible = false; m.renderOrder = 6; scene.add(m); N.L.push({ m, u: m.material.uniforms, fase: 0, t: 0, de: V3(), ate: V3(), sobe: 1, tipo: 0, luz: V3() }); }
+  const CORES = [[0xff3b30, 0xffc94d], [0x39d98a, 0xf4fff0], [0x4d8dff, 0xe8f0ff], [0xffb52e, 0xfff0c0], [0xff5fa8, 0xffd9ec], [0xb06bff, 0x6fd8ff], [0xf6f8ff, 0xffd76a], [0x35d6e8, 0xffffff]], _c = new THREE.Color(), _e = new THREE.Euler(), _m4 = new THREE.Matrix4();
+  let vez = 0;
+  function soltar(x, z, y, tipo, cor) {
+    const f = N.L.find(f => !f.fase); if (!f) return; const noMar = z === undefined ? rnd() < 0.5 : z < 0;
+    x ??= camera.position.x + rnd(-150, 150); z ??= noMar ? rnd(-250, -190) : rnd(168, 180); y ??= noMar ? rnd(62, 105) : rnd(56, 88); tipo ??= [0, 0, 3, 3, 1, 2][Math.floor(rnd(0, 6))]; const par = CORES[cor ?? Math.floor(rnd(0, CORES.length))];
+    f.fase = 1; f.t = 0; f.tipo = tipo; f.de.set(x, 1, z); f.ate.set(x + rnd(-9, 9), y, z); f.sobe = 0.9 + y / 130; f.m.visible = true;
+    const u = f.u; u.uTipo.value = 4; u.uR.value = (noMar ? rnd(32, 46) : rnd(22, 33)) * (tipo === 1 ? 1.1 : 1); u.uVida.value = tipo === 1 ? 4 : rnd(2, 2.7); u.uA.value.set(tipo === 1 ? 0xffb347 : par[0]); u.uB.value.set(tipo === 1 ? 0xffe2a0 : par[1]);
+    u.uGira.value.setFromMatrix4(_m4.makeRotationFromEuler(_e.set(rnd(0.4, 1.4), rnd(0, 6), rnd(-0.6, 0.6))));
+  }
+  // SOM: o estouro chega depois da luz, abafado pela distância
+  let ruido = null;
+  function estouro(p, estala) {
+    const ctx = typeof SOM !== "undefined" && SOM.ctx; if (!ctx || !SOM.ligado || !SOM.mestre) return;
+    if (!ruido) { ruido = ctx.createBuffer(1, ctx.sampleRate * 1.6, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1); }
+    const dist = p.distanceTo(camera.position), t = ctx.currentTime + 0.02 + Math.min(dist / 340, 1.2), vol = 0.34 * clamp(90 / dist, 0.15, 1);
+    const toca = (tipo, freq, v, dur, ini) => { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), a = ctx.createGain(); s.buffer = ruido; fl.type = tipo; fl.frequency.value = freq; a.gain.setValueAtTime(0.0001, ini); a.gain.linearRampToValueAtTime(v, ini + 0.008); a.gain.exponentialRampToValueAtTime(0.0001, ini + dur); s.connect(fl); fl.connect(a); a.connect(SOM.mestre); s.start(ini, rnd(0, 0.4)); s.stop(ini + dur + 0.05); };
+    toca("lowpass", rnd(120, 210), vol, rnd(0.7, 1.1), t); if (estala) for (let k = 0; k < 9; k++) toca("highpass", 2600, vol * 0.1, 0.05, t + 0.5 + rnd(0, 0.9));
+  }
+  // LETREIRO NA AREIA: "FELIZ" e o ano, com lampadinhas em volta das letras
+  { const LG = 21, AL = 10.5, X = -128, Z = 177, y0 = areiaY(Z); const [c1, a1] = canvas(1024, 512), [c2, a2] = canvas(1024, 512), t1 = new THREE.CanvasTexture(c1), t2 = new THREE.CanvasTexture(c2); t1.colorSpace = t2.colorSpace = THREE.SRGBColorSpace; t1.anisotropy = t2.anisotropy = 8;
+    const desenha = () => { for (const [a, luz] of [[a1, 0], [a2, 1]]) { a.clearRect(0, 0, 1024, 512); if (luz) { a.fillStyle = "#000"; a.fillRect(0, 0, 1024, 512); } a.textAlign = "center"; a.textBaseline = "alphabetic"; a.lineJoin = "round";
+        for (const [txt, px, y, larg] of [["FELIZ", 225, 192, 900], [String(EPOCA.novo), 370, 494, 960]]) { a.font = `900 ${px}px "Archivo Variable", "Arial Black", sans-serif`; a.fillStyle = luz ? "#6a4a1c" : "#fff6e2"; a.fillText(txt, 512, y, larg); a.lineWidth = px / 30; a.strokeStyle = luz ? "#2a1a08" : "#c9962e"; a.setLineDash([]); a.strokeText(txt, 512, y, larg); a.lineCap = "round"; a.lineWidth = px / 34; a.strokeStyle = luz ? "#ffe9b0" : "#fffdf4"; a.setLineDash([0.1, px / 15]); a.strokeText(txt, 512, y, larg); a.setLineDash([]); } } t1.needsUpdate = t2.needsUpdate = true; };
+    desenha(); if (document.fonts) document.fonts.load('900 100px "Archivo Variable"').then(desenha).catch(() => {});
+    const mL = new THREE.MeshStandardMaterial({ map: t1, alphaTest: 0.5, roughness: 0.6, emissive: 0xffffff, emissiveMap: t2, emissiveIntensity: 0.3, side: THREE.DoubleSide }), mM = new THREE.MeshStandardMaterial({ map: t1, alphaTest: 0.5, color: 0xb98d3c, roughness: 0.6, side: THREE.DoubleSide }), G = new THREE.Group(); G.position.set(X, y0, Z); G.rotation.y = Math.PI;
+    const pl = new THREE.PlaneGeometry(LG, AL); for (let k = 0; k < 6; k++) { const m = new THREE.Mesh(pl, k ? mM : mL); m.position.set(0, AL / 2 + 0.55, -k * 0.13); G.add(m); }
+    const mP = new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 0.8 }), base = new THREE.Mesh(new THREE.BoxGeometry(LG * 0.96, 0.5, 1.5), new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.8 })); base.position.set(0, 0.45, -0.35); G.add(base); for (const x of [-8.6, -3, 3, 8.6]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.16, 7, 0.16), mP); p.position.set(x, 3.4, -1.1); G.add(p); }
+    scene.add(G); N.placa = G; N.luzPlaca = mL; pessoas.forEach(p => { if (p.tipo !== "anda" && p.tipo !== "agua" && Math.abs(p.x - X) < 14 && Math.abs(p.z - Z) < 8) p.x += p.x < X ? -26 : 26; }); }
+  const tela = document.createElement("div"); tela.style.cssText = "position:fixed;left:0;right:0;top:16%;text-align:center;font-weight:900;font-size:clamp(64px,13vw,150px);line-height:1;color:#fff;text-shadow:0 4px 26px rgba(0,0,0,.45);pointer-events:none;z-index:6"; tela.hidden = true; tela.id = "contagem"; document.body.appendChild(tela);
+  const hora = new Date(EPOCA.novo, 0, 1).getTime();
+  function contagem() {                                       // meia-noite de verdade, no relógio de quem joga
+    const falta = (hora - N.relogio()) / 1000, n = Math.ceil(falta);
+    if (falta > 0 && falta <= 10) { tela.hidden = false; if (tela.textContent !== String(n)) tela.textContent = n; }
+    else if (N.antes !== null && N.antes > 0 && N.antes < 30 && falta <= 0) { N.final = 60; N.prox = 0; tela.hidden = false; tela.textContent = `Feliz ${EPOCA.novo}!`; tela.style.fontSize = "clamp(40px,8vw,104px)"; setTimeout(() => { tela.hidden = true; tela.style.fontSize = "clamp(64px,13vw,150px)"; }, 6000); if (horario !== "virada" && !(NET && NET.on && !NET.host)) aplicarHorario("virada"); }
+    else if (falta > 10 || falta < -7) tela.hidden = true;
+    N.antes = falta;
+  }
+  N.atualizar = dt => {
+    N.t += dt; contagem(); const noite = climaAtual.noite || 0, festa = climaAtual.virada || N.final > 0; N.final = Math.max(0, N.final - dt);
+    if (!N.avisou && N.t > 6 && estado === "remando") { N.avisou = true; toast(N.relogio() < hora ? `${EPOCA.novo} vem aí, galera!` : `Feliz ${EPOCA.novo}, galera!`, "#ffcc4d"); }
+    if (climaAtual.chuva < 0.8 && (N.prox -= dt) <= 0) { soltar(); if (festa && rnd() < 0.35) soltar(); N.prox = N.final > 0 ? rnd(0.15, 0.45) : festa ? rnd(0.7, 1.9) : noite > 0.5 ? rnd(2.5, 5) : rnd(9, 18); }
+    const forca = 0.55 + 0.45 * noite, esc = innerHeight * renderer.getPixelRatio() * 0.9;
+    for (const f of N.L) { if (!f.fase) continue; f.t += dt; const u = f.u; u.uForca.value = forca; u.uEsc.value = esc;
+      if (f.fase === 1) { const k = Math.min(1, f.t / f.sobe), e = 1 - (1 - k) * (1 - k); u.uO.value.lerpVectors(f.de, f.ate, e); if (k >= 1) { f.fase = 2; f.t = 0; f.ordem = ++vez; u.uTipo.value = f.tipo; estouro(f.ate, f.tipo === 3 || f.tipo === 1); } }
+      else { u.uT.value = f.t; if (f.t > u.uVida.value) { f.fase = 0; f.m.visible = false; } } }
+    const vivos = N.L.filter(f => f.fase === 2).sort((a, b) => b.ordem - a.ordem);
+    for (let i = 0; i < 3; i++) { const f = vivos[i], C = U_FOGO_C.value[i]; if (!f) { C.set(0, 0, 0); continue; } const b = 2.1 * noite * Math.min(1, f.t / 0.08) * Math.pow(Math.max(0, 1 - f.t / (f.u.uVida.value * 0.95)), 1.4); _c.copy(f.u.uA.value); C.set(_c.r, _c.g, _c.b).multiplyScalar(b); U_FOGO_P.value[i].copy(f.ate); }
+    N.luzPlaca.emissiveIntensity = (0.25 + 1.5 * noite) * (0.9 + 0.1 * Math.sin(N.t * 5));
+  };
+  return N;
+})();
 function atualizarVida(dt) {
-  NATAL.atualizar(dt); tVida = tempo; GENTE.atualizar(dt);
+  NATAL.atualizar(dt); REVEILLON.atualizar(dt); tVida = tempo; GENTE.atualizar(dt);
   // fumaça
   fAcum += dt;
   if (fAcum > 0.18) {
@@ -4894,7 +4986,7 @@ const GALERA = [
     top: "lycra", manga: "curta", pelo: true, noel: true, corTop: 0xd0101c, corBaixo: 0xa80d16, corBaixo2: 0xa80d16, baixo: "bermuda", forma: "pranchinha", corPr: 0xfbf8f1,
     prancha: { forma: "pranchinha", pes: 6.2, quilhas: "tri", estampa: "faixas", cor1: "#fbfaf6", cor2: "#c8141e", corLogo: "#c8141e", logo: "HO HO HO!", img: null } },
 ];
-const JOG = GALERA.find(p => p.id === localStorage.getItem("visurf3d-surfista")) || GALERA[0];
+const JOG = GALERA.find(p => p.id === localStorage.getItem("visurf3d-surfista") && (EPOCA.natal || !p.noel)) || GALERA[0];   // o Noel só surfa no Natal
 if (BB && JOG.baixo === "biquini") Object.assign(JOG, { top: "lycra", manga: JOG.top === "lycra" ? JOG.manga : "curta", corTop: JOG.top === "lycra" ? JOG.corTop : 0x16181c, baixo: "bermuda", corBaixo: 0x16181c, corBaixo2: 0x16181c });   // deitado na espuma: lycra e bermuda por causa do atrito
 // cada um da galera tem a SUA prancha guardada (trocar de personagem troca a prancha);
 // quem tem prancha das fotos (o Vitão) começa com ela; os outros, com a que já estava na Oficina — menos a do Vitão
@@ -4925,6 +5017,7 @@ document.title = txtJog(document.title);
 { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) if (t.nodeValue.includes("Will")) t.nodeValue = txtJog(t.nodeValue); }
 { const hex = c => "#" + c.toString(16).padStart(6, "0");   // Configurações: cartõezinhos da galera pra escolher com quem jogar
   for (const p of GALERA) {
+    if (p.noel && !EPOCA.natal) continue;
     const b = document.createElement("button"); b.dataset.surf = p.id; b.title = p.chama.filter((v, i, a) => a.indexOf(v) === i).join(" · ");
     const top = p.top === "nada" ? p.corBaixo : p.corTop;
     b.innerHTML = `<span class="av" style="background:linear-gradient(150deg, ${hex(top)}, ${hex(p.corPr)})">${p.avatar || p.nome[0]}</span><span class="no">${p.nome}</span><span class="eu">${p === JOG ? "você" : ""}</span>`;
@@ -8107,7 +8200,7 @@ function dinamicaCamera(dt) {
     tremor = 0; void pw; void dist;                                        // sem tremer a tela (o peso da onda fica no som e na explosão)
   }
   fundoMar.m.visible = cristal || grade.uniforms.uSub.value > 0.02 || camera.position.y < -0.3;
-  if (fundoMar.m.visible) { fundoMar.m.position.x = Math.round(camera.position.x / 6) * 6; fundoMar.caust.offset.set(tempo * 0.035, tempo * 0.022); }
+  if (fundoMar.m.visible) { fundoMar.m.material.emissiveIntensity = climaAtual.virada ? 0.1 : 0.36; fundoMar.m.position.x = Math.round(camera.position.x / 6) * 6; fundoMar.caust.offset.set(tempo * 0.035, tempo * 0.022); }
   PEIXES.atualizar(dt, camera.position, fundoMar.m.visible);
   { const yAgua = (estado === "remando" || estado === "tomando") ? sf.y + 0.05 : 0.0; const alvo = camera.position.y < yAgua + (modoCam === "pov" && sf.duck > 0.4 && estado === "remando" ? 0.4 : -0.05) ? 1 : 0;   // mergulhando pelos olhos: a cor da água entra junto com o rosto
     grade.uniforms.uSub.value = lerp(grade.uniforms.uSub.value, alvo, 1 - Math.exp(-14 * dt)); grade.uniforms.uTempo.value = tempo; grade.uniforms.uVeu.value = modoCam === "pov" && corpoEscondido ? POV.veu || 0 : 0; grade.uniforms.uNoiteV.value = climaAtual?.noite || 0;
@@ -9327,7 +9420,7 @@ const FEITOS = [
   [/perfeit[ao]/i, ["Que batida limpa, {j}! 👏", "Que manobra, {j}! Coisa de vídeo! 📸"]],
 ];
 const so = (quando, conv) => Object.assign(conv, { quando });          // papo que só sai quando combina com o momento
-const DIA = (() => { const d = new Date(), m = d.getMonth() + 1, x = d.getDate(); return { natal: m === 12 && x >= 15 && x <= 26, ano: m === 12 && x > 26 || m === 1 && x <= 6 }; })();
+const DIA = { natal: EPOCA.natal && new Date().getDate() >= 15, ano: EPOCA.ano };
 const iTam = () => TAMANHOS.indexOf(onda.tam), marPequeno = () => iTam() >= 0 && iTam() <= 1, marGrande = () => iTam() >= 4;
 // conversas: [quem fala, texto] · "*" = qualquer um da galera que esteja perto
 const PAPOS = [
@@ -9423,10 +9516,15 @@ const PAPOS = [
   so(() => /entardecer|dourado|roxo/.test(horario), [["karina", "Gente, para tudo e olha esse céu! 🌅"], ["*", "Lindo demais... 🥹"]]),
   so(() => horario === "amanhecer", [["*", "Acordei cedo e valeu cada minuto! 🌅"], ["*", "Mar só nosso! 🤙"]]),
   so(() => /chuva/i.test(horario), [["*", "Tá chovendo, vamo sair? 🌧️"], ["*", "Já tamo molhado mesmo! 😂"]]),
-  [["*", "Vocês viram o trenó passando?! 🎅"], ["*", "Ho ho ho! Pediu onda de presente? 🎁🌊"]],
+  so(() => EPOCA.natal, [["*", "Vocês viram o trenó passando?! 🎅"], ["*", "Ho ho ho! Pediu onda de presente? 🎁🌊"]]),
   so(() => DIA.natal, [["victor", "Pedi um tubão pro Papai Noel! 🎅"], ["will", "Mlk, eu pedi férias pra surfar todo dia! 😂"]]),
   so(() => DIA.natal, [["*", "Feliz Natal, Panela! 🎄🤙"], ["*", "Feliz Natal! Muita onda pra nós! 🌊"]]),
   so(() => DIA.ano, [["*", "Sete ondinhas ou sete vacas? 😂"], ["*", "No meu caso, as duas! 🎆"]]),
+  so(() => DIA.ano, [["*", "Olha esses fogos, galera! 🎆"], ["*", "Melhor camarote da virada é aqui no pico! 🤙"]]),
+  so(() => DIA.ano, [["*", "Promessa de ano novo: remar mais!"], ["*", "Essa você fez ano passado também 😂"]]),
+  so(() => DIA.ano, [["*", "Tá todo mundo de branco na areia! 🤍"], ["*", "E a gente de lycra molhada 😂"]]),
+  so(() => DIA.ano, [["*", "Já pulou as sete ondinhas?"], ["*", "Pulei nada, surfei as sete! 🌊"]]),
+  so(() => DIA.ano, [["*", `Que ${EPOCA.novo} seja só tubo! 🌀`], ["*", "E sem vaca! Feliz ano novo, Panela! 🎆🤙"]]),
   [["gian", "Cade o alemão big rider? 👀"], ["*", "Disse que hoje pega a maior 😂"]],
   [["breno", "Cadê a Carlota? 🫶"], ["carla", "Tô aqui, Breninho! 💖"]],
   [["amanda", "Paulo, bora Mongaguá depois? 🫠"], ["paulo", "Boooa! Bora sim 🤙"]],
@@ -10280,6 +10378,7 @@ const CAR = novaCarreira();
 try { const g = JSON.parse(localStorage.getItem("visurf3d-carreira") || "null"); if (g && typeof g === "object") for (const k in CAR) if (typeof g[k] === typeof CAR[k]) CAR[k] = g[k]; } catch { /* dado estragado: começa do zero */ }
 // r = resumo da onda; soma: true acumula entre ondas; so: modalidade em que dá pra fazer
 const DESAFIOS = [
+  { id: "sete" + EPOCA.novo, txt: "Sete ondinhas: pegue 7 ondas", alvo: 7, soma: true, xp: 77, ano: true, v: () => 1 },
   { id: "onda3", txt: "Pegue 3 ondas", alvo: 3, soma: true, xp: 40, v: () => 1 },
   { id: "nota4", txt: "Tire 4.00 numa onda", alvo: 1, xp: 50, v: r => r.nota >= 4 },
   { id: "vari3", txt: "Faça 3 manobras diferentes na mesma onda", alvo: 1, xp: 60, v: r => r.tipos >= 3 },
@@ -10302,9 +10401,10 @@ const DESAFIOS = [
   { id: "nota8", txt: "Tire 8.00 numa onda", alvo: 1, xp: 180, v: r => r.nota >= 8 },
   { id: "aer3", txt: "Aterrisse 3 aéreos", alvo: 3, soma: true, xp: 160, v: r => r.cont.aereo || 0 },
   { id: "vari5", txt: "Faça 5 manobras diferentes na mesma onda", alvo: 1, xp: 180, v: r => r.tipos >= 5 },
-].filter(d => !d.so || (d.so === "bb") === BB);
+].filter(d => (!d.so || (d.so === "bb") === BB) && (!d.ano || EPOCA.ano));
 function completarAtivos() {                              // sempre 3 na lista, do mais fácil pro mais difícil; acabou tudo: recomeça a volta
   CAR.ativos = CAR.ativos.filter(id => DESAFIOS.some(d => d.id === id));
+  { const d = DESAFIOS.find(d => d.ano); if (d && !CAR.feitos[d.id] && !CAR.ativos.includes(d.id)) CAR.ativos = [d.id, ...CAR.ativos].slice(0, 3); }   // na virada, as sete ondinhas furam a fila
   if (DESAFIOS.every(d => CAR.feitos[d.id])) CAR.feitos = {};
   for (const d of DESAFIOS) { if (CAR.ativos.length >= 3) break; if (!CAR.feitos[d.id] && !CAR.ativos.includes(d.id)) CAR.ativos.push(d.id); }
 }
@@ -10533,7 +10633,7 @@ localStorage.setItem("visurf3d-visitou", "1");
 if (TOQUE && innerHeight > innerWidth) setTimeout(() => toast("📱 Deitado fica muito melhor", "#ffcc4d"), 5200);
 loop();
 
-window.visurf3d = { OCEANO, MAR, SEM, U_ESP, mudarMar, marcarOceano, criarSerie, superficie, velOnda, secaoEm: x => { secaoEm(x); return [secC, secP, secNome]; }, terral, ENT, get BOM() { return BOM; }, get PRUMO() { return PRUMO; }, ESCOLA, comecarLicao, licaoEvento, resumoDaOnda, notaDaOnda, cruzT: cruzeiro, SOL, REFLETE, TEC, ligarTecnica, abrirTec, marOndas, alturaAgua, COL_X, ondaMesh, mar, BAT, CAR, DESAFIOS, iniciarBateria, atualizarBateria, carreiraOnda, novaCarreira, lerControle, tirarFoto, fimDaOnda, get telaAberta() { return telaAberta; }, fecharTela, abrirTela, adTxt, FLUI, medirFluidez, aplicarEscala, BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, PRAIA, pessoas, RODAS, renderer, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
+window.visurf3d = { REVEILLON, EPOCA, OCEANO, MAR, SEM, U_ESP, mudarMar, marcarOceano, criarSerie, superficie, velOnda, secaoEm: x => { secaoEm(x); return [secC, secP, secNome]; }, terral, ENT, get BOM() { return BOM; }, get PRUMO() { return PRUMO; }, ESCOLA, comecarLicao, licaoEvento, resumoDaOnda, notaDaOnda, cruzT: cruzeiro, SOL, REFLETE, TEC, ligarTecnica, abrirTec, marOndas, alturaAgua, COL_X, ondaMesh, mar, BAT, CAR, DESAFIOS, iniciarBateria, atualizarBateria, carreiraOnda, novaCarreira, lerControle, tirarFoto, fimDaOnda, get telaAberta() { return telaAberta; }, fecharTela, abrirTela, adTxt, FLUI, medirFluidez, aplicarEscala, BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, PRAIA, pessoas, RODAS, renderer, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
   get fila() { return fila; }, get passadas() { return passadas; }, proximaOnda, rede: { ler: aplicarOndaRede, ser: netSerializarOnda, quadro: atualizarNET, VIVO, tick: vivoTick, pronto: vivoPronto, largar: vivoLargada, juiz: vivoSouJuiz },
   render: () => composer.render(), abrirConfig, fecharConfig, escolherCamera, get modoCam() { return modoCam; }, linhasSerie: () => [U_SERIE_Z.value.toArray(), U_SERIE_A.value.toArray()], get ondasPegas() { return ondasPegas; }, get notas() { return notasSessao; }, get estado() { return estado; }, npcs, gaivotas, bote, falar, npcReage, PAPOS, FALAS, JOG, PEIXES, fundoMar, BRANCO, bores, GALERA, escolherSurfista, solta, caixote, tomarNaCabeca, aplicarQualidade, get qualidade() { return qualidade; }, U_MOLHADO, grade, luzSol, get emAula() { return emAula; }, set teste(v) { pausado = v; },
   pedirManobra, manobraDaVez, get rastro() { return rastro; },

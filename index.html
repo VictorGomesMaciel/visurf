@@ -558,8 +558,9 @@ function ligarTecnica(k, v) {
 /* =================== céu, sol, luz e horário =================== */
 const SOL = V3();
 // CLIMAS: cada um muda céu, neblina, luz, cor do mar, nuvens (quantidade e "teto"), chuva, arco-íris, vento e brilho do sol
-// ÉPOCA DO ANO: o Natal (1 a 26 de dezembro) e a virada (27 de dezembro a 6 de janeiro) entram e saem sozinhos
-const EPOCA = (() => { const d = new Date(), m = d.getMonth() + 1, x = d.getDate(), y = d.getFullYear(); return { natal: m === 12 && x <= 26, ano: m === 12 && x > 26 || m === 1 && x <= 6, novo: m === 12 ? y + 1 : y }; })();
+// ÉPOCA DO ANO: o Natal (1 a 26 de dezembro), a virada (27 de dezembro a 3 de janeiro) e o avião de faixa (de 4 de janeiro até o Natal voltar) entram e saem sozinhos.
+// Pra espiar outra data sem mexer no relógio: ?dia=2027-01-04 no endereço
+const EPOCA = (() => { const p = /^\d{4}-\d\d-\d\d$/.exec(new URLSearchParams(location.search).get("dia") || ""), d = p ? new Date(p[0] + "T12:00:00") : new Date(), m = d.getMonth() + 1, x = d.getDate(), y = d.getFullYear(); return { natal: m === 12 && x <= 26, ano: m === 12 && x > 26 || m === 1 && x <= 3, aviao: m < 12 && !(m === 1 && x <= 3), novo: m === 12 ? y + 1 : y }; })();
 const HORARIOS = {
   virada: { nome: "Noite da virada", elev: 33, azim: 214, turb: 2, ray: 1, mie: 0.002, exp: 0.78, fog: 0x141d36, fogD: 0.0005, sol: 0xbfd0ff, solI: 1.5, hemiC: 0x8fa4dc, hemiS: 0x4a4038, hemiI: 1.05,
     ceuH: 0x2a3560, ceuZ: 0x0a1230, solCor: 0xc4d4ff, fundo: 0x062430, raso: 0x135560, sss: 0x3f9fa8, noite: 1, env: 0.8, nuvem: 0x3a4468, quente: 0,
@@ -3524,8 +3525,157 @@ const REVEILLON = (() => {
   };
   return N;
 })();
+/* O AVIÃO DE FAIXA da orla de Santos: vem baixo por fora da arrebentação, faz a curva e volta por cima da areia, puxando um recado de pano.
+   A faixa segue o caminho do avião (dobra na curva), balança no vento e dá pra ler dos dois lados. Os anúncios são da Panela Experience, da Oka, da Classic Longboards, da Surf For Fun Wear e da Surf Experience (a pedido do Vitão, com letra e desenho nossos; os logos da Classic, da Surf For Fun e da Surf Experience são os deles); os outros são recados pra galera. */
+const AVIAO = (() => {
+  if (!EPOCA.aviao) return { ativa: false, atualizar() {} };
+  const g = new THREE.Group(), N = { ativa: true, g, s: 0, t: 0, vez: 0, avisou: false, comp: 30, viu: false };
+  const AM = 0xf4b41a, AZ = 0x1d3c6e, BR = 0xf7f5ef, VD = 0x1b2a33, PR = 0x17181a, ESC = 2.3;
+  // ---- o avião: asa alta, trem fixo, um motor ----
+  const pos = [], nor = [], col = [], c = new THREE.Color();
+  const poe = (g0, cor, p = [0, 0, 0], r = [0, 0, 0], e = [1, 1, 1]) => {
+    const o = g0.index ? g0.toNonIndexed() : g0.clone(); o.applyMatrix4(new THREE.Matrix4().compose(V3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), V3(...e)));
+    for (const v of o.attributes.position.array) pos.push(v); for (const v of o.attributes.normal.array) nor.push(v); c.set(cor); for (let i = 0; i < o.attributes.position.count; i++) col.push(c.r, c.g, c.b);
+  };
+  const casco = (secs, n = 20) => {                            // corpo por seções [x, centro y, meia altura, meia largura]
+    const P = [], I = []; secs.forEach(([x, y, h, w]) => { for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, k = (v, e) => Math.sign(v) * Math.abs(v) ** e; P.push(x, y + h * k(Math.sin(a), 0.75), w * k(Math.cos(a), 0.75)); } });
+    for (let s = 0; s < secs.length - 1; s++) for (let i = 0; i < n; i++) { const a = s * (n + 1) + i, b = a + n + 1; I.push(a, a + 1, b, a + 1, b + 1, b); }
+    const o = new THREE.BufferGeometry(); o.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); o.setIndex(I); o.computeVertexNormals(); return o;
+  };
+  const perfil = (corda, esp, env) => {                        // asa com perfil de verdade: gorda na frente, fina atrás
+    const s = new THREE.Shape(), y = u => esp * corda * 2.97 * (Math.sqrt(u) - 0.42 * u - 1.17 * u * u * 0.5), M = 14; s.moveTo(0, 0);
+    for (let i = 1; i <= M; i++) { const u = (i / M) ** 1.6; s.lineTo(-corda * u, Math.max(0.012, y(u))); } for (let i = M; i > 0; i--) { const u = (i / M) ** 1.6; s.lineTo(-corda * u, -Math.max(0.012, y(u) * 0.45)); }
+    const o = new THREE.ExtrudeGeometry(s, { depth: env, bevelEnabled: false }); o.translate(0, 0, -env / 2); return o;
+  };
+  const cil = new THREE.CylinderGeometry(1, 1, 1, 12), cx = new THREE.BoxGeometry(1, 1, 1), esf = new THREE.SphereGeometry(1, 16, 12);
+  const haste = (a, b, r, cor) => { const A = V3(...a), B = V3(...b), d = B.clone().sub(A), q = new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.clone().normalize()), e = new THREE.Euler().setFromQuaternion(q); poe(cil, cor, A.add(B).multiplyScalar(0.5).toArray(), [e.x, e.y, e.z], [r, d.length(), r]); };
+  poe(casco([[2.62, -0.02, 0.02, 0.02], [2.6, -0.02, 0.3, 0.34], [2.3, -0.02, 0.42, 0.45], [1.4, 0, 0.52, 0.53], [0.6, 0, 0.6, 0.56], [-0.9, 0.02, 0.58, 0.54], [-2, 0.1, 0.42, 0.38], [-3.6, 0.24, 0.22, 0.17], [-4.7, 0.34, 0.1, 0.05], [-4.75, 0.34, 0.01, 0.01]]), AM);
+  poe(casco([[2.32, -0.1, 0.07, 0.462], [1.4, -0.08, 0.085, 0.553], [0.6, -0.06, 0.09, 0.583], [-0.9, -0.02, 0.085, 0.562], [-2, 0.08, 0.06, 0.4], [-3.6, 0.24, 0.035, 0.185], [-4.6, 0.33, 0.015, 0.06]]), AZ);      // friso azul
+  poe(casco([[1.35, 0.42, 0.06, 0.4], [0.75, 0.68, 0.36, 0.5], [0.2, 0.74, 0.4, 0.52], [-0.7, 0.72, 0.38, 0.5], [-1.5, 0.5, 0.16, 0.34], [-1.9, 0.44, 0.02, 0.2]]), VD);                                                // cabine de vidro
+  for (const z of [1, -1]) { haste([0.95, 0.42, 0.5 * z], [0.6, 1.1, 0.44 * z], 0.045, AM); haste([-0.35, 0.4, 0.545 * z], [-0.35, 1.1, 0.46 * z], 0.05, AM); haste([-1.1, 0.4, 0.45 * z], [-0.8, 1.05, 0.44 * z], 0.05, AM); }
+  poe(perfil(1.55, 0.12, 8.2), BR, [0.85, 1.14, 0]); for (const z of [1, -1]) { poe(perfil(1.55, 0.12, 1.3), AZ, [0.85, 1.14, 4.72 * z]); poe(esf, AZ, [0.2, 1.17, 5.36 * z], [0, 0, 0], [0.64, 0.085, 0.16]); haste([0.45, -0.38, 0.5 * z], [0.35, 1.08, 2.7 * z], 0.045, BR); }
+  poe(perfil(0.95, 0.09, 3.3), BR, [-3.7, 0.4, 0]);
+  { const s = new THREE.Shape(); s.moveTo(-3.3, 0.38); s.lineTo(-4.15, 1.62); s.quadraticCurveTo(-4.3, 1.75, -4.75, 1.72); s.lineTo(-4.92, 0.3); s.lineTo(-3.3, 0.3); const o = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: false }); o.translate(0, 0, -0.035); poe(o, AZ); }
+  for (const z of [1, -1]) { haste([0.15, -0.45, 0.3 * z], [0.05, -1.05, 1.05 * z], 0.05, AM); poe(cil, PR, [0.05, -1.12, 1.12 * z], [Math.PI / 2, 0, 0], [0.25, 0.16, 0.25]); } haste([1.95, -0.35, 0], [2.05, -1.0, 0], 0.045, AM); poe(cil, PR, [2.05, -1.12, 0], [Math.PI / 2, 0, 0], [0.21, 0.13, 0.21]);
+  poe(new THREE.ConeGeometry(0.17, 0.36, 14), BR, [2.78, -0.02, 0], [0, 0, -Math.PI / 2]); poe(esf, 0xb07650, [0.35, 0.72, 0.18], [0, 0, 0], [0.13, 0.16, 0.13]);
+  const gA = new THREE.BufferGeometry(); gA.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gA.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); gA.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  const aviao = new THREE.Group(); aviao.scale.setScalar(ESC); aviao.rotation.order = "YZX"; g.add(aviao);
+  aviao.add(new THREE.Mesh(gA, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.05, side: THREE.DoubleSide })));
+  const helice = new THREE.Group(); helice.position.set(2.74, -0.02, 0); aviao.add(helice);
+  { const pa = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.8, 0.13), new THREE.MeshStandardMaterial({ color: PR, transparent: true, opacity: 0.45 })); helice.add(pa);
+    const disco = new THREE.Mesh(new THREE.CircleGeometry(0.92, 28), new THREE.MeshBasicMaterial({ color: 0x8d949a, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide })); disco.rotation.y = Math.PI / 2; helice.add(disco); }
+  // ---- a faixa ----
+  const ALT = 7.4, CABO = 21, NC = 72, tela = document.createElement("canvas"), NIT = TOQUE ? 1 : 2; tela.width = 2048 * NIT; tela.height = 224 * NIT; const a2 = tela.getContext("2d"); a2.scale(NIT, NIT); a2.imageSmoothingQuality = "high";
+  const tex = new THREE.CanvasTexture(tela); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const nome = () => (JOG.nome || "").split(" ")[0].toUpperCase();
+  const ARCH = '"Archivo Variable", "Arial Black", sans-serif', PINCEL = '"Kaushan Script", "Segoe Script", "Brush Script MT", cursive';
+  const pranchao = (g, x, y, comp, alt, cor, risco) => { g.fillStyle = cor; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + comp * 0.04, y - alt * 0.62, x + comp * 0.3, y - alt / 2, x + comp * 0.6, y - alt / 2); g.bezierCurveTo(x + comp * 0.86, y - alt / 2, x + comp, y - alt * 0.3, x + comp, y); g.bezierCurveTo(x + comp, y + alt * 0.3, x + comp * 0.86, y + alt / 2, x + comp * 0.6, y + alt / 2); g.bezierCurveTo(x + comp * 0.3, y + alt / 2, x + comp * 0.04, y + alt * 0.62, x, y); g.fill(); g.strokeStyle = risco; g.lineWidth = 5; g.beginPath(); g.moveTo(x + 6, y); g.lineTo(x + comp - 4, y); g.stroke(); };
+  const anuncioOka = g => {                                    // as cores do prédio: terracota, creme e o pranchão amarelo
+    const L = 1900; g.fillStyle = "#a04a2c"; g.fillRect(0, 0, L, 224); g.fillStyle = "#ecdcba"; g.fillRect(0, 12, L, 7); g.fillRect(0, 205, L, 7); pranchao(g, 50, 112, 400, 84, "#f2b61e", "#7a3016");
+    g.fillStyle = "#f4e8cc"; g.textBaseline = "alphabetic"; g.textAlign = "left"; g.font = "900 176px " + ARCH; g.fillText("OKA", 500, 174, 420); g.font = "900 132px " + ARCH; g.fillText("SURF CLUB", 960, 159, 880); return L;
+  };
+  const logo = (arq, titulo) => { const im = new Image(); im.onload = () => { if (N.texto === titulo) pintar(); }; im.src = "fotos/" + arq; return im; }, pronto = im => im.complete && im.naturalWidth > 0;
+  const logoClassic = logo("classic-longboards.webp", "Classic Longboards"), logoFun = logo("surf-for-fun.webp", "Surf For Fun Wear"), logoExp = logo("surf-experience.webp", "Surf Experience");
+  const anuncioClassic = g => {                                // o logo que eles usam nas duas pontas e o nome grande em letra de pincel
+    const L = 1900, PT = "#15171a"; g.fillStyle = "#efe9da"; g.fillRect(0, 0, L, 224);
+    if (pronto(logoClassic)) { const h = 212, w = h * logoClassic.naturalWidth / logoClassic.naturalHeight; for (const x of [150, L - 150]) g.drawImage(logoClassic, x - w / 2, 6, w, h); }
+    g.fillStyle = g.strokeStyle = PT; g.lineJoin = "round"; g.textBaseline = "alphabetic"; g.textAlign = "left"; g.lineWidth = 5; g.font = "400 174px " + PINCEL; const a = Math.min(590, g.measureText("Classic").width); g.font = "400 148px " + PINCEL; const b = Math.min(720, g.measureText("Longboards").width), x0 = (L - a - 50 - b) / 2;
+    g.strokeText("Longboards", x0 + a + 50, 158, b); g.fillText("Longboards", x0 + a + 50, 158, b); g.font = "400 174px " + PINCEL; g.strokeText("Classic", x0, 160, a); g.fillText("Classic", x0, 160, a); return L;
+  };
+  const surfistinha = (g, x, y, s, cor, prancha, mulher) => {   // bonequinho de pincel descendo a onda
+    g.save(); g.translate(x, y); g.scale(s, 1); g.strokeStyle = g.fillStyle = cor; g.lineCap = g.lineJoin = "round"; const tr = (w, ...p) => { g.lineWidth = w; g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); };
+    g.save(); g.rotate(0.16); pranchao(g, 96, 0, -192, 22, prancha, cor); g.restore();
+    tr(15, 6, -52, 40, -34, 34, 0); tr(15, 0, -52, -24, -32, -38, -10); tr(24, 3, -56, 12, -88); tr(10, 14, -94, 48, -84, 72, -100); tr(10, 10, -94, -22, -88, -46, -106); g.beginPath(); g.ellipse(20, -122, 13, 15, 0.2, 0, 7); g.fill();
+    if (mulher) { g.beginPath(); g.moveTo(26, -138); g.bezierCurveTo(-2, -144, -6, -120, -36, -112); g.bezierCurveTo(-16, -102, 2, -106, 12, -112); g.fill(); } g.restore();
+  };
+  const anuncioPanela = g => {                                 // PANELA EXPERIENCE: a frigideira com uma onda dentro, e a galera surfando dos dois lados
+    const L = 2048, gr = g.createLinearGradient(0, 0, 0, 224); gr.addColorStop(0, "#0b3f78"); gr.addColorStop(1, "#0a7f9c"); g.fillStyle = gr; g.fillRect(0, 0, L, 224);
+    const mar = (y, a, cor, f) => { g.fillStyle = cor; g.beginPath(); g.moveTo(0, 224); for (let x = 0; x <= L; x += 8) { const u = (x / 128 + f) % 1; g.lineTo(x, y - a * (u < 0.7 ? (u / 0.7) ** 2 : 1 - ((u - 0.7) / 0.3) ** 0.6)); } g.lineTo(L, 224); g.fill(); }; mar(216, 30, "rgba(150,225,232,.55)", 0.4); mar(224, 24, "#eefaf8", 0);
+    g.lineCap = "round"; for (const [w, cor] of [[46, "#e9f1f2"], [36, "#15181c"]]) { g.strokeStyle = cor; g.lineWidth = w; g.beginPath(); g.moveTo(206, 122); g.lineTo(48, 168); g.stroke(); g.fillStyle = cor; g.beginPath(); g.arc(290, 104, w === 46 ? 101 : 96, 0, 7); g.fill(); }
+    g.fillStyle = "#e9f1f2"; g.beginPath(); g.ellipse(54, 166, 13, 7, -0.28, 0, 7); g.fill(); g.fillStyle = "#343a41"; g.beginPath(); g.arc(290, 104, 81, 0, 7); g.fill();            // furo do cabo e fundo da frigideira
+    g.fillStyle = "#ffffff"; g.beginPath(); for (let k = 0; k <= 60; k++) { const a = k / 60 * Math.PI * 2, r = 65 + 5 * Math.sin(a * 3 + 0.6) + 4 * Math.sin(a * 5 + 2); g.lineTo(290 + Math.cos(a) * r, 104 + Math.sin(a) * r); } g.closePath(); g.fill(); g.save(); g.clip();      // a clara do ovo
+    g.fillStyle = "#f7a61b"; g.beginPath(); g.arc(316, 84, 27, 0, 7); g.fill(); g.fillStyle = "#ffd069"; g.beginPath(); g.ellipse(308, 74, 9, 6, -0.6, 0, 7); g.fill();                    // a gema é o sol
+    g.fillStyle = "#0e84a8"; g.beginPath(); g.moveTo(210, 190); g.lineTo(210, 138); g.bezierCurveTo(238, 124, 240, 66, 282, 66); g.bezierCurveTo(312, 68, 318, 94, 306, 108); g.bezierCurveTo(302, 92, 288, 90, 280, 102); g.bezierCurveTo(272, 120, 296, 140, 372, 134); g.lineTo(372, 190); g.fill(); g.restore();
+    surfistinha(g, 500, 176, 1, "#ffffff", "#ff7a59", true); surfistinha(g, 1940, 176, -1, "#ffffff", "#f2b61e", false);
+    g.textBaseline = "alphabetic"; g.textAlign = "left"; g.lineJoin = "round"; g.strokeStyle = "#07294d"; g.lineWidth = 16; g.font = "900 168px " + ARCH; g.strokeText("PANELA", 616, 160, 600); g.fillStyle = "#ffcf3a"; g.fillText("PANELA", 616, 160, 600);
+    g.font = "400 150px " + PINCEL; g.strokeText("Experience", 1246, 154, 570); g.fillStyle = "#ffffff"; g.fillText("Experience", 1246, 154, 570); return L;
+  };
+  const anuncioFun = g => {                                    // SURF FOR FUN WEAR (camisetas dos amigos do Vitão): azul e creme, com o logo que eles usam
+    const L = 2048, AZF = "#0b55a0", CR = "#fff3dc"; g.fillStyle = AZF; g.fillRect(0, 0, L, 224); g.fillStyle = CR; g.fillRect(0, 9, L, 5); g.fillRect(0, 210, L, 5); g.fillRect(0, 19, L, 2); g.fillRect(0, 203, L, 2);
+    if (pronto(logoFun)) for (const x of [150, L - 150]) g.drawImage(logoFun, x - 101, 11, 202, 202);
+    g.fillStyle = CR; g.textBaseline = "alphabetic"; g.textAlign = "left"; g.font = "900 138px " + ARCH; const a = Math.min(960, g.measureText("SURF FOR FUN").width), b0 = 62; g.font = "400 150px " + PINCEL; const b = Math.min(380, g.measureText("Wear").width), x0 = (L - a - b0 - b) / 2;
+    g.font = "900 138px " + ARCH; g.fillText("SURF FOR FUN", x0, 161, a); g.font = "400 150px " + PINCEL; g.fillStyle = "#ffc23d"; g.fillText("Wear", x0 + a + b0, 160, b); return L;
+  };
+  const anuncioExp = g => {                                    // SURF EXPERIENCE: tudo preto e branco, com o logo que eles usam nas duas pontas
+    const L = 2048, BRA = "#f6f6f4"; g.fillStyle = "#0c0d0f"; g.fillRect(0, 0, L, 224);
+    if (pronto(logoExp)) { const h = 210, w = h * logoExp.naturalWidth / logoExp.naturalHeight; for (const x of [140, L - 140]) g.drawImage(logoExp, x - w / 2, 7, w, h); }
+    g.fillStyle = g.strokeStyle = BRA; g.lineJoin = "round"; g.lineWidth = 7; g.textBaseline = "alphabetic"; g.textAlign = "left"; const F1 = "italic 400 176px " + PINCEL, F2 = '600 108px "Archivo Variable", Arial, sans-serif', letras = [..."EXPERIENCE"], esp = 14;
+    g.font = F1; const a = Math.min(560, g.measureText("SURF").width); g.font = F2; const b = letras.reduce((s, c) => s + g.measureText(c).width + esp, -esp), x0 = (L - a - 92 - b) / 2;
+    let x = x0 + a + 92; for (const c of letras) { g.fillText(c, x, 150); x += g.measureText(c).width + esp; } g.font = F1; g.strokeText("SURF", x0, 171, a); g.fillText("SURF", x0, 171, a); return L;
+  };
+  const TITULO = new Map([[anuncioExp, "Surf Experience"], [anuncioFun, "Surf For Fun Wear"], [anuncioOka, "Oka Surf Club"], [anuncioClassic, "Classic Longboards"], [anuncioPanela, "Panela Experience"]]);
+  const RECADOS = [anuncioPanela, anuncioOka, anuncioFun, anuncioClassic, anuncioExp, () => "VAI, " + nome() + "!", anuncioPanela, anuncioFun, anuncioOka, () => "HOJE TEM TUBO", anuncioExp, anuncioClassic, () => "PEGA A ONDA, PANELA!", anuncioPanela, anuncioOka, () => "REMA, " + nome() + "!", anuncioClassic, anuncioFun, anuncioExp, () => "BOM VERÃO, GALERA!"], TINTAS = ["#a30d16", "#0c2c66", "#0e1013"];
+  const nV = (NC + 1) * 2, fP = new Float32Array(nV * 2 * 3), fN = new Float32Array(nV * 2 * 3), fU = new Float32Array(nV * 2 * 2), I = [], gF = new THREE.BufferGeometry();
+  for (let l = 0; l < 2; l++) for (let i = 0; i < NC; i++) { const a = l * nV + i * 2; if (l) I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); else I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  gF.setIndex(I); for (const [k, v, n] of [["position", fP, 3], ["normal", fN, 3], ["uv", fU, 2]]) gF.setAttribute(k, new THREE.BufferAttribute(v, n));
+  const pano = new THREE.Mesh(gF, new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.07, roughness: 0.95, envMapIntensity: 0.6 })); pano.frustumCulled = false; g.add(pano);
+  const barra = new THREE.Mesh(cil, new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.6 })); barra.scale.set(0.09, ALT + 0.5, 0.09); g.add(barra);
+  const gC = new THREE.BufferGeometry(); gC.setAttribute("position", new THREE.BufferAttribute(new Float32Array(18), 3)); const cabos = new THREE.LineSegments(gC, new THREE.LineBasicMaterial({ color: 0x4a4f55 })); cabos.frustumCulled = false; g.add(cabos);
+  function pintar() {
+    const q = RECADOS[N.vez % RECADOS.length], arte = q.length > 0; let larg;
+    if (arte) { larg = q(a2); N.texto = TITULO.get(q); if (larg < 2048) a2.drawImage(tela, (larg - 4) * NIT, 0, 2 * NIT, 224 * NIT, larg, 0, 2048 - larg, 224); }
+    else { N.texto = q(); a2.font = "900 186px " + ARCH; larg = Math.min(2048, a2.measureText(N.texto).width + 110); a2.fillStyle = "#ece8dc"; a2.fillRect(0, 0, 2048, 224); }
+    a2.fillStyle = "rgba(40,45,60,.14)"; for (let x = 128; x < larg; x += 128) a2.fillRect(x, 0, 2, 224);           // costuras dos panos
+    if (!arte) { a2.fillStyle = TINTAS[(N.vez >> 1) % 3]; a2.textAlign = "center"; a2.textBaseline = "alphabetic"; a2.fillText(N.texto, larg / 2, 178, larg - 90); } tex.needsUpdate = true;
+    N.comp = larg / 224 * ALT; const U = larg / 2048;
+    for (let i = 0; i <= NC; i++) for (let k = 0; k < 2; k++) { const u = i / NC * U; fU.set([u, 1 - k], (i * 2 + k) * 2); fU.set([U - u, 1 - k], (nV + i * 2 + k) * 2); }              // um lado começa a ler no avião; o outro, na ponta
+    gF.attributes.uv.needsUpdate = true;
+  }
+  // ---- o caminho: reta por fora da arrebentação, curva, reta por cima da areia, curva ----
+  const CX = -130, H = 400, Z0 = -150, R = 178, ZC = Z0 + R, VOLTA = 4 * H + 2 * Math.PI * R, P = V3(), T = V3(), D = V3(), V = V3(), fr = new THREE.Frustum(), mt = new THREE.Matrix4(), caixa = new THREE.Sphere(); let bank = 0;
+  const caminho = s => {
+    s = ((s % VOLTA) + VOLTA) % VOLTA; const A = Math.PI * R; N.curva = 0;
+    if (s < 2 * H) { P.set(CX - H + s, 0, Z0); T.set(1, 0, 0); }
+    else if (s < 2 * H + A) { const a = (s - 2 * H) / R; P.set(CX + H + R * Math.sin(a), 0, ZC - R * Math.cos(a)); T.set(Math.cos(a), 0, Math.sin(a)); N.curva = 1; }
+    else if (s < 4 * H + A) { P.set(CX + H - (s - 2 * H - A), 0, ZC + R); T.set(-1, 0, 0); }
+    else { const a = (s - 4 * H - A) / R; P.set(CX - H - R * Math.sin(a), 0, ZC + R * Math.cos(a)); T.set(-Math.cos(a), 0, -Math.sin(a)); N.curva = 1; }
+    P.y = 24 + 12 * (P.z - Z0) / (2 * R) + 2.2 * Math.sin(s * 0.011) + 0.7 * Math.sin(s * 0.043); return P;
+  };
+  let motor = null;
+  function som(dist, rel) {                                    // ronco do motorzinho: chega, passa e vai embora (com o tom caindo)
+    const ctx = typeof SOM !== "undefined" && SOM.ctx; if (!ctx || !SOM.mestre) return;
+    if (!motor) { const f = ctx.createBiquadFilter(), v = ctx.createGain(), p = ctx.createStereoPanner(); f.type = "lowpass"; f.frequency.value = 520; v.gain.value = 0; f.connect(v); v.connect(p); p.connect(SOM.mestre);
+      motor = { f, v, p, o: [[88, "sawtooth", 0.5], [89.3, "sawtooth", 0.4], [44, "triangle", 0.6]].map(([hz, tipo, k]) => { const o = ctx.createOscillator(), w = ctx.createGain(); o.type = tipo; o.frequency.value = hz; w.gain.value = k; o.connect(w); w.connect(f); o.start(); return [o, hz]; }) }; }
+    const t = ctx.currentTime, perto = clamp(1 - dist / 430, 0, 1), dop = 340 / (340 + rel); motor.v.gain.setTargetAtTime(g.visible ? 0.075 * perto * perto : 0, t, 0.15); motor.f.frequency.setTargetAtTime(300 + 600 * perto, t, 0.15);
+    for (const [o, hz] of motor.o) o.frequency.setTargetAtTime(hz * dop, t, 0.1); V.set(1, 0, 0).applyQuaternion(camera.quaternion); motor.p.pan.setTargetAtTime(clamp(D.dot(V), -1, 1) * 0.7, t, 0.15);
+  }
+  N.atualizar = dt => {
+    if (!N.texto) { pintar(); if (document.fonts) Promise.all([document.fonts.load('900 186px "Archivo Variable"'), document.fonts.load('400 196px "Kaushan Script"')]).then(pintar, () => {}); }
+    N.t += dt; N.s += 29 * dt;
+    // à vista? (o recado só troca, e o avião só some na chuva forte, quando ninguém está olhando)
+    fr.setFromProjectionMatrix(mt.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); caminho(N.s - CABO - N.comp / 2); caixa.set(P, N.comp / 2 + 26); const vendo = fr.intersectsSphere(caixa);
+    if (!vendo) { g.visible = (climaAtual.chuva || 0) < 0.8; if (N.viu) { N.viu = false; N.vez++; pintar(); } } else if (g.visible && P.distanceTo(camera.position) < 330) N.viu = true;
+    if (g.visible && N.viu && !N.avisou && N.t > 5 && estado === "remando") { N.avisou = true; toast("Olha o avião da faixa!", "#ffcc4d"); }
+    // avião
+    caminho(N.s + 8); const cv = N.curva; caminho(N.s); bank += (0.42 * cv - bank) * (1 - Math.exp(-1.1 * dt)); aviao.position.copy(P); aviao.position.y += 1.5;
+    aviao.rotation.set(bank + 0.035 * Math.sin(N.t * 1.3), Math.atan2(-T.z, T.x), 0.03 + 0.015 * Math.sin(N.t * 0.9)); helice.rotation.x += 47 * dt;
+    D.copy(P).sub(camera.position); const dist = D.length(); D.divideScalar(dist || 1); som(dist, 29 * D.dot(T));
+    if (!g.visible) return;
+    // pano: cada pedaço passa por onde o avião passou, com a ondulação correndo pra ponta
+    for (let i = 0; i <= NC; i++) {
+      const u = i / NC, d = u * N.comp; caminho(N.s - CABO - d); const am = 0.1 + 0.62 * u, f = d * 0.42 - N.t * 7.5, lado = am * (Math.sin(f) + 0.35 * Math.sin(d * 0.97 - N.t * 11.3)), inc = am * 0.5 * Math.cos(f * 0.8 + 1), der = am * 0.42 * Math.cos(f);
+      const nx = -T.z, nz = T.x, y = P.y - 1.4 - 0.5 * u + 0.22 * am * Math.sin(d * 0.2 - N.t * 3.1);       // n = direita de quem voa
+      for (let k = 0; k < 2; k++) { const s = k ? -1 : 1, l = lado + s * inc * 0.6, x = P.x + nx * l, z = P.z + nz * l, yy = y + s * ALT / 2, j = (i * 2 + k) * 3, j2 = j + nV * 3; fP[j] = fP[j2] = x; fP[j + 1] = fP[j2 + 1] = yy; fP[j + 2] = fP[j2 + 2] = z;
+        V.set(nx + T.x * der, 0, nz + T.z * der).normalize(); fN[j] = -V.x; fN[j + 2] = -V.z; fN[j2] = V.x; fN[j2 + 2] = V.z; }
+      if (!i) { barra.position.set(P.x + nx * lado, y, P.z + nz * lado); }
+    }
+    gF.attributes.position.needsUpdate = gF.attributes.normal.needsUpdate = true;
+    V.set(-4.6, 0.1, 0); aviao.updateMatrixWorld(); aviao.localToWorld(V); const cp = gC.attributes.position; for (let k = 0; k < 3; k++) { cp.setXYZ(k * 2, V.x, V.y, V.z); cp.setXYZ(k * 2 + 1, barra.position.x, barra.position.y + (1 - k) * ALT / 2, barra.position.z); } cp.needsUpdate = true;
+  };
+  scene.add(g); return N;
+})();
 function atualizarVida(dt) {
-  NATAL.atualizar(dt); REVEILLON.atualizar(dt); tVida = tempo; GENTE.atualizar(dt);
+  NATAL.atualizar(dt); REVEILLON.atualizar(dt); AVIAO.atualizar(dt); tVida = tempo; GENTE.atualizar(dt);
   // fumaça
   fAcum += dt;
   if (fAcum > 0.18) {
@@ -9673,6 +9823,8 @@ const PAPOS = [
   so(() => DIA.ano, [["*", "Tá todo mundo de branco na areia! 🤍"], ["*", "E a gente de lycra molhada 😂"]]),
   so(() => DIA.ano, [["*", "Já pulou as sete ondinhas?"], ["*", "Pulei nada, surfei as sete! 🌊"]]),
   so(() => DIA.ano, [["*", `Que ${EPOCA.novo} seja só tubo! 🌀`], ["*", "E sem vaca! Feliz ano novo, Panela! 🎆🤙"]]),
+  so(() => AVIAO.viu, [["*", "Olha o avião da faixa! ✈️"], ["*", "Quase perdi a série lendo aquilo 😂"]]),
+  so(() => AVIAO.viu, [["*", "Quanto será que custa botar meu nome nessa faixa? 😂"], ["*", "Mais barato que prancha nova! 🤙"]]),
   [["gian", "Cade o alemão big rider? 👀"], ["*", "Disse que hoje pega a maior 😂"]],
   [["breno", "Cadê a Carlota? 🫶"], ["carla", "Tô aqui, Breninho! 💖"]],
   [["amanda", "Paulo, bora Mongaguá depois? 🫠"], ["paulo", "Boooa! Bora sim 🤙"]],
@@ -10896,7 +11048,7 @@ else setTimeout(() => toast(TOQUE ? "O menu fica no canto de cima" : "Aperte Esc
 if (TOQUE && innerHeight > innerWidth) setTimeout(() => toast("📱 Deitado fica muito melhor", "#ffcc4d"), 5200);
 loop();
 
-window.visurf3d = { REVEILLON, EPOCA, OCEANO, MAR, SEM, U_ESP, mudarMar, marcarOceano, criarSerie, superficie, velOnda, secaoEm: x => { secaoEm(x); return [secC, secP, secNome]; }, terral, ENT, get BOM() { return BOM; }, get PRUMO() { return PRUMO; }, ESCOLA, comecarLicao, licaoEvento, resumoDaOnda, notaDaOnda, cruzT: cruzeiro, SOL, REFLETE, TEC, ligarTecnica, abrirTec, marOndas, alturaAgua, COL_X, ondaMesh, mar, BAT, CAR, DESAFIOS, iniciarBateria, atualizarBateria, carreiraOnda, novaCarreira, lerControle, tirarFoto, fimDaOnda, get telaAberta() { return telaAberta; }, fecharTela, abrirTela, adTxt, FLUI, medirFluidez, aplicarEscala, BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, PRAIA, pessoas, RODAS, renderer, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
+window.visurf3d = { REVEILLON, AVIAO, EPOCA, OCEANO, MAR, SEM, U_ESP, mudarMar, marcarOceano, criarSerie, superficie, velOnda, secaoEm: x => { secaoEm(x); return [secC, secP, secNome]; }, terral, ENT, get BOM() { return BOM; }, get PRUMO() { return PRUMO; }, ESCOLA, comecarLicao, licaoEvento, resumoDaOnda, notaDaOnda, cruzT: cruzeiro, SOL, REFLETE, TEC, ligarTecnica, abrirTec, marOndas, alturaAgua, COL_X, ondaMesh, mar, BAT, CAR, DESAFIOS, iniciarBateria, atualizarBateria, carreiraOnda, novaCarreira, lerControle, tirarFoto, fimDaOnda, get telaAberta() { return telaAberta; }, fecharTela, abrirTela, adTxt, FLUI, medirFluidez, aplicarEscala, BB, BBP, iniciarSpin, iniciarElRollo, virarARS, decolar, espiralBB, get qPr() { return qPrW; }, KP, NATAL, GENTE, PRAIA, pessoas, RODAS, renderer, SAI, iniciarSaida, sairDaOnda, FA, face, caixote, iniciarBatida, LEQUE, SOM, iniciarSom, splash, joelhinho, desenharOficina, set ofAng(v) { ofAng = v; }, abrirOficina, fecharOficina, get cfgPrancha() { return cfgPrancha; }, FIS, atualizarOficina, aplicarPose, WILL, sf, onda, tec, npcsPerto, acao, comecar, passo, pausar, surfista, camera, THREE, TIPOS, PAPOS_N: () => PAPOS.length, linha, checarFalas: () => Object.entries(FALAS).filter(([, f]) => ["fala","torcida","zoeira","xinga","desculpa","comenta"].some(t => !f[t]?.length)).map(x => x[0]), TIPO_TREINO, TAMANHOS, eq, vTrimOnda, P, controle, ctrl, novaOnda, aplicarHorario, pose, cruzeiro, fecharAula,
   get fila() { return fila; }, get passadas() { return passadas; }, proximaOnda, rede: { ler: aplicarOndaRede, ser: netSerializarOnda, quadro: atualizarNET, VIVO, tick: vivoTick, pronto: vivoPronto, largar: vivoLargada, juiz: vivoSouJuiz },
   render: () => composer.render(), abrirConfig, fecharConfig, escolherCamera, get modoCam() { return modoCam; }, linhasSerie: () => [U_SERIE_Z.value.toArray(), U_SERIE_A.value.toArray()], get ondasPegas() { return ondasPegas; }, get notas() { return notasSessao; }, get estado() { return estado; }, npcs, gaivotas, bote, falar, npcReage, PAPOS, FALAS, JOG, PEIXES, fundoMar, BRANCO, bores, GALERA, escolherSurfista, solta, caixote, tomarNaCabeca, aplicarQualidade, get qualidade() { return qualidade; }, U_MOLHADO, grade, luzSol, get emAula() { return emAula; }, set teste(v) { pausado = v; },
   pedirManobra, manobraDaVez, get rastro() { return rastro; },
